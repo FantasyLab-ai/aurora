@@ -2,57 +2,68 @@
  "case": "baseline",
  "speed_m_s": 50.0,
  "cells": 1927837,
- "iterations": 100,
+ "iterations": 300,
+ "wetted_area_m2": 29.475062973672763,
+ "skin_friction_CdA": 0.08842518892101829,
  "solver": "simpleFoam, k-omega SST, wall functions, no prism layers; pressure forces only (no skin friction)",
  "history": {
   "100": {
    "ClA": -0.11807166526306362,
    "CdA": 1.6384906738445886
+  },
+  "200": {
+   "ClA": -0.1842508542685477,
+   "CdA": 1.4433365577157078
+  },
+  "300": {
+   "ClA": -0.29542236396974875,
+   "CdA": 1.308684573147262
   }
  },
- "ClA_spread_last3": 0.0,
+ "ClA_spread_last3": 0.17735069870668513,
  "components": {
   "frontWing": {
-   "CdA": 0.03414115047792558,
-   "ClA": 0.44416605700927986,
-   "ClA_front_axle": 0.5731153634514113,
+   "CdA": 0.03273806316931414,
+   "ClA": 0.4162821833832062,
+   "ClA_front_axle": 0.537594806903548,
    "wetted_area_m2": 2.0264581836164046
   },
   "frontWheel": {
-   "CdA": 0.4818785189243703,
-   "ClA": -0.3434433262226577,
-   "ClA_front_axle": -0.3918894734434555,
+   "CdA": 0.4349958429173836,
+   "ClA": -0.3471336896661157,
+   "ClA_front_axle": -0.3907800562472875,
    "wetted_area_m2": 3.7132950329769026
   },
   "body": {
-   "CdA": 0.4561226115282134,
-   "ClA": -0.19239226355326464,
-   "ClA_front_axle": -0.17549548632322312,
+   "CdA": 0.418809047830224,
+   "ClA": -0.16727347943434942,
+   "ClA_front_axle": -0.15640918846733964,
    "wetted_area_m2": 11.718462446641098
   },
   "floor": {
-   "CdA": 0.010992574267142846,
-   "ClA": -0.10080751841982055,
-   "ClA_front_axle": -0.0597396304854934,
+   "CdA": -0.014291272942999932,
+   "ClA": -0.11031305919076397,
+   "ClA_front_axle": 0.014939192338833986,
    "wetted_area_m2": 5.358898814844015
   },
   "rearWing": {
-   "CdA": 0.0773583036910988,
-   "ClA": 0.5415852656947571,
-   "ClA_front_axle": -0.07178917684817966,
+   "CdA": 0.04532584671123459,
+   "ClA": 0.18121723885691962,
+   "ClA_front_axle": -0.03055313681680832,
    "wetted_area_m2": 2.3069799151273793
   },
   "rearWheel": {
-   "CdA": 0.5779975149558377,
-   "ClA": -0.4671798797713576,
-   "ClA_front_axle": -0.058702721736849296,
+   "CdA": 0.39110704546210573,
+   "ClA": -0.26820155791864553,
+   "ClA_front_axle": -0.0396537730635049,
    "wetted_area_m2": 4.3509685804669616
   },
   "total": {
-   "CdA": 1.6384906738445886,
-   "ClA": -0.11807166526306362,
-   "ClA_front_axle": -0.1845011253857896,
-   "balance_front": 1.5626198290226634
+   "CdA": 1.308684573147262,
+   "ClA": -0.29542236396974875,
+   "ClA_front_axle": -0.06486215535255839,
+   "balance_front": 0.2195573635014317
   }
- }
+ },
+ "note": "stopped at iteration 300 before convergence: downforce was still falling; kept as the diagnostic for geometry v1"
 }

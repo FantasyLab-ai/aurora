@@ -200,3 +200,22 @@ def test_part_geometry():
     assert g["comp_h"] > 15                                          # room for a ring pack under the legal deck height
     assert all(s.isValid() and s.Volume() > 0 for s, _ in P.values())
     assert all(s.isValid() for s in wing_solids(car, "front"))
+
+
+def test_suspension_link_loads():
+    import numpy as np
+    from f1car.loads import link_forces, LINKS, suspension, gears
+    hp = load_car()["suspension"]["front"]
+    wc = np.array(hp["wheel_centre"], float)
+    contact, F = [wc[0], wc[1], -40.0], np.array([3000.0, -9000.0, 8000.0])
+    f, _ = link_forces(hp, contact, F)
+    tot, mom = F.copy(), np.cross(np.array(contact) - wc, F)            # links + road load must balance on the upright
+    for (_, o, i, _), fi in zip(LINKS, f):
+        po, pi = np.array(hp[o], float), np.array(hp[i], float)
+        u = (pi - po) / np.linalg.norm(pi - po)
+        tot += fi * u; mom += np.cross(po - wc, fi * u)
+    assert np.allclose(tot, 0, atol=1e-6) and np.allclose(mom, 0, atol=1e-3)
+    assert all(ok for _, ok, _ in suspension()[1])
+    g, checks = gears()
+    assert all(ok for _, ok, _ in checks)
+    assert g["pairs"][0]["limited_by"] == "traction" and g["pairs"][-1]["limited_by"] == "power unit"

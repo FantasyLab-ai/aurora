@@ -10,6 +10,7 @@ from .aero import car_aero, wing_inside_volume
 from .suspension import kc_report
 from .joints.cockpit_ballast import analyse as ballast
 from .engine_design import design as engine_design
+from . import loads
 
 
 def build():
@@ -77,6 +78,14 @@ def build():
     T("Shaft centre distance 90 to 110 mm (C9.5.1)", all(90 <= a <= 110 for a in g["centre_distances"]), f"{g['centre_distances'][0]:.0f} mm")
     T("Final-drive tip diameter at least 205 mm (C9.5.1)", g["final_drive_tip_dia"] >= 205, f"{g['final_drive_tip_dia']:.0f} mm")
 
+    gd, gchecks = loads.gears(car, regs)
+    add(f"\nGear design torque is the lower of what the power unit delivers and what the tyres can transmit in that gear, times 1.25 for torsional ripple.\n")
+    add("| Gear | Teeth | Limited by | Design torque N m | Tooth load kN | Bending MPa | Contact MPa | Pair mass g |\n|---|---|---|---|---|---|---|---|")
+    for r in gd["pairs"]:
+        add(f"| {r['gear']} | {r['teeth']} | {r['limited_by']} | {r['design_torque_Nm']:.0f} | {r['tangential_kN']:.1f} | {r['bending_MPa']:.0f} | {r['contact_MPa']:.0f} | {r['pair_mass_g']:.0f} |")
+    for n_, ok, d_ in gchecks:
+        T(n_, ok, d_)
+
     # 5 aero
     add("\n## Aerodynamics (low-order model)\n")
     add("| Mode | ClA | CdA | L/D | Front balance | Front wing ClA | Rear wing ClA | Floor ClA |\n|---|---|---|---|---|---|---|---|")
@@ -99,6 +108,16 @@ def build():
     T("Upright side-view angle change per 10 mm (C10.3.1, max 1 deg)", kc["c10_3_1_deg_per_10mm"] <= s["max_camber_change_deg_per_10mm"]["value"], f"{kc['c10_3_1_deg_per_10mm']:.3f} deg")
     T("Ride-height change over +/-12 deg steer (C10.2.6b, max 2 mm)", kc["c10_2_6b_steer_height_mm"] <= s["max_steer_ride_height_change"]["value"], f"{kc['c10_2_6b_steer_height_mm']:.2f} mm")
     T("Outboard pick-ups inside the wheel (C10.3.4)", kc["outboard_zw_min"] >= s["front_outboard_point_zw"]["min"] and kc["outboard_y_min"] > kc["wheel_origin_y"], f"lowest ZW {kc['outboard_zw_min']:.0f} mm")
+
+    lrows, lchecks = loads.suspension(car, regs)
+    add("\n## Suspension member loads\n")
+    add(f"Six links per upright solved for limit cornering, braking and traction loads from the vehicle model, times {car['structures']['load_factor']}.\n")
+    add("| Axle | Link | Length mm | Max tension kN | Max compression kN | Stress MPa | Stress reserve | Buckling reserve | Bolt reserve |\n|---|---|---|---|---|---|---|---|---|")
+    for r in lrows:
+        add(f"| {r['axle']} | {r['link']} | {r['length_mm']:.0f} | {r['tension_kN']:.1f} | {r['compression_kN']:.1f} | {r['stress_MPa']:.0f} | {r['rf_stress']:.2f} | "
+            f"{'-' if r['rf_buckling'] > 50 else format(r['rf_buckling'], '.2f')} | {r['rf_bolt']:.2f} |")
+    for n_, ok, d_ in lchecks:
+        T(n_, ok, d_)
 
     # 7 platform
     pl = rigs.platform(car)
@@ -162,21 +181,28 @@ def build():
         ours = next(r for r in b["teams"] if r["constructorId"].startswith("AURORA"))
         T("Concept within 2 % of the benchmark car", ours["median_gap_pct"] <= 2.0, f"{ours['median_gap_pct']:.2f} % off; needs about {ours['equiv_ClA_deficit']:.1f} more ClA")
 
-    cfile = ROOT / "results" / "cfd_baseline.json"
-    if cfile.exists():
-        c = json.loads(cfile.read_text())
-        lo = car_aero(car, "corner")
-        add("\n## CFD (OpenFOAM RANS, Corner Mode)\n")
-        add(f"{c['solver']}; {c['cells']:,} cells, half car, {c['speed_m_s'] * 3.6:.0f} km/h, moving ground and rotating wheels.\n")
-        add("| Component | ClA (CFD) | CdA (CFD) | ClA (low-order model) | CdA (low-order model) |\n|---|---|---|---|---|")
-        names = {"total": None, "frontWing": "front wing", "rearWing": "rear wing", "floor": "floor + diffuser"}
-        for k, v in c["components"].items():
-            m = names.get(k, "")
-            lo_cl = lo["ClA"] if k == "total" else (lo["parts"][m][1] if m else float("nan"))
-            lo_cd = lo["CdA"] if k == "total" else (lo["parts"][m][0] if m else float("nan"))
-            add(f"| {k} | {v['ClA']:.2f} | {v['CdA']:.2f} | {lo_cl:.2f} | {lo_cd:.2f} |")
-        t = c["components"]["total"]
-        add(f"\nCFD front balance {t['balance_front']:.3f}; force scatter over the last iterations +/-{t['ClA_std']:.3f} ClA.")
+    cfd_files = sorted((ROOT / "results").glob("cfd_*.json"))
+    if cfd_files:
+        add("\n## CFD (OpenFOAM RANS, Corner Mode, 180 km/h)\n")
+        add("Half car on a symmetry plane, moving ground, rotating wheels, k-omega SST with wall functions and no prism layers. "
+            "Forces are pressure forces integrated from the solver output (ClA positive = downforce); skin friction is added as a flat-plate estimate.\n")
+        runs = [json.loads(f.read_text()) for f in cfd_files]
+        comps = ["frontWing", "rearWing", "floor", "body", "frontWheel", "rearWheel", "total"]
+        add("| Component | " + " | ".join(f"{r['case']}: ClA | {r['case']}: CdA" for r in runs) + " |\n|---|" + "---|---|" * len(runs))
+        for cn in comps:
+            add(f"| {cn} | " + " | ".join(f"{r['components'][cn]['ClA']:.2f} | {r['components'][cn]['CdA']:.2f}" for r in runs) + " |")
+        for r in runs:
+            t = r["components"]["total"]
+            add(f"\n**{r['case']}**: {r['cells']:,} cells, {r['iterations']} iterations, front balance {t['balance_front']:.2f}, "
+                f"ClA over the last three saves varies by {r['ClA_spread_last3']:.3f}, estimated skin-friction CdA {r.get('skin_friction_CdA', 0):.3f}. {r.get('note', '')}")
+        anchor = car.get("aero_anchor")
+        if anchor:
+            from .aero import cfd_anchored
+            aa, info = cfd_anchored(car)
+            if info:
+                add(f"\nThe vehicle model is anchored to case `{anchor}`: Corner Mode ClA {aa['corner']['ClA']:.2f}, CdA {aa['corner']['CdA']:.2f}, "
+                    f"front balance {aa['corner']['balance_front']:.2f}; Straight Mode ClA {aa['straight']['ClA']:.2f}, CdA {aa['straight']['CdA']:.2f} "
+                    f"(mode and ride-height trends from the low-order model, scaled by {info['ClA_scale']:.2f} on ClA and {info['CdA_scale']:.2f} on CdA).")
 
     head = ["\n## Sign-off sheet\n", "| Test | Result | Detail |", "|---|---|---|"]
     head += [f"| {n} | {'PASS' if ok else '**FAIL**'} | {d} |" for n, ok, d in tests]

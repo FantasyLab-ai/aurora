@@ -58,10 +58,11 @@ engine:            # design choices inside the C5 limits (the regulated values l
 gearbox:
   tyre_radius_loaded: 0.343    # rear, m
   centre_distance: 100.0       # C9.5.1: 90 .. 110
-  module: 2.5
-  bevel_and_final: [[15, 29], [24, 46]]      # bevel pair, then final-drive pair (tooth counts)
+  module: 4.0                  # coarse teeth: the gears carry up to 1.1 kN m; contact stress sets the 21 mm face width
+  bevel_and_final: [[13, 30], [20, 46]]      # bevel pair, then final-drive pair: most of the reduction is here
   final_drive_module: 4.5
-  pairs: [[18, 62], [21, 59], [24, 56], [27, 53], [29, 51], [31, 49], [34, 46], [36, 44]]
+  pairs: [[15, 35], [17, 33], [19, 31], [21, 29], [22, 28], [24, 26], [26, 24], [27, 23]]   # every pair sums to 50 teeth
+  pair_pitch: 28.0             # axial spacing of the pairs, mm
   efficiency: 0.955
 wings:             # camber-line definitions, mm and degrees; element = [chord, incidence, camber fraction]
   front:
@@ -69,18 +70,18 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     le_z: 88                    # leading-edge height of the main element above Z = 0
     le_z_rise: 50               # the volume's floor rises from Z = 60 on the centreline to 115 at the tip
     le_x_inboard: -1236         # relative to XF; the leading edge follows RS-FW-SECTION outboard
-    corner:   [[240, 2.0, 0.06], [140, 2.7, 0.08], [100, 5.1, 0.08]]   # flaps trimmed for 45 % front aero balance
+    corner:   [[240, 2.0, 0.06], [140, 9.0, 0.08], [100, 17.0, 0.08]]
     straight: [[240, 2.0, 0.06], [140, 1.0, 0.08], [100, 2.0, 0.08]]
     gap: 10                     # C3.10.1.k: 5 .. 15
     overlap: 12
   rear:
     half_span: 570
-    le_z: 772
+    le_z: 770
     le_z_rise: 34               # the volume's floor rises from Z = 745 inboard to 785 at the tip
     tip_incidence_scale: 0.55   # flap washes out towards the tip, where the volume is only 95 mm tall
     le_x: 180                   # relative to XR
-    corner:   [[260, 4.0, 0.08], [160, 21.0, 0.10]]
-    straight: [[260, 4.0, 0.08], [160, 3.0, 0.10]]
+    corner:   [[260, 5.0, 0.08], [160, 25.0, 0.10]]
+    straight: [[260, 5.0, 0.08], [160, 3.0, 0.10]]
     gap: 10                     # C3.11.1.g: 8 .. 12
     overlap: 12
 floor:
@@ -123,6 +124,8 @@ suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, 
     upper_outer: [-2, 628, 436]        # caster 2.7 deg keeps steer-induced ride height change inside C10.2.6(b)
     tie_rod_inner: [-105, 175, 242]     # height tuned for zero bump steer
     tie_rod_outer: [-98, 634, 262]
+    pushrod_outer: [8, 597, 236]
+    pushrod_inner: [95, 170, 420]
   rear:            # geometry for CAD and loads; kinematic sign-off of the rear axle is still to do
     wheel_centre: [3400, 732, 295]
     camber_deg: -1.0
@@ -134,6 +137,8 @@ suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, 
     upper_outer: [3395, 570, 400]
     tie_rod_inner: [3520, 125, 250]
     tie_rod_outer: [3480, 575, 300]
+    pushrod_outer: [3395, 525, 390]       # pull rod on the rear axle
+    pushrod_inner: [3360, 100, 182]
 brakes_thermal:
   disc_inner_dia_front: 200
   disc_inner_dia_rear: 170
@@ -159,3 +164,9 @@ engine_parts:      # detail design values for f1car/engine_design.py
   radiator_face_m2: 0.408      # both cores (0.60 x 0.34 m each), sized for full power at 200 km/h in 25 C air
   core_velocity_ratio: 0.15    # air speed through the core / car speed
   allowables_MPa: {rod_fatigue: 600, pin_bearing: 200, journal_bearing: 120, shaft_shear: 450}
+structures:        # suspension members and gears: sizes and design allowables
+  wishbone_tube: {od: 28, wall: 3.0, E_GPa: 125, allowable_MPa: 550}     # carbon-fibre leg, filament-wound
+  rod_tube: {od: 26, wall: 3.0, E_GPa: 125, allowable_MPa: 550}           # push/pull rod, tie rod
+  link_bolt: M12                # double-shear bolt at each inboard clevis (M8 and M10 fail the 60 kN lower-leg load)
+  load_factor: 1.5              # on limit loads from the vehicle model (kerbs, dynamics)
+  gear: {face_width: 21.0, allowable_bending_MPa: 1400, allowable_contact_MPa: 2500, density: 7850}   # carburised, shot-peened gear steel, limited life

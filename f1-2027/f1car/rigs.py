@@ -13,19 +13,22 @@ import math
 import numpy as np
 from . import load_car, load_regs
 from .massbudget import rollup
-from .aero import car_aero
+from .aero import car_aero, cfd_anchored
 from .dynamics import Vehicle, RHO, G
 
 
 def platform(car=None, speeds=(100, 150, 200, 250, 300, 330), mode="corner"):
     car = car or load_car()
     mb, ch, ty, w = rollup(car), car["chassis"], car["tyres"], car["wheels"]
+    _, anchor = cfd_anchored(car)                                        # CFD level, low-order ride-height trend
+    kl, db = (anchor["ClA_scale"], anchor["balance_shift"]) if anchor else (1.0, 0.0)
     rows = []
     for kph in speeds:
         q = 0.5 * RHO * (kph / 3.6) ** 2
         rf, rr = w["front_ride_height"], w["rear_ride_height"]
         for _ in range(40):                                              # fixed point: ride height <-> downforce
             a = car_aero(car, mode, rf, rr)
+            a = dict(ClA=a["ClA"] * kl, balance_front=min(max(a["balance_front"] + db, 0.05), 0.95))
             down = q * a["ClA"]
             ff, fr = down * a["balance_front"] / 2, down * (1 - a["balance_front"]) / 2      # per wheel
             nf = w["front_ride_height"] - 1e3 * ff * (1 / ch["wheel_rate_front"] + 1 / ty["vertical_stiffness_front"])

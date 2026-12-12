@@ -91,10 +91,11 @@ def aero_parts(car, rv):
         # tunnel profile and let the legal volume cut it, so the floor sits as low as the rules allow.
         prof = [(660, 0)] + [(x, z) for x, z in f["tunnel_front"]] + [(XR + x, z) for x, z in f["tunnel_rear"]]
         t = f["skin"]
-        top = [(x, max(z + t, 62)) for x, z in prof]
+        top = [(x, max(z + t, 78)) for x, z in prof]                       # 78: meets the underside of the survival cell
         poly = [V(x, -900, z) for x, z in prof] + [V(x, -900, z) for x, z in reversed(top)]
         block = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(poly, close=True)), V(0, 1800, 0))
-        P["floor"] = (block.intersect(legal).clean(), C["carbon"])
+        keel = box((700, -140, 0), (XC - 860, 140, 215))                   # splitter keel under the front of the survival cell
+        P["floor"] = (block.fuse(keel).intersect(legal).clean(), C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):                                     # tunnel side walls down to the reference plane
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]
             wall = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(p.x, sgn * 690, p.z) for p in wall_pts], close=True)), V(0, sgn * 8, 0))
@@ -123,6 +124,8 @@ def aero_parts(car, rv):
         P[f"sidepod_{tag}"] = (sp, C["body"])
     cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 160, 380, 940), (XC + 700, 150, 300, 840), (XR - 500, 120, 230, 640), (XR - 60, 60, 220, 420)])
     P["engine_cover"] = (cover, C["body"])
+    lower = loft([(XC + 20, 290, 76, 430), (XC + 700, 230, 76, 330), (XR - 500, 170, 76, 260), (XR - 60, 110, 150, 300)], p=4.0)
+    P["lower_engine_cover"] = (lower, C["carbon"])
     return P
 
 
@@ -132,8 +135,8 @@ def chassis_parts(car, rv):
     P = {}
     nose = loft([(-1285, 45, 140, 185), (-1000, 85, 150, 262), (-600, 120, 175, 345), (XA, 150, 205, 430)], p=2.6)
     P["nose_and_front_impact_structure"] = (nose, C["body"])
-    tub = loft([(XA, 150, 205, 430), (300, 195, 205, 520), (XC - 880, 255, 200, 600), (XC - 860, 300, 90, 630),
-                (XC - 400, 370, 80, 640), (XC, 380, 80, 660), (XPU, 300, 80, 600)], p=3.2)
+    tub = loft([(XA, 150, 205, 430), (300, 195, 205, 520), (XC - 880, 255, 200, 600), (XC - 860, 300, 76, 630),
+                (XC - 400, 370, 76, 640), (XC, 380, 76, 660), (XPU, 300, 76, 600)], p=3.2)
     cockpit = loft([(XC - 950, 205, 420, 900), (XC - 520, 245, 330, 900), (XC - 40, 235, 300, 900)], p=4.0)
     P["survival_cell"] = (tub.cut(cockpit), C["carbon"])
     # halo: titanium tube, centre pillar + hoop
@@ -167,8 +170,7 @@ def corner_parts(car, regs, axle):
              "tie_rod" if axle == "front" else "toe_link": ("tie_rod_inner", "tie_rod_outer")}
     for name, (a, b) in links.items():
         P[name] = (cyl(hp[a], hp[b], r_tube if "tie" not in name and "toe" not in name else 9), C["carbon"])
-    rocker = hp["lower_inner_front"] * 0.5 + hp["upper_inner_rear"] * 0.5 + np.array([60, -40, 120 if axle == "front" else -60])
-    P["pushrod" if axle == "front" else "pullrod"] = (cyl(hp["lower_outer"] + np.array([0, -45, 12]) if axle == "front" else hp["upper_outer"] + np.array([0, -45, -10]), rocker, 10), C["carbon"])
+    P["pushrod" if axle == "front" else "pullrod"] = (cyl(hp["pushrod_outer"], hp["pushrod_inner"], 10), C["carbon"])
     up = cyl(hp["lower_outer"], hp["upper_outer"], 26).fuse(cyl(wc - np.array([0, 150, 0]), wc - np.array([0, 60, 0]), 62))
     up = up.fuse(cyl(hp["tie_rod_outer"], 0.5 * (hp["lower_outer"] + hp["upper_outer"]), 12))
     P["upright"] = (up, C["alu"])
@@ -286,12 +288,13 @@ def powertrain_parts(car, regs, with_block=True):
     P["gearbox_secondary_shaft"] = (cyl((xg - 25, 0, zc + a), (d["XDIF"] - 70, 0, zc + a), 18), C["steel"])
     P["clutch"] = (cyl((xl + 75, 0, zc), (xl + 130, 0, zc), 52), C["carbon"])
     for i, (z1, z2) in enumerate(gb["pairs"]):
-        x = xg + i * 23.0
-        P[f"gear_{i + 1}_primary_{z1}T"] = (cyl((x, 0, zc), (x + 13, 0, zc), m * z1 / 2), C["steel"])
-        P[f"gear_{i + 1}_secondary_{z2}T"] = (cyl((x, 0, zc + a), (x + 13, 0, zc + a), m * z2 / 2), C["ti"])
+        x = xg + i * gb["pair_pitch"]
+        fw = car["structures"]["gear"]["face_width"]
+        P[f"gear_{i + 1}_primary_{z1}T"] = (cyl((x, 0, zc), (x + fw, 0, zc), m * z1 / 2), C["steel"])
+        P[f"gear_{i + 1}_secondary_{z2}T"] = (cyl((x, 0, zc + a), (x + fw, 0, zc + a), m * z2 / 2), C["ti"])
     zf = d["final_drive_z"]
     P["bevel_pinion"] = (cyl((d["XDIF"] - 110, 0, zc + a), (d["XDIF"] - 70, 0, zc + a), 34), C["steel"])
-    P["final_drive_gear_46T"] = (cyl((d["XDIF"], -22, zf), (d["XDIF"], 22, zf), gb["final_drive_module"] * 46 / 2), C["steel"])
+    P["final_drive_gear_46T"] = (cyl((d["XDIF"], -22, zf), (d["XDIF"], 22, zf), gb["final_drive_module"] * gb["bevel_and_final"][1][1] / 2), C["steel"])
     P["differential"] = (cyl((d["XDIF"], -75, zf), (d["XDIF"], 75, zf), 62), C["alu"])
     for sgn, tag in ((1, "R"), (-1, "L")):
         wc = car["suspension"]["rear"]["wheel_centre"]
