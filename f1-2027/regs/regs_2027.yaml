@@ -1,0 +1,97 @@
+# FIA 2027 Formula 1 Regulations - Section C [Technical], Issue 05, 10 December 2026
+# sha256(section_c.pdf) = 743229adff261fc96707f196f7900bc4fcded8327381d6146704261f26f4afb9
+# Every value below was read from the as-amended text (struck-out wording removed
+# by tools/regs_extract.py).  Units: mm, kg, kW, MJ unless the key says otherwise.
+# This is a working subset, not the whole rulebook - see PLAN.md "Regulation coverage".
+meta:
+  document: "2027 Formula 1 Regulations - Section C [Technical]"
+  issue: 5
+  date: 2026-12-10
+
+dimensions:
+  max_half_width:        {value: 950,  art: C2.3.1, note: "tyres, rims and rim-mounted parts excluded"}
+  max_wheelbase:         {value: 3400, art: C2.3.3}
+  xf_minus_xa:           {min: 0, max: 150, art: C2.3.4, note: "front axle plane lies between XA=0 and XA=150"}
+  xa_to_xc:              {min: 1830, max: 2030, art: C2.3.5}
+  xc_to_xpu:             {min: 360, art: C2.3.6}
+  front_wheel_origin_y:  {max: 603, art: C10.10.1, note: "wheel coordinate origin = inboard rim plane on the wheel axis"}
+  rear_wheel_origin_y:   {max: 525, art: C10.10.1}
+  final_drive_x_from_xr: {min: -60, max: 60, art: C9.5.1}
+  final_drive_z:         {min: 260, max: 280, art: C9.5.1}
+
+mass:
+  min_mass_excl_tyres_race:  {value: 724, art: C4.1, note: "plus Nominal Tyre Mass"}
+  min_mass_excl_tyres_quali: {value: 726, art: C4.1, note: "plus Nominal Tyre Mass"}
+  min_front_fraction:        {value: 0.44, art: C4.2, note: "of Minimum Mass, qualifying"}
+  min_rear_fraction:         {value: 0.54, art: C4.2}
+  min_driver_plus_ballast:   {value: 82, art: C4.5.2}
+  driver_ballast_min_density: {value: 7500, art: C4.3.2, unit: kg/m3}
+  cockpit_ballast_retention_g: {value: 100, art: C4.3.1, note: "any direction, with any one fixing removed"}
+  heat_hazard_increase:      {value: 5, art: C4.6}
+
+power_unit:
+  displacement_cc:           {value: 1600, tol: [-10, 0], art: C5.1.2}
+  cylinders:                 {value: 6, art: C5.1.3, note: "90 degree V"}
+  bore:                      {value: 80, tol: [-0.1, 0.1], art: C5.4.1}
+  max_compression_ratio:     {value: 16.0, art: C5.4.3}
+  max_fuel_energy_flow_MJ_h: {value: 3150, art: C5.2.3, note: "2026 value was 3000"}
+  fuel_flow_curve_below_10500rpm: {slope: 0.284, offset: 168, art: C5.2.4, note: "EF[MJ/h] = slope*N[rpm] + offset"}
+  ers_k_max_abs_power:       {value: 375, art: C5.2.7, note: "harvest side; 2026 value was 350"}
+  ers_k_deploy_overtake:     {value: 350, art: C5.2.8.i}
+  ers_k_deploy_normal:       {value: 300, art: C5.2.8.ii, note: "qualifying, and race without Overtake"}
+  ers_k_deploy_limited_sectors: {value: 250, art: C5.2.8.iii}
+  es_soc_window_MJ:          {value: 4.5, art: C5.2.9, note: "2026 value was 4.0"}
+  recharge_per_lap_MJ:       {value: 8.5, art: C5.2.10.a, note: "FIA may cut to 7, and to >=4 in qualifying, per circuit"}
+  mgu_k_max_torque_Nm:       {value: 500, art: C5.2.11}
+  mgu_k_no_launch_below_kph: {value: 50, art: C5.2.12}
+  min_pu_mass:               {value: 185, art: C5.5.2}
+  min_turbo_mass:            {value: 12, art: C5.3.4}
+  max_turbo_rpm:             {value: 150000, art: C5.3.6}
+  max_fuel_bladder_pressure_barG: {value: 1.0, art: C6.1.5}
+
+transmission:
+  forward_ratios:            {value: 8, art: C9.6.1}
+  shaft_centre_distance:     {min: 90, max: 110, art: C9.5.1}
+  min_gear_stack_length:     {value: 175, art: C9.5.1}
+  min_final_drive_tip_dia:   {value: 205, art: C9.5.1}
+  min_driveline_mass:        {value: 22, art: C9.5.2}
+  min_gear_pair_width:       {value: 12, art: C9.6.3.a}
+  min_gear_pair_mass_g:      {value: 600, art: C9.6.3.b}
+
+wheels:
+  rim_diameter:              {value: 462.75, tol: [-0.25, 0.25], art: C10.7.2, note: "462.5 / 463"}
+  front_rim_mount_width:     {value: 315.0, tol: [-0.5, 0.5], art: C10.7.2}
+  rear_rim_mount_width:      {value: 401.3, tol: [-0.5, 0.5], art: C10.7.2}
+  front_rim_overall_width:   {value: 334.0, art: C10.7.2, note: ref.}
+  rear_rim_overall_width:    {value: 420.3, art: C10.7.2, note: ref.}
+  rim_lip_external_dia:      {value: 496.0, tol: [-0.5, 0.5], art: C10.7.2}
+  min_rim_thickness:         {value: 2.5, art: C10.7.2.f}
+  wheel_nut_max_od:          {value: 105, art: C10.9.1}
+  wheel_nut_max_length:      {value: 75, art: C10.9.1}
+  legality_camber_front_deg: {value: -3, art: C10.1}
+  legality_camber_rear_deg:  {value: -1, art: C10.1}
+
+brakes:
+  max_disc_thickness:        {value: 34, art: C11.3.2}
+  front_disc_dia:            {min: 325, max: 345, art: C11.3.3}
+  rear_disc_dia:             {min: 260, max: 280, art: C11.3.3}
+  min_cooling_hole_dia:      {value: 2.5, art: C11.3.4}
+
+plank:
+  thickness:                 {value: 10, tol: [-0.2, 0.2], art: C3.6.1.d}
+  min_worn_thickness:        {value: 8, art: C3.6.1.d}
+  hole_dia:                  {value: 34, art: C3.6.1.c}
+
+safety_tests:
+  roll_hoop_test_loads_kN:   {value: [129, 172], art: C13.3.1}
+  frontal_impact_speed_m_s:  {min: 15, art: C13.2}
+  fis_dynamic_test1_speed_m_s: {min: 17, art: C13.6.5}
+  fis_dynamic_test2_speed_m_s: {min: 14, art: C13.6.6}
+  ris_dynamic_speed_m_s:     {min: 11, art: C13.7.3}
+
+# Things the regulations do NOT fix numerically and we therefore assume.
+assumptions:
+  nominal_tyre_mass:         {value: 46, basis: "C4.7 - published by the tyre supplier before the season; 46 kg is our placeholder"}
+  tyre_od_front:             {value: 705, basis: "Pirelli 18-inch 2026-generation dry tyre, nominal; not in Section C"}
+  tyre_od_rear:              {value: 710, basis: "as above"}
+  ers_k_speed_taper:         {value: none, basis: "C5.2.8 points to FIA-F1-DOC-111 (not public) for speed-dependent curves"}

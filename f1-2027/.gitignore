@@ -1,0 +1,4 @@
+regs/source/
+data/raw/
+__pycache__/
+.pytest_cache/

@@ -1,0 +1,8 @@
+numpy
+scipy
+pandas
+pyyaml
+matplotlib
+cadquery
+pdfplumber
+pytest

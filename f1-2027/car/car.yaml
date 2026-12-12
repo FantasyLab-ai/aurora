@@ -1,0 +1,39 @@
+# AURORA-27 concept: single source of truth for every model (CAD, compliance, lap sim).
+# Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
+# We place the X origin at the front axle plane (XF = 0).
+name: AURORA-27
+datums:            # X position of each regulation plane, in the XF = 0 frame
+  XA: -100         # forward limit of survival cell
+  XC: 1830         # rear of cockpit
+  XPU: 2310        # ICE / survival cell mounting face
+  XR: 3400         # rear axle
+  XDIF: 3400       # final drive axis
+  final_drive_z: 270
+wheels:
+  front_origin_y: 600
+  rear_origin_y: 522
+  front_ride_height: 35    # ground to Z=0 reference plane at the front axle (design point)
+  rear_ride_height: 55
+mass:
+  car_excl_tyres_kg: 726.0     # target: on the qualifying limit, made up with ballast
+  front_fraction: 0.455
+  driver_plus_ballast_kg: 82
+power_unit:        # customer supply - we package it, we do not design it
+  ice_peak_kw: 420             # 3150 MJ/h * ~48 % brake thermal efficiency
+  ers_deploy_kw: 300
+  ers_harvest_kw: 375
+  es_window_MJ: 4.5
+  pu_mass_kg: 185
+transmission:
+  forward_ratios: 8
+  shaft_centre_distance: 100
+brakes:
+  front_disc_dia: 345
+  rear_disc_dia: 280
+  disc_thickness: 34
+aero:              # targets, to be replaced by CFD results (PLAN phase 3)
+  corner: {ClA: 4.6, CdA: 1.25}
+  straight: {ClA: 1.9, CdA: 0.80}
+  balance_front: 0.44
+ballast:           # first fully detailed joint - see f1car/joints/cockpit_ballast.py
+  cockpit_block: {mass_kg: 6.0, length: 200, width: 100, density: 17500, bolt: M6, pattern: [160, 60]}
