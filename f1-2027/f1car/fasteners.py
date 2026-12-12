@@ -50,6 +50,11 @@ class Screw:
     @property
     def Rp(self): return PROPERTY_CLASS[self.cls][1]
 
+    @property
+    def mass_g(self):
+        """Steel screw: shank plus head."""
+        return 7.85e-3 * (math.pi / 4 * self.d**2 * self.length + math.pi / 4 * self.head_dia**2 * self.head_h * 0.85)
+
     def tensile_capacity(self): return self.Rm * self.As                     # [N]
     def shear_capacity(self): return 0.6 * self.Rm * self.As                 # threads in the shear plane
 

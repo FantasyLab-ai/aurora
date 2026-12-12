@@ -55,7 +55,19 @@ def build(car=None, regs=None):
     q_vmax = 0.5 * RHO * (340 / 3.6) ** 2
     J = []
 
-    def add(name, system, qty_joints, screw, pattern, basis, status="sized", **loads):
+    SIZES = ["M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16"]
+
+    def add(name, system, qty_joints, screw, pattern, basis, status="sized", lightest=None, **loads):
+        """lightest="M5": replace `screw` by the smallest size from M5 upwards that keeps a reserve of 2."""
+        if lightest:
+            for size in SIZES[SIZES.index(lightest):]:
+                cand = Screw(size, screw.length, screw.cls)
+                rr = group(cand, pattern, **loads)
+                if min(rr["rf_combined"], rr["rf_separation"]) >= 2.0:
+                    break
+            if cand.size != screw.size:
+                basis += f" (downsized from {screw.size}: lightest size with reserve 2)" if SIZES.index(cand.size) < SIZES.index(screw.size) else f" (upsized from {screw.size} for reserve 2)"
+            screw = cand
         r = group(screw, pattern, **loads)
         rf = min(r["rf_combined"], r["rf_separation"])
         J.append(dict(joint=name, system=system, fasteners=r["n"] * qty_joints, fastener=f"{screw.size} x {screw.length:.0f} cl. {screw.cls}" + (" stud" if loads.get("capacity_N") else ""),
@@ -92,21 +104,21 @@ def build(car=None, regs=None):
     be = Screw(car["engine_parts"]["big_end_bolt"], 35)
     add("connecting-rod big end", "power unit", 6, be, 2, "inertia of piston and rod at exhaust TDC, rev limit", N=ed["conrod"]["bolt_load_each_kN"] * 2e3)
     add("flywheel and clutch to crankshaft", "power unit", 1, Screw("M8", 25), [(22 * math.cos(a), 22 * math.sin(a)) for a in [i * math.pi / 3 for i in range(6)]],
-        "peak instantaneous crank torque incl. MGU-K", T=ed["crankshaft"]["peak_output_torque_Nm"] * 1e3, clamped=False)
+        "peak instantaneous crank torque incl. MGU-K", T=ed["crankshaft"]["peak_output_torque_Nm"] * 1e3, clamped=False, lightest="M6")
     # --- suspension, wheels, brakes -----------------------------------------------------------
     lb = Screw(car["structures"]["link_bolt"], 45)
     worst = max(max(r["tension_kN"], r["compression_kN"]) for r in lrows) * 1e3
     for end in ("inboard clevis", "outboard (upright)"):
         add(f"suspension link {end}", "suspension", 24, lb, 1, f"highest link force at {lf} x limit load (f1car.loads); double shear", V=worst / 2, clamped=False)
     push = max(max(r["tension_kN"], r["compression_kN"]) for r in lrows if "push" in r["link"]) * 1e3
-    add("rocker pivots", "suspension", 4, Screw("M12", 60), 1, "push/pull rod load x rocker ratio 1.0; double shear", V=push / 2, clamped=False)
+    add("rocker pivots", "suspension", 4, Screw("M12", 60), 1, "push/pull rod load x rocker ratio 1.0; double shear", V=push / 2, clamped=False, lightest="M6")
     tie = max(r["tension_kN"] for r in lrows if r["axle"] == "front" and "tie" in r["link"]) * 1e3
     add("steering rack mounts", "steering", 1, Screw("M10", 35), 2, "both front tie rods at their peak load acting together", V=2 * tie, clamped=False)
     fc = load_cases(veh, "front")
     fx_brake, fy_corner = fc["braking 300 km/h"][0], abs(fc["cornering 250 km/h"][1])
     r_tyre = regs["assumptions"]["tyre_od_front"]["value"] / 2
     add("front brake caliper mounts", "brakes", 2, Screw("M10", 45), 2, "peak braking torque reacted at the pad radius (140 mm)", V=fx_brake * lf * r_tyre / 140, clamped=False)
-    add("front brake disc bell bobbins", "brakes", 2, Screw("M6", 16), 12, "peak braking torque at the bobbin circle (95 mm radius)", V=fx_brake * lf * r_tyre / 95, clamped=False)
+    add("front brake disc bell bobbins", "brakes", 2, Screw("M6", 16), 12, "peak braking torque at the bobbin circle (95 mm radius)", V=fx_brake * lf * r_tyre / 95, clamped=False, lightest="M5")
     seat_r = 85.0
     f_sep = 2 * fy_corner * r_tyre / seat_r                                # clamp load at which the wheel starts to rock on its seat
     nut = dict(joint="wheel nut", system="wheels", fasteners=4, fastener="M60 x 2 centre-lock, max 105 OD x 75 (C10.9.1)", tension_kN=round(f_sep / 1e3, 1), shear_kN=0.0,
@@ -114,17 +126,17 @@ def build(car=None, regs=None):
                basis="clamp load 1.2 x the load at which limit cornering force would rock the wheel on an 85 mm seat; friction 0.08", status="sized", ok=True)
     J.append(nut)
     # --- aerodynamic surfaces --------------------------------------------------------------------
-    add("front wing to nose pylons", "aero", 2, Screw("M6", 20), 2, f"front wing 0.71 ClA (CFD v3) at 340 km/h x {lf}", N=0.71 * q_vmax * lf / 2, V=0.07 * q_vmax * lf / 2)
+    add("front wing to nose pylons", "aero", 2, Screw("M6", 20), 2, f"front wing 0.71 ClA (CFD v3) at 340 km/h x {lf}", N=0.71 * q_vmax * lf / 2, V=0.07 * q_vmax * lf / 2, lightest="M5")
     add("rear wing pylons to rear impact structure", "aero", 2, Screw("M6", 25), [(0, -40), (0, 0), (0, 40)],
-        f"rear wing target 0.6 ClA / 0.1 CdA at 340 km/h x {lf}; drag acts 450 mm above the joint", N=0.6 * q_vmax * lf / 2, V=0.1 * q_vmax * lf / 2, M=0.1 * q_vmax * lf / 2 * 450)
+        f"rear wing target 0.6 ClA / 0.1 CdA at 340 km/h x {lf}; drag acts 450 mm above the joint", N=0.6 * q_vmax * lf / 2, V=0.1 * q_vmax * lf / 2, M=0.1 * q_vmax * lf / 2 * 450, lightest="M5")
     add("floor to survival cell and stays", "aero", 1, Screw("M5", 16), 16, f"floor target 2.5 ClA at 340 km/h x {lf} (design target: CFD shows the present floor makes none)", N=2.5 * q_vmax * lf)
-    add("plank to floor", "aero", 1, Screw("M6", 16), 10, "ground strike: 5 kN vertical with friction 0.4 dragging the plank aft (assumed load)", V=5e3 * 0.4, clamped=False)
+    add("plank to floor", "aero", 1, Screw("M6", 16), 10, "ground strike: 5 kN vertical with friction 0.4 dragging the plank aft (assumed load)", V=5e3 * 0.4, clamped=False, lightest="M5")
     # --- rear brakes, driveline ---------------------------------------------------------------------
     rc = load_cases(veh, "rear")
     fx_rb = rc["braking 300 km/h"][0]
     r_rear = regs["assumptions"]["tyre_od_rear"]["value"] / 2
     add("rear brake caliper mounts", "brakes", 2, Screw("M10", 40), 2, "peak rear braking torque reacted at the pad radius (115 mm)", V=fx_rb * lf * r_rear / 115, clamped=False)
-    add("rear brake disc bell bobbins", "brakes", 2, Screw("M6", 16), 12, "peak rear braking torque at the bobbin circle (80 mm radius)", V=fx_rb * lf * r_rear / 80, clamped=False)
+    add("rear brake disc bell bobbins", "brakes", 2, Screw("M6", 16), 12, "peak rear braking torque at the bobbin circle (80 mm radius)", V=fx_rb * lf * r_rear / 80, clamped=False, lightest="M5")
     t_wheel = abs(rc["traction 100 km/h"][0]) * r_rear * lf                                   # N mm per driven wheel
     ring = lambda n, r: [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)]
     add("driveshaft inboard flanges", "driveline", 2, Screw("M8", 25), ring(6, 38), f"traction-limited wheel torque x {lf}", T=t_wheel, clamped=False)
@@ -147,8 +159,8 @@ def build(car=None, regs=None):
     inertial("radiators and charge cooler", "cooling", 2, Screw("M6", 20), 8, 9.0, 30)
     inertial("electronics boxes", "electrical", 8, Screw("M4", 16), 4, 2.0, 50, smallest="M4")
     # --- valve train, pedals, bodywork ---------------------------------------------------------------------------
-    add("camshaft bearing caps", "power unit", 24, Screw("M6", 30), 2, "four valves at peak closing force plus cam drive load (x 3)", N=4 * ed["valvetrain"]["closing_force_needed_N"] * 3)
-    add("brake master cylinder mounts", "controls", 2, Screw("M8", 25), 2, "2 kN pedal force through a 3.5 : 1 pedal ratio", N=2000 * 3.5)
+    add("camshaft bearing caps", "power unit", 24, Screw("M6", 30), 2, "four valves at peak closing force plus cam drive load (x 3)", N=4 * ed["valvetrain"]["closing_force_needed_N"] * 3, lightest="M5")
+    add("brake master cylinder mounts", "controls", 2, Screw("M8", 25), 2, "2 kN pedal force through a 3.5 : 1 pedal ratio", N=2000 * 3.5, lightest="M5")
     panel = Screw("M6", 12)
     add("bodywork panel fasteners (quarter-turn)", "bodywork", 1, panel, 90, "1.9 m2 of engine cover and sidepod skin at a pressure coefficient of 1.0, 340 km/h; rated 1.3 kN each",
         N=1.9 * q_vmax * 1.0 * lf * 90 / 30, capacity_N=1300, clamped=False)                    # 30 of the 90 carry the loaded panels
@@ -156,12 +168,12 @@ def build(car=None, regs=None):
     add("wheel tether attachments", "safety", 24, Screw("M14", 50), 1, "C14.4.1: each attachment 70 kN in any direction; one fastener each, double shear", V=70e3 / 2, clamped=False)
     add("wheel tether attachments (pull-out check)", "safety", 0, Screw("M14", 50), 1, "the same 70 kN along the fastener axis; this direction governs, which is why M14 and not M12", N=70e3, clamped=False)
     add("seat fixings", "safety", 1, Screw("M5", 30), 2, "C12.8: at most two vertical fastenings, 4 mm hex key (M5 socket head); 3 kg seat at 60 g", N=3 * 60 * G, V=3 * 60 * G)
-    add("steering column mounts", "steering", 1, Screw("M6", 25), 4, "C13.8 impact test: 8 kg impactor limited to 80 g = 6.3 kN on the column", V=8 * 80 * G, N=8 * 80 * G * 0.3)
-    add("pedal box to survival cell", "controls", 1, Screw("M6", 20), [(-60, -60), (60, -60), (-60, 60), (60, 60)], "2 kN brake pedal force x 1.5 plus its moment (180 mm arm) on a 120 mm pattern", V=3000, M=3000 * 180)
+    add("steering column mounts", "steering", 1, Screw("M6", 25), 4, "C13.8 impact test: 8 kg impactor limited to 80 g = 6.3 kN on the column", V=8 * 80 * G, N=8 * 80 * G * 0.3, lightest="M5")
+    add("pedal box to survival cell", "controls", 1, Screw("M6", 20), [(-60, -60), (60, -60), (-60, 60), (60, 60)], "2 kN brake pedal force x 1.5 plus its moment (180 mm arm) on a 120 mm pattern", V=3000, M=3000 * 180, lightest="M5")
     # --- gearbox, engine ancillaries, fuel, exhaust, looms ------------------------------------------------------------
     from ..loads import gears
     ft = max(r["tangential_kN"] for r in gears(car, regs)[0]["pairs"]) * 1e3
-    add("gearbox bearing carriers", "driveline", 4, Screw("M6", 25), 6, "largest gear mesh force (tangential and separating) reacted by one carrier", V=ft / math.cos(math.radians(20)) / 2, clamped=False)
+    add("gearbox bearing carriers", "driveline", 4, Screw("M6", 25), 6, "largest gear mesh force (tangential and separating) reacted by one carrier", V=ft / math.cos(math.radians(20)) / 2, clamped=False, lightest="M5")
     add("gearbox case covers", "driveline", 1, Screw("M5", 16), 16, "0.5 bar internal pressure on a 0.09 m2 cover x 3 for sealing", N=0.5e5 * 0.09 * 3)
     inertial("exhaust system mounts", "power unit", 1, Screw("M6", 20), 8, 5.0, 50, smallest="M6")
     inertial("oil and water pumps", "power unit", 1, Screw("M6", 30), 12, 4.6, 50, smallest="M6")
