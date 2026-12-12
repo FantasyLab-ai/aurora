@@ -181,6 +181,23 @@ def build():
         ours = next(r for r in b["teams"] if r["constructorId"].startswith("AURORA"))
         T("Concept within 2 % of the benchmark car", ours["median_gap_pct"] <= 2.0, f"{ours['median_gap_pct']:.2f} % off; needs about {ours['equiv_ClA_deficit']:.1f} more ClA")
 
+    from . import bom
+    brows, bmb = bom.build(car, regs)
+    fs = bom.fasteners(car, regs)
+    by = {}
+    for r in brows:
+        by.setdefault(r["line"], [0, 0.0]); by[r["line"]][0] += 1; by[r["line"]][1] += r["mass_kg"]
+    cad_mass = sum(r["mass_kg"] for r in brows)
+    add("\n## Bill of materials (from CAD)\n")
+    add(f"{len(brows)} parts in the CAD assembly, {cad_mass:.0f} kg, which is {100 * cad_mass / bmb['mass_running']:.0f} % of the {bmb['mass_running']:.0f} kg running mass in the budget. "
+        "The rest is not modelled as parts yet (driver, ballast, fluids, electronics and looms, gearbox casing, engine ancillaries, fasteners). Full list: `results/bom.csv`.\n")
+    add("| Assembly | Parts | Mass kg |\n|---|---|---|")
+    for k, (n_, m_) in sorted(by.items(), key=lambda kv: -kv[1][1]):
+        add(f"| {k} | {n_} | {m_:.1f} |")
+    add("\n**Fastener schedule** (every threaded joint sized so far)\n\n| Joint | Qty | Fastener | Torque N m | Design load | Sized in |\n|---|---|---|---|---|---|")
+    for f_ in fs:
+        add(f"| {f_['joint']} | {f_['qty']} | {f_['fastener']} | {f_['torque_Nm']} | {f_['design_load']} | `{f_['source']}` |")
+
     cfd_files = sorted((ROOT / "results").glob("cfd_*.json"))
     if cfd_files:
         add("\n## CFD (OpenFOAM RANS, Corner Mode, 180 km/h)\n")
