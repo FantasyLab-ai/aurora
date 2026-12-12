@@ -42,6 +42,33 @@ def group(screw, pattern, N=0.0, V=0.0, M=0.0, T=0.0, clamped=True, capacity_N=N
                 rf_separation=rf_sep, preload_kN=pre / 1e3, torque_Nm=screw.tightening_torque() / 1e3)
 
 
+# clamped material: (Young's modulus through the joint [MPa], ultimate strength of the tapped part or insert [MPa])
+PARENT = {"steel": (210e3, 1000), "titanium": (114e3, 950), "aluminium": (72e3, 480), "magnesium": (45e3, 300),
+          "cfrp_insert": (25e3, 950)}        # laminate clamped, load into a bonded titanium insert
+SYSTEM_PARENT = {"chassis": "cfrp_insert", "safety": "cfrp_insert", "aero": "cfrp_insert", "bodywork": "cfrp_insert", "fuel": "cfrp_insert",
+                 "power unit": "aluminium", "driveline": "titanium", "suspension": "titanium", "steering": "aluminium", "brakes": "titanium",
+                 "cooling": "aluminium", "electrical": "aluminium", "controls": "aluminium", "wheels": "steel"}
+FATIGUE_LIMIT = 55.0                          # MPa stress amplitude, class 12.9 thread rolled before heat treatment
+
+
+def detail(screw, tension_N, parent, grip=None):
+    """VDI 2230-style joint detail for one fastener carrying an external working tension:
+    stiffnesses, load factor, bolt stress amplitude, residual clamp and thread engagement."""
+    e_c, rm_p = PARENT[parent]
+    grip = grip or max(2.5 * screw.d, screw.length - 1.2 * screw.d)
+    kb = 205e3 * screw.As / grip                                           # bolt, N/mm
+    d_eq = screw.head_dia + 0.3 * grip                                      # clamped frustum as an equivalent cylinder
+    kc = e_c * math.pi / 4 * (d_eq**2 - screw.clearance**2) / grip
+    phi = kb / (kb + kc)
+    pre = screw.preload()
+    amp = phi * tension_N / (2 * screw.As)                                  # load cycles between 0 and the working tension
+    clamp = pre - (1 - phi) * tension_N
+    engage = screw.tensile_capacity() / (0.6 * rm_p * math.pi * screw.d * 0.75)   # thread as strong as the screw
+    return dict(grip_mm=round(grip, 1), load_factor=round(phi, 3), stress_amplitude_MPa=round(amp, 1),
+                fatigue_reserve=round(min(FATIGUE_LIMIT / amp, 99), 2) if amp > 0.01 else 99.0,
+                residual_clamp_kN=round(clamp / 1e3, 1), engagement_mm=round(engage, 1), engagement_over_d=round(engage / screw.d, 2), parent=parent)
+
+
 def build(car=None, regs=None):
     car, regs = car or load_car(), regs or load_regs()
     from ..engine_design import design
@@ -57,8 +84,9 @@ def build(car=None, regs=None):
 
     SIZES = ["M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16"]
 
-    def add(name, system, qty_joints, screw, pattern, basis, status="sized", lightest=None, **loads):
-        """lightest="M5": replace `screw` by the smallest size from M5 upwards that keeps a reserve of 2."""
+    def add(name, system, qty_joints, screw, pattern, basis, status="sized", lightest=None, single_event=False, grip=None, **loads):
+        """lightest="M5": replace `screw` by the smallest size from M5 upwards that keeps a reserve of 2.
+        single_event: a regulation test or crash load, applied once - thread fatigue is not assessed."""
         if lightest:
             for size in SIZES[SIZES.index(lightest):]:
                 cand = Screw(size, screw.length, screw.cls)
@@ -70,20 +98,27 @@ def build(car=None, regs=None):
             screw = cand
         r = group(screw, pattern, **loads)
         rf = min(r["rf_combined"], r["rf_separation"])
+        dt = detail(screw, r["tension_kN"] * 1e3, SYSTEM_PARENT.get(system, "aluminium"), grip)
+        clamped = loads.get("clamped", True) and not loads.get("capacity_N")
+        if single_event:
+            dt["fatigue_reserve"] = "single event"
+        fat_ok = single_event or (not clamped) or dt["fatigue_reserve"] >= 1.0
         J.append(dict(joint=name, system=system, fasteners=r["n"] * qty_joints, fastener=f"{screw.size} x {screw.length:.0f} cl. {screw.cls}" + (" stud" if loads.get("capacity_N") else ""),
                       tension_kN=round(r["tension_kN"], 1), shear_kN=round(r["shear_kN"], 1), reserve=round(min(rf, 99), 2),
-                      torque_Nm=round(r["torque_Nm"], 1), basis=basis, status=status, ok=rf >= 1.25))
+                      torque_Nm=round(r["torque_Nm"], 1), **dt, mass_g=round(screw.mass_g * r["n"] * qty_joints, 1), basis=basis, status=status,
+                      ok=rf >= 1.25, fatigue_ok=fat_ok))
 
     # --- chassis and safety structures (regulation test loads) ------------------------
     b, bs, _ = ballast()
     J.append(dict(joint="cockpit ballast block", system="chassis", fasteners=4, fastener=f"{bs.size} x {bs.length:.0f} cl. {bs.cls}", tension_kN=round(b["max_bolt_tension_N"] / 1e3, 1),
                   shear_kN=round(b["max_bolt_shear_N"] / 1e3, 1), reserve=round(b["RF_combined"], 2), torque_Nm=round(b["torque_Nm"], 1),
-                  basis="C4.3.1: 100 g, any direction, one fixing removed", status="sized", ok=b["RF_combined"] >= 1.25))
+                  **detail(bs, b["max_bolt_tension_N"], "cfrp_insert"), mass_g=round(bs.mass_g * 4, 1),
+                  basis="C4.3.1: 100 g, any direction, one fixing removed", status="sized", ok=b["RF_combined"] >= 1.25, fatigue_ok=True))
     add("front impact structure to survival cell", "chassis", 1, Screw("M16", 60), [(-140, -120), (140, -120), (-140, 120), (140, 120)],
-        "C13.6.3 lateral push-off 92 kN, taken 550 mm ahead of the joint (application point assumed)", V=92e3, M=92e3 * 550)
-    add("halo (secondary roll structure) mounts", "chassis", 1, Screw("M12", 45), 6, "C13.3 lateral test at 120 %: 168 kN shared by three mounts, two bolts each", V=168e3, clamped=False)
+        "C13.6.3 lateral push-off 92 kN, taken 550 mm ahead of the joint (application point assumed)", V=92e3, M=92e3 * 550, single_event=True)
+    add("halo (secondary roll structure) mounts", "chassis", 1, Screw("M12", 45), 6, "C13.3 lateral test at 120 %: 168 kN shared by three mounts, two bolts each", V=168e3, clamped=False, single_event=True)
     add("rear impact structure to gearbox case", "chassis", 1, Screw("M12", 45), [(-90, -100), (90, -100), (-90, 100), (90, 100)],
-        "C13.7.2 static test 40 kN vertical at the tip, 600 mm aft", V=40e3, M=40e3 * 600)
+        "C13.7.2 static test 40 kN vertical at the tip, 600 mm aft", V=40e3, M=40e3 * 600, single_event=True)
     # --- power unit as a stressed member ---------------------------------------------------
     v = 250 / 3.6
     ay, _ = veh.ay_max(v)
@@ -101,8 +136,8 @@ def build(car=None, regs=None):
     add("cylinder head studs", "power unit", 6, Screw("M12", 110), 4, "peak gas force on one bore x 1.5 sealing factor, four studs around each bore", N=gas * 1.5)
     main_load = ed["crankshaft"]["main_bearing_pressure_MPa"] * car["engine_parts"]["main_journal_dia"] * car["engine_parts"]["main_journal_width"]
     add("main bearing caps", "power unit", 4, Screw("M12", 80), 2, "peak main bearing load from f1car.engine_design", N=main_load)
-    be = Screw(car["engine_parts"]["big_end_bolt"], 35)
-    add("connecting-rod big end", "power unit", 6, be, 2, "inertia of piston and rod at exhaust TDC, rev limit", N=ed["conrod"]["bolt_load_each_kN"] * 2e3)
+    be = Screw(car["engine_parts"]["big_end_bolt"], 42)
+    add("connecting-rod big end", "power unit", 6, be, 2, "inertia of piston and rod at exhaust TDC, rev limit, every revolution: thread fatigue governs", grip=30, N=ed["conrod"]["bolt_load_each_kN"] * 2e3)
     add("flywheel and clutch to crankshaft", "power unit", 1, Screw("M8", 25), [(22 * math.cos(a), 22 * math.sin(a)) for a in [i * math.pi / 3 for i in range(6)]],
         "peak instantaneous crank torque incl. MGU-K", T=ed["crankshaft"]["peak_output_torque_Nm"] * 1e3, clamped=False, lightest="M6")
     # --- suspension, wheels, brakes -----------------------------------------------------------
@@ -123,7 +158,7 @@ def build(car=None, regs=None):
     f_sep = 2 * fy_corner * r_tyre / seat_r                                # clamp load at which the wheel starts to rock on its seat
     nut = dict(joint="wheel nut", system="wheels", fasteners=4, fastener="M60 x 2 centre-lock, max 105 OD x 75 (C10.9.1)", tension_kN=round(f_sep / 1e3, 1), shear_kN=0.0,
                reserve=1.2, torque_Nm=round(1.2 * f_sep * (0.16 * 2 + 0.58 * 58.7 * 0.08 + 0.08 * 40) / 1e3, 0),
-               basis="clamp load 1.2 x the load at which limit cornering force would rock the wheel on an 85 mm seat; friction 0.08", status="sized", ok=True)
+               basis="clamp load 1.2 x the load at which limit cornering force would rock the wheel on an 85 mm seat; friction 0.08", status="sized", ok=True, fatigue_ok=True)
     J.append(nut)
     # --- aerodynamic surfaces --------------------------------------------------------------------
     add("front wing to nose pylons", "aero", 2, Screw("M6", 20), 2, f"front wing 0.71 ClA (CFD v3) at 340 km/h x {lf}", N=0.71 * q_vmax * lf / 2, V=0.07 * q_vmax * lf / 2, lightest="M5")
@@ -152,7 +187,7 @@ def build(car=None, regs=None):
             r = group(cand, n, N=f, V=f)
             if min(r["rf_combined"], r["rf_separation"]) >= 2.0:
                 break
-        add(name, system, qty_joints, cand, n, f"{mass:g} kg at {g} g in any direction (assumed design acceleration); lightest size with reserve 2", N=f, V=f)
+        add(name, system, qty_joints, cand, n, f"{mass:g} kg at {g} g in any direction (assumed design acceleration); lightest size with reserve 2", single_event=True, N=f, V=f)
     inertial("turbocharger mounts", "power unit", 1, Screw("M8", 30), 6, 12.0, 40)
     inertial("energy store mounts", "power unit", 1, Screw("M10", 40), 8, 35.0, 60)
     inertial("MGU-K mounts", "power unit", 1, Screw("M8", 35), 8, 20.0, 60)
@@ -165,10 +200,10 @@ def build(car=None, regs=None):
     add("bodywork panel fasteners (quarter-turn)", "bodywork", 1, panel, 90, "1.9 m2 of engine cover and sidepod skin at a pressure coefficient of 1.0, 340 km/h; rated 1.3 kN each",
         N=1.9 * q_vmax * 1.0 * lf * 90 / 30, capacity_N=1300, clamped=False)                    # 30 of the 90 carry the loaded panels
     # --- safety equipment (regulation loads) ------------------------------------------------------------------
-    add("wheel tether attachments", "safety", 24, Screw("M14", 50), 1, "C14.4.1: each attachment 70 kN in any direction; one fastener each, double shear", V=70e3 / 2, clamped=False)
-    add("wheel tether attachments (pull-out check)", "safety", 0, Screw("M14", 50), 1, "the same 70 kN along the fastener axis; this direction governs, which is why M14 and not M12", N=70e3, clamped=False)
-    add("seat fixings", "safety", 1, Screw("M5", 30), 2, "C12.8: at most two vertical fastenings, 4 mm hex key (M5 socket head); 3 kg seat at 60 g", N=3 * 60 * G, V=3 * 60 * G)
-    add("steering column mounts", "steering", 1, Screw("M6", 25), 4, "C13.8 impact test: 8 kg impactor limited to 80 g = 6.3 kN on the column", V=8 * 80 * G, N=8 * 80 * G * 0.3, lightest="M5")
+    add("wheel tether attachments", "safety", 24, Screw("M14", 50), 1, "C14.4.1: each attachment 70 kN in any direction; one fastener each, double shear", V=70e3 / 2, clamped=False, single_event=True)
+    add("wheel tether attachments (pull-out check)", "safety", 0, Screw("M14", 50), 1, "the same 70 kN along the fastener axis; this direction governs, which is why M14 and not M12", N=70e3, clamped=False, single_event=True)
+    add("seat fixings", "safety", 1, Screw("M5", 30), 2, "C12.8: at most two vertical fastenings, 4 mm hex key (M5 socket head); 3 kg seat at 60 g", N=3 * 60 * G, V=3 * 60 * G, single_event=True)
+    add("steering column mounts", "steering", 1, Screw("M6", 25), 4, "C13.8 impact test: 8 kg impactor limited to 80 g = 6.3 kN on the column", V=8 * 80 * G, N=8 * 80 * G * 0.3, lightest="M5", single_event=True)
     add("pedal box to survival cell", "controls", 1, Screw("M6", 20), [(-60, -60), (60, -60), (-60, 60), (60, 60)], "2 kN brake pedal force x 1.5 plus its moment (180 mm arm) on a 120 mm pattern", V=3000, M=3000 * 180, lightest="M5")
     # --- gearbox, engine ancillaries, fuel, exhaust, looms ------------------------------------------------------------
     from ..loads import gears
@@ -188,12 +223,17 @@ def build(car=None, regs=None):
 
 def main():
     J = build()
+    keys = []
+    for j in J:
+        keys += [k for k in j if k not in keys]
     with open(ROOT / "results" / "joints.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(J[0])); w.writeheader(); w.writerows(J)
+        w = csv.DictWriter(fh, fieldnames=keys, restval=""); w.writeheader(); w.writerows(J)
     sized = [j for j in J if j["status"] == "sized"]
-    print(f"{'joint':<44}{'n':>4}  {'fastener':<34}{'T kN':>7}{'V kN':>7}{'RF':>6}  ok")
+    print(f"{'joint':<44}{'n':>4}  {'fastener':<26}{'T kN':>6}{'V kN':>6}{'RF':>6}{'phi':>6}{'amp':>6}{'RFfat':>6}{'Le/d':>6}  ok")
     for j in sized:
-        print(f"{j['joint']:<44}{j['fasteners']:>4}  {j['fastener']:<34}{j['tension_kN']:>7}{j['shear_kN']:>7}{j['reserve']:>6}  {'PASS' if j['ok'] else 'FAIL'}")
+        print(f"{j['joint'][:43]:<44}{j['fasteners']:>4}  {j['fastener'][:25]:<26}{j['tension_kN']:>6}{j['shear_kN']:>6}{j['reserve']:>6}{j.get('load_factor', ''):>6}{j.get('stress_amplitude_MPa', ''):>6}"
+              f"{str(j.get('fatigue_reserve', ''))[:6]:>7}{j.get('engagement_over_d', ''):>6}  {'PASS' if j['ok'] and j.get('fatigue_ok', True) else 'FAIL'}")
+    print(f"\nsized fasteners weigh {sum(j.get('mass_g', 0) for j in sized) / 1e3:.2f} kg in total")
     ns, ni = sum(j["fasteners"] for j in sized), sum(j["fasteners"] for j in J if j["status"] == "identified")
     over = [j["joint"] for j in sized if isinstance(j["reserve"], (int, float)) and j["reserve"] > 5]
     print(f"\n{len(over)} joints have a reserve above 5 and are candidates for a lighter fastener")

@@ -97,8 +97,11 @@ def main():
     with open(out / "bom.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     fs = fasteners()
+    keys = []
+    for f in fs:
+        keys += [k for k in f if k not in keys]
     with open(out / "joints.csv", "w", newline="") as fh:
-        w = csv.DictWriter(fh, fieldnames=list(fs[0])); w.writeheader(); w.writerows(fs)
+        w = csv.DictWriter(fh, fieldnames=keys, restval=""); w.writeheader(); w.writerows(fs)
     by = {}
     for r in rows:
         by[r["line"]] = by.get(r["line"], 0) + r["mass_kg"]

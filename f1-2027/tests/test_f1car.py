@@ -233,7 +233,12 @@ def test_joint_register():
     assert g["tension_kN"] == pytest.approx(1.0e6 * r / (4 * r * r) / 1e3)
     J = build()
     sized = [j for j in J if j["status"] == "sized"]
-    assert len(sized) >= 20 and all(j["ok"] for j in sized)
+    assert len(sized) >= 20 and all(j["ok"] and j.get("fatigue_ok", True) for j in sized)
+    from f1car.joints.register import detail
+    d = detail(Screw("M8", 40), 10e3, "steel")
+    assert 0 < d["load_factor"] < 0.5                                     # a stiff steel joint shields the bolt
+    assert detail(Screw("M8", 40), 10e3, "cfrp_insert")["load_factor"] > d["load_factor"]   # a soft laminate does not
+    assert d["residual_clamp_kN"] == pytest.approx((Screw("M8", 40).preload() - (1 - d["load_factor"]) * 10e3) / 1e3, abs=0.06)
     ice = next(j for j in J if j["joint"] == "ICE to survival cell")
     assert ice["fasteners"] == 6 and "M12" in ice["fastener"]            # C5.4.17
 

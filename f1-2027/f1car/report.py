@@ -231,11 +231,16 @@ def build():
     ns, ni = sum(f_["fasteners"] for f_ in sized), sum(f_["fasteners"] for f_ in fs if f_["status"] != "sized")
     add(f"\n## Joint register\n\n{len(sized)} joints are sized ({ns} fasteners); {len(fs) - len(sized)} more are identified but not engineered (about {ni} fasteners), "
         f"so {100 * ns / (ns + ni):.0f} % of the known fasteners are sized. Reserve is the lowest of combined tension-shear and joint separation; 1.25 is required. Full list: `results/joints.csv`.\n")
-    add("| Joint | System | Fasteners | Fastener | Tension kN | Shear kN | Reserve | Torque N m | Sizing load |\n|---|---|---|---|---|---|---|---|---|")
+    add("| Joint | Fasteners | Fastener | Tension kN | Shear kN | Static reserve | Torque N m | Load factor | Thread stress amplitude MPa | Fatigue reserve | Thread engagement mm | Sizing load |\n|---|---|---|---|---|---|---|---|---|---|---|---|")
     for f_ in sized:
-        add(f"| {f_['joint']} | {f_['system']} | {f_['fasteners']} | {f_['fastener']} | {f_['tension_kN']} | {f_['shear_kN']} | {f_['reserve']} | {f_['torque_Nm']} | {f_['basis']} |")
+        add(f"| {f_['joint']} | {f_['fasteners']} | {f_['fastener']} | {f_['tension_kN']} | {f_['shear_kN']} | {f_['reserve']} | {f_['torque_Nm']} | {f_.get('load_factor', '-')} | "
+            f"{f_.get('stress_amplitude_MPa', '-')} | {f_.get('fatigue_reserve', '-')} | {f_.get('engagement_mm', '-')} | {f_['basis']} |")
+    add(f"\nLoad factor is the share of the working load the bolt itself carries (the rest unloads the clamped parts). Fatigue is checked against a {55} MPa thread stress amplitude; "
+        f"regulation tests and crash cases are single events and are not fatigue-checked. The sized fasteners weigh {sum(f_.get('mass_g', 0) for f_ in sized) / 1e3:.1f} kg.")
     add("\nIdentified, not yet engineered: " + "; ".join(f"{f_['joint']} (~{f_['fasteners']})" for f_ in fs if f_["status"] != "sized") + ".")
-    T("Joint register: every sized joint has a reserve of at least 1.25", all(f_["ok"] for f_ in sized), f"{len(sized)} joints, lowest reserve {min(f_['reserve'] for f_ in sized)}")
+    T("Joint register: every sized joint has a static reserve of at least 1.25", all(f_["ok"] for f_ in sized), f"{len(sized)} joints, lowest reserve {min(f_['reserve'] for f_ in sized)}")
+    T("Joint register: no cyclically loaded bolt exceeds the thread fatigue limit", all(f_.get("fatigue_ok", True) for f_ in sized),
+      f"lowest fatigue reserve {min(f_['fatigue_reserve'] for f_ in sized if isinstance(f_.get('fatigue_reserve'), (int, float)))}")
 
     cfd_files = sorted((ROOT / "results").glob("cfd_*.json"))
     if cfd_files:
