@@ -7,7 +7,7 @@ Mass method per part:
   tube    length x tube section x density               (suspension links)
   fixed   regulated or supplier mass                    (halo, pistons, rods, turbo, tyres)
 
-    python -m f1car.bom            -> results/bom.csv, results/fasteners.csv
+    python -m f1car.bom            -> results/bom.csv, results/joints.csv
 """
 import csv
 import math
@@ -18,6 +18,7 @@ from .fasteners import Screw
 CFRP, AL, TI, STEEL, MG = 1580, 2700, 4430, 7850, 1780
 #  (name pattern, material, method, parameter, budget line it belongs to)
 RULES = [
+    ("_stud_", "steel", "solid", 1.0, "fasteners"), ("_bolt_", "steel", "solid", 1.0, "fasteners"),
     ("wing_element", "CFRP", "skin", 2.2, "wing"), ("wing_endplate", "CFRP", "solid", 1.0, "wing"), ("wing_pylon", "CFRP", "solid", 0.6, "rear wing"),
     ("plank", "wood laminate", "solid", 1.0, "floor"), ("floor", "CFRP", "skin", 1.6, "floor"), ("diffuser_fence", "CFRP", "solid", 1.0, "floor"),
     ("sidepod", "CFRP", "skin", 1.1, "sidepods"), ("engine_cover", "CFRP", "skin", 1.1, "sidepods"), ("lower_engine_cover", "CFRP", "skin", 1.1, "sidepods"),
@@ -74,28 +75,9 @@ def build(car=None, regs=None):
 
 
 def fasteners(car=None, regs=None):
-    """Every threaded fastener we have sized so far, with the calculation that sized it."""
-    car = car or load_car()
-    from .joints.cockpit_ballast import analyse
-    from .engine_design import design
-    from .loads import suspension
-    _, screw, _ = analyse()
-    ed, _ = design(car, regs)
-    lrows, _ = suspension(car, regs)
-    lb = Screw(car["structures"]["link_bolt"], 45)
-    worst = max(max(r["tension_kN"], r["compression_kN"]) for r in lrows)
-    return [
-        dict(joint="cockpit ballast block", qty=4, fastener=f"{screw.size} x {screw.length:.0f} ISO 4762 cl. {screw.cls}", torque_Nm=round(screw.tightening_torque() / 1e3, 1),
-             design_load="100 g with one fixing removed (C4.3.1)", source="f1car.joints.cockpit_ballast"),
-        dict(joint="connecting-rod big end", qty=12, fastener=ed["conrod"]["big_end_bolts"].replace("2x ", "") + ", 35 long", torque_Nm=round(ed["conrod"]["bolt_torque_Nm"], 1),
-             design_load=f"{ed['conrod']['bolt_load_each_kN']:.1f} kN each at exhaust TDC, rev limit", source="f1car.engine_design"),
-        dict(joint="suspension link inboard clevis", qty=24, fastener=f"{lb.size} x 45 shoulder bolt cl. {lb.cls}, double shear", torque_Nm=round(lb.tightening_torque(lb.preload(0.5)) / 1e3, 1),
-             design_load=f"up to {worst:.0f} kN at 1.5 x limit load", source="f1car.loads"),
-        dict(joint="suspension link outboard (upright)", qty=24, fastener=f"{lb.size} x 45 shoulder bolt cl. {lb.cls}, double shear", torque_Nm=round(lb.tightening_torque(lb.preload(0.5)) / 1e3, 1),
-             design_load=f"up to {worst:.0f} kN at 1.5 x limit load", source="f1car.loads"),
-        dict(joint="wheel retention", qty=4, fastener="single centre-lock nut, max 105 mm OD x 75 mm (C10.9.1)", torque_Nm="",
-             design_load="not yet sized", source="regulation"),
-    ]
+    """The joint register (f1car.joints.register): every joint, sized or only identified."""
+    from .joints.register import build as joints
+    return joints(car, regs)
 
 
 def main():
@@ -104,13 +86,13 @@ def main():
     with open(out / "bom.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
     fs = fasteners()
-    with open(out / "fasteners.csv", "w", newline="") as fh:
+    with open(out / "joints.csv", "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=list(fs[0])); w.writeheader(); w.writerows(fs)
     by = {}
     for r in rows:
         by[r["line"]] = by.get(r["line"], 0) + r["mass_kg"]
     total = sum(r["mass_kg"] for r in rows)
-    print(f"{len(rows)} parts, {sum(f['qty'] for f in fs)} sized fasteners; CAD mass {total:.1f} kg")
+    print(f"{len(rows)} parts, {sum(f['fasteners'] for f in fs if f['status'] == 'sized')} sized fasteners; CAD mass {total:.1f} kg")
     for k, v in sorted(by.items(), key=lambda kv: -kv[1]):
         print(f"  {k:<16} {v:7.1f} kg")
     un = [r["part"] for r in rows if r["method"] == "unassigned"]

@@ -194,9 +194,15 @@ def build():
     add("| Assembly | Parts | Mass kg |\n|---|---|---|")
     for k, (n_, m_) in sorted(by.items(), key=lambda kv: -kv[1][1]):
         add(f"| {k} | {n_} | {m_:.1f} |")
-    add("\n**Fastener schedule** (every threaded joint sized so far)\n\n| Joint | Qty | Fastener | Torque N m | Design load | Sized in |\n|---|---|---|---|---|---|")
-    for f_ in fs:
-        add(f"| {f_['joint']} | {f_['qty']} | {f_['fastener']} | {f_['torque_Nm']} | {f_['design_load']} | `{f_['source']}` |")
+    sized = [f_ for f_ in fs if f_["status"] == "sized"]
+    ns, ni = sum(f_["fasteners"] for f_ in sized), sum(f_["fasteners"] for f_ in fs if f_["status"] != "sized")
+    add(f"\n## Joint register\n\n{len(sized)} joints are sized ({ns} fasteners); {len(fs) - len(sized)} more are identified but not engineered (about {ni} fasteners), "
+        f"so {100 * ns / (ns + ni):.0f} % of the known fasteners are sized. Reserve is the lowest of combined tension-shear and joint separation; 1.25 is required. Full list: `results/joints.csv`.\n")
+    add("| Joint | System | Fasteners | Fastener | Tension kN | Shear kN | Reserve | Torque N m | Sizing load |\n|---|---|---|---|---|---|---|---|---|")
+    for f_ in sized:
+        add(f"| {f_['joint']} | {f_['system']} | {f_['fasteners']} | {f_['fastener']} | {f_['tension_kN']} | {f_['shear_kN']} | {f_['reserve']} | {f_['torque_Nm']} | {f_['basis']} |")
+    add("\nIdentified, not yet engineered: " + "; ".join(f"{f_['joint']} (~{f_['fasteners']})" for f_ in fs if f_["status"] != "sized") + ".")
+    T("Joint register: every sized joint has a reserve of at least 1.25", all(f_["ok"] for f_ in sized), f"{len(sized)} joints, lowest reserve {min(f_['reserve'] for f_ in sized)}")
 
     cfd_files = sorted((ROOT / "results").glob("cfd_*.json"))
     if cfd_files:

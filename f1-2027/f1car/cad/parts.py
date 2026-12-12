@@ -308,12 +308,52 @@ def superellipse_x(x, half_w, z0, z1):
     return superellipse(x, half_w, z0, z1, p=4.0, n=24)
 
 
+def fastener_parts(car, regs):
+    """The bolts and studs of the joints whose positions are defined so far, as solids."""
+    from ..fasteners import Screw
+    P, d = {}, car["datums"]
+
+    def place(screw, point, axis):
+        """Head at `point`, shank running along -axis."""
+        s = screw.solid()
+        ax = np.array(axis, float) / np.linalg.norm(axis)
+        z = np.array([0, 0, 1.0])
+        rot = np.cross(z, ax)
+        if np.linalg.norm(rot) > 1e-9:
+            s = s.rotate(V(0, 0, 0), V(*rot), math.degrees(math.acos(np.clip(z @ ax, -1, 1))))
+        elif ax[2] < 0:
+            s = s.rotate(V(0, 0, 0), V(1, 0, 0), 180)
+        return s.translate(V(*point))
+
+    stud = Screw("M12", 60)
+    for i, (y, z) in enumerate([(270, 25), (-270, 25), (360, 270), (-360, 270), (190, 440), (-190, 440)]):      # C5.4.17
+        P[f"ICE_to_survival_cell_stud_{i + 1}"] = (place(stud, (d["XPU"] + 30, y, z), (1, 0, 0)), C["steel"])
+    for i, (y, z) in enumerate([(125, 25), (-125, 25), (265, 360), (-265, 360)]):
+        P[f"ICE_to_gearbox_stud_{i + 1}"] = (place(stud, (d["XPU"] + 480 + 30, y, z), (1, 0, 0)), C["steel"])
+    lb = Screw(car["structures"]["link_bolt"], 45)
+    for axle in ("front", "rear"):
+        hp = car["suspension"][axle]
+        for key in ("lower_inner_front", "lower_inner_rear", "upper_inner_front", "upper_inner_rear", "tie_rod_inner", "pushrod_inner",
+                    "lower_outer", "upper_outer", "tie_rod_outer", "pushrod_outer"):
+            p = np.array(hp[key], float)
+            for sgn, tag in ((1, "R"), (-1, "L")):
+                q = p * [1, sgn, 1]
+                P[f"{axle}_{key}_bolt_{tag}"] = (place(lb, q + [22, 0, 0], (1, 0, 0)), C["ti"])
+    fis = Screw("M16", 60)
+    for i, (y, z) in enumerate([(-140, -120), (140, -120), (-140, 120), (140, 120)]):
+        P[f"front_impact_structure_bolt_{i + 1}"] = (place(fis, (d["XA"] + 20, y, 318 + z * 0.8), (1, 0, 0)), C["steel"])
+    ris = Screw("M12", 45)
+    for i, (y, z) in enumerate([(-90, -100), (90, -100), (-90, 100), (90, 100)]):
+        P[f"rear_impact_structure_bolt_{i + 1}"] = (place(ris, (d["XR"] + 135, y, 300 + z * 0.8), (1, 0, 0)), C["steel"])
+    return P
+
+
 def all_parts(car=None, regs=None):
     car, regs = car or load_car(), regs or load_regs()
     rv = build_rv(car["datums"])
     G = {"aero": aero_parts(car, rv), "chassis": chassis_parts(car, rv),
          "suspension": {**corner_parts(car, regs, "front"), **corner_parts(car, regs, "rear")},
-         "powertrain": powertrain_parts(car, regs)}
+         "powertrain": powertrain_parts(car, regs), "fasteners": fastener_parts(car, regs)}
     return G
 
 
@@ -334,7 +374,7 @@ def main():
     render(flat("aero", "chassis", "suspension", "powertrain"), img / "car_exterior.png",
            views=(("front three-quarter", -55, 20), ("rear three-quarter", 140, 24)), title="AURORA-27 - complete car")
     body = ("sidepod", "engine_cover", "survival_cell", "nose", "roll_hoop", "floor", "fuel_cell")
-    render(flat("aero", "chassis", "suspension", "powertrain", skip=body + ("tyre_L", "rim_L", "front_tyre_R", "front_rim_R", "rear_tyre_R", "rear_rim_R")),
+    render(flat("aero", "chassis", "suspension", "powertrain", "fasteners", skip=body + ("tyre_L", "rim_L", "front_tyre_R", "front_rim_R", "rear_tyre_R", "rear_rim_R")),
            img / "car_internals.png", views=(("bodywork and wheels removed", -62, 28),), title="AURORA-27 - what is under the bodywork")
     ct, _ = cranktrain(car, regs)
     eng = powertrain_parts(car, regs, with_block=False)

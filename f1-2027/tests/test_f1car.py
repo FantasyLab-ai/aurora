@@ -219,3 +219,17 @@ def test_suspension_link_loads():
     g, checks = gears()
     assert all(ok for _, ok, _ in checks)
     assert g["pairs"][0]["limited_by"] == "traction" and g["pairs"][-1]["limited_by"] == "power unit"
+
+
+def test_joint_register():
+    from f1car.joints.register import build, group
+    from f1car.fasteners import Screw
+    # four bolts on a square, pure moment: each carries M * r / sum(r^2)
+    g = group(Screw("M10", 40), [(-50, -50), (50, -50), (-50, 50), (50, 50)], M=1.0e6)
+    r = math.hypot(50, 50)
+    assert g["tension_kN"] == pytest.approx(1.0e6 * r / (4 * r * r) / 1e3)
+    J = build()
+    sized = [j for j in J if j["status"] == "sized"]
+    assert len(sized) >= 20 and all(j["ok"] for j in sized)
+    ice = next(j for j in J if j["joint"] == "ICE to survival cell")
+    assert ice["fasteners"] == 6 and "M12" in ice["fastener"]            # C5.4.17

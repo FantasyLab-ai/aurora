@@ -118,6 +118,12 @@ class Vehicle:
         return out
 
 
+def design_vehicle(car=None, regs=None):
+    """The car at its design-target aero: the envelope that sizes structure, gears and fasteners."""
+    car = car or load_car()
+    return Vehicle(car, regs, aero={m: dict(a) for m, a in car["design_target_aero"].items()})
+
+
 def main():
     veh = Vehicle()
     print(f"mass {veh.m:.0f} kg, CoG height {veh.h * 1e3:.0f} mm, front weight {veh.wf:.3f}, tracks {veh.tf:.3f}/{veh.tr:.3f} m")

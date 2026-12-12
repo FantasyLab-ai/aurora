@@ -10,7 +10,7 @@ four-wheel vehicle model at its grip limits.
 import math
 import numpy as np
 from . import load_car, load_regs
-from .dynamics import Vehicle, G
+from .dynamics import Vehicle, G, design_vehicle
 from .fasteners import Screw
 from .powertrain import Engine, Gearbox, MGUK
 
@@ -62,7 +62,7 @@ def load_cases(veh, axle):
 
 def suspension(car=None, regs=None):
     car, regs = car or load_car(), regs or load_regs()
-    veh, st = Vehicle(car, regs), car["structures"]
+    veh, st = design_vehicle(car, regs), car["structures"]
     lf, bolt = st["load_factor"], Screw(st["link_bolt"], 40)
     rows, checks = [], []
     for axle in ("front", "rear"):
@@ -98,7 +98,7 @@ def gears(car=None, regs=None):
     """Lewis bending and Hertz contact stress of each forward gear pair at peak input torque."""
     car, regs = car or load_car(), regs or load_regs()
     g, gs = car["gearbox"], car["structures"]["gear"]
-    eng, gb, veh = Engine(car, regs), Gearbox(car), Vehicle(car, regs)
+    eng, gb, veh = Engine(car, regs), Gearbox(car), design_vehicle(car, regs)
     t_pu = max(eng.state(n)["torque_Nm"] for n in (6000, 8000, 10500)) + MGUK(regs).t_max
     m, b = g["module"], gs["face_width"]
     rows = []

@@ -59,7 +59,7 @@ engine:            # design choices inside the C5 limits (the regulated values l
 gearbox:
   tyre_radius_loaded: 0.343    # rear, m
   centre_distance: 100.0       # C9.5.1: 90 .. 110
-  module: 4.0                  # coarse teeth: the gears carry up to 1.1 kN m; contact stress sets the 21 mm face width
+  module: 4.0                  # coarse teeth: the gears carry up to 1.1 kN m; contact stress sets the 22 mm face width
   bevel_and_final: [[13, 30], [20, 46]]      # bevel pair, then final-drive pair: most of the reduction is here
   final_drive_module: 4.5
   pairs: [[15, 35], [17, 33], [19, 31], [21, 29], [22, 28], [24, 26], [26, 24], [27, 23]]   # every pair sums to 50 teeth
@@ -165,9 +165,12 @@ engine_parts:      # detail design values for f1car/engine_design.py
   radiator_face_m2: 0.408      # both cores (0.60 x 0.34 m each), sized for full power at 200 km/h in 25 C air
   core_velocity_ratio: 0.15    # air speed through the core / car speed
   allowables_MPa: {rod_fatigue: 600, pin_bearing: 200, journal_bearing: 120, shaft_shear: 450}
+design_target_aero:   # structural design loads use the aero the car is meant to reach (benchmark level), not what it makes today
+  corner: {ClA: 5.0, CdA: 1.05, balance_front: 0.445}
+  straight: {ClA: 3.6, CdA: 0.95, balance_front: 0.467}
 structures:        # suspension members and gears: sizes and design allowables
   wishbone_tube: {od: 28, wall: 3.0, E_GPa: 125, allowable_MPa: 550}     # carbon-fibre leg, filament-wound
   rod_tube: {od: 26, wall: 3.0, E_GPa: 125, allowable_MPa: 550}           # push/pull rod, tie rod
   link_bolt: M12                # double-shear bolt at each inboard clevis (M8 and M10 fail the 60 kN lower-leg load)
   load_factor: 1.5              # on limit loads from the vehicle model (kerbs, dynamics)
-  gear: {face_width: 21.0, allowable_bending_MPa: 1400, allowable_contact_MPa: 2500, density: 7850}   # carburised, shot-peened gear steel, limited life
+  gear: {face_width: 22.0, allowable_bending_MPa: 1400, allowable_contact_MPa: 2500, density: 7850}   # carburised, shot-peened gear steel, limited life
