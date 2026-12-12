@@ -190,7 +190,7 @@ def build():
     cad_mass = sum(r["mass_kg"] for r in brows)
     add("\n## Bill of materials (from CAD)\n")
     add(f"{len(brows)} parts in the CAD assembly, {cad_mass:.0f} kg, which is {100 * cad_mass / bmb['mass_running']:.0f} % of the {bmb['mass_running']:.0f} kg running mass in the budget. "
-        "The rest is not modelled as parts yet (driver, ballast, fluids, electronics and looms, gearbox casing, engine ancillaries, fasteners). Full list: `results/bom.csv`.\n")
+        "Not drawn yet: engine ancillaries (pumps, valvetrain, injection, about 100 kg of the 130 kg ICE), fluids, looms and sensors, wheel bodywork, paint. Full list: `results/bom.csv`.\n")
     add("| Assembly | Parts | Mass kg |\n|---|---|---|")
     for k, (n_, m_) in sorted(by.items(), key=lambda kv: -kv[1][1]):
         add(f"| {k} | {n_} | {m_:.1f} |")

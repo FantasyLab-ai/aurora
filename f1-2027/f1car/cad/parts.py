@@ -308,6 +308,54 @@ def superellipse_x(x, half_w, z0, z1):
     return superellipse(x, half_w, z0, z1, p=4.0, n=24)
 
 
+def systems_parts(car, regs):
+    """Parts the mass budget carries that were not drawn before: gearbox casing, driver, ballast,
+    steering, inboard suspension, electronics, hydraulics, side-impact structures, cockpit equipment."""
+    from ..massbudget import rollup
+    d, P = car["datums"], {}
+    XC, XPU, XR, XA = d["XC"], d["XPU"], d["XR"], d["XA"]
+    mb = rollup(car, regs)
+    x0 = XPU + 70 + 3 * 101.0
+    outer = cq.Solid.makeLoft([superellipse(x0 + 60, 165, 20, 350, p=3.5), superellipse(XR - 250, 135, 25, 330, p=3.5), superellipse(XR + 115, 105, 160, 390, p=3.5)], True)
+    inner = cq.Solid.makeLoft([superellipse(x0 + 55, 160, 25, 345, p=3.5), superellipse(XR - 250, 130, 30, 325, p=3.5), superellipse(XR + 120, 100, 165, 385, p=3.5)], True)
+    P["gearbox_case"] = (outer.cut(inner), C["carbon"])
+    P["bellhousing_oil_tank"] = (cyl((x0 + 62, 0, 250), (x0 + 150, 0, 250), 70), C["alu"])
+    P["hydraulic_manifold"] = (box((XR - 300, -60, 335), (XR - 180, 60, 385)), C["alu"])
+    # driver: torso, legs, helmet (82 kg with driver ballast, C4.5.2)
+    torso = cq.Solid.makeLoft([superellipse(XC - 620, 190, 130, 330, p=2.5), superellipse(XC - 250, 215, 150, 560, p=2.5), superellipse(XC - 120, 200, 380, 640, p=2.5)], True)
+    legs = cq.Solid.makeLoft([superellipse(XA + 220, 120, 250, 390, p=2.5), superellipse(XC - 900, 150, 210, 400, p=2.5), superellipse(XC - 600, 190, 130, 330, p=2.5)], True)
+    P["driver"] = (torso.fuse(legs).fuse(cq.Solid.makeSphere(135, V(XC - 215, 0, 745))), (0.85, 0.85, 0.82))
+    P["seat"] = (cq.Solid.makeLoft([superellipse(XC - 640, 205, 118, 300, p=3), superellipse(XC - 100, 225, 118, 600, p=3)], True).cut(torso), C["carbon"])
+    P["pedal_box"] = (box((XA + 140, -150, 215), (XA + 210, 150, 400)), C["alu"])
+    P["fire_extinguisher"] = (cyl((XA + 420, -90, 245), (XA + 640, -90, 245), 45), (0.8, 0.1, 0.1))
+    vol = mb["ballast_kg"] / 17500 * 1e9
+    P["ballast_tungsten"] = (box((mb["ballast_x_used"] - 100, -90, 205), (mb["ballast_x_used"] + 100, 90, 205 + vol / (200 * 180))), C["steel"])
+    fr = car["suspension"]["front"]
+    ti = np.array(fr["tie_rod_inner"], float)
+    P["steering_rack"] = (cyl(ti * [1, -1, 1], ti, 22), C["alu"])
+    P["steering_column"] = (cyl((ti[0], 0, ti[2]), (XC - 780, 0, 560), 14), C["steel"])
+    P["steering_wheel"] = (cyl((XC - 780, 0, 560), (XC - 760, 0, 566), 135).cut(cyl((XC - 790, 0, 557), (XC - 750, 0, 569), 95)), C["carbon"])
+    for axle in ("front", "rear"):
+        hp = car["suspension"][axle]
+        r = np.array(hp["pushrod_inner"], float)
+        for sgn, tag in ((1, "R"), (-1, "L")):
+            q = r * [1, sgn, 1]
+            P[f"{axle}_rocker_{tag}"] = (cyl(q - [14, 0, 0], q + [14, 0, 0], 38), C["ti"])
+            end = q + [230 if axle == "front" else -230, -sgn * (abs(q[1]) - 45), 0]
+            P[f"{axle}_damper_{tag}"] = (cyl(q, end, 21), C["alu"])
+        c = r * [1, 0, 1] + [120 if axle == "front" else -120, 0, 30]
+        P[f"{axle}_heave_spring"] = (cyl(c - [0, 95, 0], c + [0, 95, 0], 26), C["steel"])
+        P[f"{axle}_anti_roll_bar"] = (cyl(c - [40, 150, 40], c + [-40, 150, -40], 11), C["steel"])
+    for sgn, tag in ((1, "R"), (-1, "L")):
+        P[f"side_impact_structure_upper_{tag}"] = (cyl((XC - 700, sgn * 370, 420), (XC - 560, sgn * 690, 420), 38), C["carbon"])
+        P[f"side_impact_structure_lower_{tag}"] = (cyl((XC - 700, sgn * 370, 190), (XC - 560, sgn * 690, 190), 38), C["carbon"])
+    P["ecu"] = (box((XC + 60, 250, 300), (XC + 260, 330, 430)), (0.2, 0.2, 0.25))
+    P["power_box"] = (box((XC + 60, -330, 300), (XC + 260, -250, 430)), (0.2, 0.2, 0.25))
+    P["battery_12v"] = (box((XC - 300, -300, 100), (XC - 180, -230, 190)), (0.2, 0.2, 0.25))
+    P["charge_air_cooler"] = (box((0, 0, 0), (420, 60, 260)).rotate(V(0, 0, 0), V(0, 0, 1), -24).translate(V(XC + 60, -330, 170)).translate(V(0, -120, 0)), C["alu"])
+    return P
+
+
 def fastener_parts(car, regs):
     """The bolts and studs of the joints whose positions are defined so far, as solids."""
     from ..fasteners import Screw
@@ -353,7 +401,8 @@ def all_parts(car=None, regs=None):
     rv = build_rv(car["datums"])
     G = {"aero": aero_parts(car, rv), "chassis": chassis_parts(car, rv),
          "suspension": {**corner_parts(car, regs, "front"), **corner_parts(car, regs, "rear")},
-         "powertrain": powertrain_parts(car, regs), "fasteners": fastener_parts(car, regs)}
+         "powertrain": powertrain_parts(car, regs), "systems": systems_parts(car, regs),
+         "fasteners": fastener_parts(car, regs)}
     return G
 
 
@@ -374,7 +423,7 @@ def main():
     render(flat("aero", "chassis", "suspension", "powertrain"), img / "car_exterior.png",
            views=(("front three-quarter", -55, 20), ("rear three-quarter", 140, 24)), title="AURORA-27 - complete car")
     body = ("sidepod", "engine_cover", "survival_cell", "nose", "roll_hoop", "floor", "fuel_cell")
-    render(flat("aero", "chassis", "suspension", "powertrain", "fasteners", skip=body + ("tyre_L", "rim_L", "front_tyre_R", "front_rim_R", "rear_tyre_R", "rear_rim_R")),
+    render(flat("aero", "chassis", "suspension", "powertrain", "systems", "fasteners", skip=body + ("gearbox_case", "tyre_L", "rim_L", "front_tyre_R", "front_rim_R", "rear_tyre_R", "rear_rim_R")),
            img / "car_internals.png", views=(("bodywork and wheels removed", -62, 28),), title="AURORA-27 - what is under the bodywork")
     ct, _ = cranktrain(car, regs)
     eng = powertrain_parts(car, regs, with_block=False)

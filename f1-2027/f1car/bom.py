@@ -19,6 +19,14 @@ CFRP, AL, TI, STEEL, MG = 1580, 2700, 4430, 7850, 1780
 #  (name pattern, material, method, parameter, budget line it belongs to)
 RULES = [
     ("_stud_", "steel", "solid", 1.0, "fasteners"), ("_bolt_", "steel", "solid", 1.0, "fasteners"),
+    ("gearbox_case", "CFRP", "skin", 3.0, "gearbox case"), ("bellhousing_oil_tank", "assembly", "fixed", 4.0, "oil system"), ("hydraulic_manifold", "assembly", "fixed", 8.0, "hydraulics"),
+    ("driver", "driver + driver ballast", "fixed", 82.0, "driver"), ("seat", "CFRP", "skin", 2.0, "cockpit equipment"), ("pedal_box", "assembly", "fixed", 3.5, "cockpit equipment"),
+    ("fire_extinguisher", "assembly", "fixed", 3.0, "cockpit equipment"), ("ballast_tungsten", "tungsten alloy", "solid", 1.0, "ballast"),
+    ("steering_rack", "assembly", "fixed", 3.5, "steering"), ("steering_column", "steel", "fixed", 1.5, "steering"), ("steering_wheel", "assembly", "fixed", 2.0, "steering"),
+    ("rocker", "Ti-6Al-4V", "solid", 0.5, "inboard suspension"), ("damper", "assembly", "fixed", 1.1, "inboard suspension"), ("heave_spring", "assembly", "fixed", 1.6, "inboard suspension"),
+    ("anti_roll_bar", "steel", "solid", 1.0, "inboard suspension"), ("side_impact_structure", "CFRP", "skin", 3.5, "side impact"),
+    ("ecu", "assembly", "fixed", 3.0, "electronics"), ("power_box", "assembly", "fixed", 4.0, "electronics"), ("battery_12v", "assembly", "fixed", 2.5, "electronics"),
+    ("charge_air_cooler", "aluminium core", "solid", 0.22, "radiators"),
     ("wing_element", "CFRP", "skin", 2.2, "wing"), ("wing_endplate", "CFRP", "solid", 1.0, "wing"), ("wing_pylon", "CFRP", "solid", 0.6, "rear wing"),
     ("plank", "wood laminate", "solid", 1.0, "floor"), ("floor", "CFRP", "skin", 1.6, "floor"), ("diffuser_fence", "CFRP", "solid", 1.0, "floor"),
     ("sidepod", "CFRP", "skin", 1.1, "sidepods"), ("engine_cover", "CFRP", "skin", 1.1, "sidepods"), ("lower_engine_cover", "CFRP", "skin", 1.1, "sidepods"),
@@ -42,7 +50,7 @@ RULES = [
 ]
 DENS = {"CFRP": CFRP, "CFRP sandwich": 1150, "wood laminate": 1350, "Ti-6Al-4V": TI, "aramid bladder": 1300, "aluminium core": AL, "steel": STEEL,
         "aluminium 2099": 2630, "aluminium-lithium": 2630, "carbon-carbon": STEEL, "magnesium AZ80": MG, "aluminium 2618": 2760, "aluminium": AL,
-        "Inconel": 8190, "rubber": 1100, "gear steel": STEEL, "carbon": STEEL, "assembly": AL}
+        "Inconel": 8190, "rubber": 1100, "driver + driver ballast": 1000, "tungsten alloy": 17500, "gear steel": STEEL, "carbon": STEEL, "assembly": AL}
 
 
 def build(car=None, regs=None):
