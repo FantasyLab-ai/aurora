@@ -140,6 +140,29 @@ def build():
     for n_, ok, d_ in lchecks:
         T(n_, ok, d_)
 
+    from . import components
+    co, cchecks = components.run(car, regs)
+    add("\n## Component sizing\n")
+    add("| Component | Result |\n|---|---|")
+    for ax in ("front", "rear"):
+        t_ = co["torsion_bars"][ax]
+        add(f"| {ax.capitalize()} torsion bar | {t_['diameter_mm']:.1f} mm x {car['components']['torsion_bar']['length']} mm steel, {t_['wheel_rate_from_bar_N_mm']:.0f} N/mm at the wheel, {t_['shear_stress_MPa']:.0f} MPa at full travel |")
+    ro = co["roll"]
+    add(f"| Anti-roll bars | front {ro['front_arb_kNm_rad']:.1f}, rear {ro['rear_arb_kNm_rad']:.1f} kN m/rad on top of {ro['spring_roll_stiffness_front_kNm_rad']:.0f} / {ro['spring_roll_stiffness_rear_kNm_rad']:.0f} from the springs; roll gradient {ro['roll_gradient_deg_per_g']:.2f} deg/g |")
+    for ax in ("front", "rear"):
+        d_ = co["dampers"][ax]
+        add(f"| {ax.capitalize()} dampers | {d_['coefficient_at_damper_Ns_mm']:.1f} N s/mm at the damper, {d_['force_at_100mm_s_N']:.0f} N at 100 mm/s |")
+        w_ = co["wheel_bearings"][ax]
+        add(f"| {ax.capitalize()} wheel bearings | peak row load {w_['peak_row_load_kN']:.0f} kN, equivalent {w_['equivalent_load_kN']:.0f} kN, life {w_['life_km']:.0f} km at 99 % reliability |")
+    add(f"| Driveshafts | {co['driveshaft']['tube']}, {co['driveshaft']['design_torque_Nm']:.0f} N m, {co['driveshaft']['shear_stress_MPa']:.0f} MPa |")
+    fb = co["front_brakes"]
+    add(f"| Front brakes | {fb['pistons']} pistons, {fb['clamp_force_kN']:.0f} kN clamp, {fb['line_pressure_bar']:.0f} bar, {fb['pedal_force_N']:.0f} N at the pedal |")
+    add(f"| Clutch | {co['clutch']['friction_faces']} friction faces, {co['clutch']['torque_capacity_Nm']:.0f} N m capacity for {co['clutch']['required_Nm']:.0f} N m |")
+    lg_ = co["clevis_lug"]
+    add(f"| Suspension clevis lugs | {lg_['load_per_ear_kN']:.0f} kN per ear: net section {lg_['net_section_MPa']:.0f}, shear-out {lg_['shear_out_MPa']:.0f}, bearing {lg_['bearing_MPa']:.0f} MPa; reserve {lg_['reserve']:.2f} |")
+    for n_, ok, d_ in cchecks:
+        T(n_, ok, d_)
+
     # 7 platform
     pl = rigs.platform(car)
     add("\n## Aero platform (ride height under load, Corner Mode)\n")

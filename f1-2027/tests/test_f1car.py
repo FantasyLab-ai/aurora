@@ -286,3 +286,15 @@ def test_bom_bookkeeping():
     gears = [r for r in rows if r["part"].startswith("gear_")]
     assert len(gears) == 16 and all(r["line"] == "driveline" for r in gears)
     assert sum(r["mass_kg"] for r in rows) < mb["mass_running"]                            # CAD cannot outweigh the car
+
+
+def test_component_sizing():
+    from f1car.components import run
+    out, checks = run()
+    assert all(ok for _, ok, _ in checks), [n for n, ok, _ in checks if not ok]
+    tb = out["torsion_bars"]["front"]
+    c = load_car()["components"]
+    k = 79e9 * math.pi * (tb["diameter_mm"] / 1e3) ** 4 / 32 / (c["torsion_bar"]["length"] / 1e3)       # G J / L
+    kw = k * c["motion_ratio"] ** 2 / (c["rocker_arm"] / 1e3) ** 2
+    assert kw / 1e3 == pytest.approx(tb["wheel_rate_from_bar_N_mm"], rel=1e-6)                        # bar gives the wheel rate asked of it
+    assert out["roll"]["front_share"] == pytest.approx(load_car()["chassis"]["roll_stiffness_front_share"], abs=0.02)

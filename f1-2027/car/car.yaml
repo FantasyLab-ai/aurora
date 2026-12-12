@@ -179,3 +179,13 @@ structures:        # suspension members and gears: sizes and design allowables
   link_bolt: M12                # double-shear bolt at each inboard clevis (M8 and M10 fail the 60 kN lower-leg load)
   load_factor: 1.5              # on limit loads from the vehicle model (kerbs, dynamics)
   gear: {face_width: 22.0, allowable_bending_MPa: 1400, allowable_contact_MPa: 2500, density: 7850}   # carburised, shot-peened gear steel, limited life
+components:        # design values for f1car/components.py
+  motion_ratio: 0.90           # push/pull rod travel per unit wheel travel
+  rocker_arm: 70               # mm, rod pick-up radius on the rocker
+  torsion_bar: {length: 230, share_of_wheel_rate: 0.55, G_GPa: 79, allowable_MPa: 1100, max_wheel_travel: 28}
+  roll_gradient_target_deg_per_g: 0.30
+  wheel_bearing: {spread: 92, dynamic_rating_kN: 84, life_km: 2500, reliability_factor: 0.21, cornering_share: 0.25}
+  driveshaft: {od: 36, wall: 4.5, allowable_MPa: 620}
+  brake: {front_pistons_per_side: 3, front_piston_dia: 38, pad_mu: 0.45, pad_radius: 140, master_cyl_dia: 19, pedal_ratio: 3.5, max_pedal_force_N: 1800, max_line_pressure_bar: 130}
+  clutch: {friction_faces: 12, mean_radius: 40, mu: 0.42, clamp_kN: 11, margin: 1.3}
+  lug: {thickness: 7, width: 34, edge_distance: 19, Ftu_MPa: 950, Fbru_MPa: 1500}      # titanium clevis ear at each link end
