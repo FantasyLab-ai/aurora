@@ -158,6 +158,7 @@ engine_parts:      # detail design values for f1car/engine_design.py
   cam_duration_deg: 250        # crank degrees, seat to seat
   piston_pin_dia: 19.0         # C5.4.11: 18 .. 19 - on the maximum, the pin bearing is the limiting joint
   small_end_width: 24
+  small_end_width_loaded: 32   # trapezoidal small end: wide on the side the gas load bears on, narrow on top to leave room for the piston bosses
   rod_shank_area: 205          # mm2, titanium I-beam; raised from 170 after FE showed 872 MPa at the shank blends
   rod_shank_inertia: 6200      # mm4, weak axis; sized for a buckling reserve of 3
   big_end_bolt: M8

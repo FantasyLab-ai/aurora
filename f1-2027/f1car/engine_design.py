@@ -80,7 +80,7 @@ def design(car=None, regs=None):
     # --- piston and pin
     f_gas = max(eng.state(n)["p_max_bar"] for n in (6000, 10500)) * 1e5 * area
     f_in = ct["inertia_kN"] * 1e3
-    pin_p = (f_gas - f_in * 0.3) / (p["piston_pin_dia"] * p["small_end_width"])            # MPa (N/mm2)
+    pin_p = (f_gas - f_in * 0.3) / (p["piston_pin_dia"] * p.get("small_end_width_loaded", p["small_end_width"]))     # MPa, gas-loaded side of a trapezoidal small end
     phi = math.asin(r / l)
     out["piston"] = dict(peak_gas_force_kN=f_gas / 1e3, inertia_force_kN=f_in / 1e3, pin_bearing_MPa=pin_p,
                          max_side_thrust_kN=f_gas * math.tan(phi) * 0.6 / 1e3, mean_speed_m_s=s_rev["piston_speed"],
