@@ -215,9 +215,11 @@ def build(car=None, regs=None):
     add("sump and covers", "power unit", 1, Screw("M5", 16), 48, "2 bar crankcase scavenge pressure differential on 0.12 m2 x 3 for sealing", N=2e5 * 0.12 * 3)
     inertial("fuel cell and collector", "fuel", 1, Screw("M5", 16), 30, 75.0, 40)
     inertial("loom clips and sensors", "electrical", 24, Screw("M4", 10), 2, 0.3, 50, smallest="M4")
-    # --- known joints not yet engineered ----------------------------------------------------------
-    for name, system, n in (("safety harness anchors (loads are in FIA Standard 8853-2016, not in the Technical Regulations)", "safety", 6),):
-        J.append(dict(joint=name, system=system, fasteners=n, fastener="-", tension_kN="", shear_kN="", reserve="", torque_Nm="", basis="estimated count", status="identified", ok=None))
+    # --- safety harness: the homologation loads are in FIA Standard 8853-2016, which we do not have; sized on an assumed crash pulse
+    f_strap = regs["mass"]["min_driver_plus_ballast"]["value"] * 70 * G / 2          # driver at 70 g carried by two straps
+    add("safety harness anchors", "safety", 6, Screw("M12", 40), 1,
+        "assumed load, not the FIA 8853-2016 test: 82 kg driver at 70 g on two straps, strap at 45 deg to the fastener axis",
+        N=f_strap * 0.707, V=f_strap * 0.707, clamped=False, single_event=True)
     return J
 
 
