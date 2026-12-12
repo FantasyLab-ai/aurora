@@ -67,8 +67,11 @@ def write_stl(car, regs, path, parts=None, only=None):
     return n
 
 
-def setup(name="baseline", cores=4, iters=700, car=None, only=None):
-    """only: tuple of component names to keep (component study), e.g. ("floor", "body")."""
+def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None):
+    """only: tuple of component names to keep (component study), e.g. ("floor", "body").
+    slab: (y0, y1) in metres - a thin slice between two symmetry planes (a 2-D-like section study
+    with 50 mm base cells, so refinement levels reach 3 mm in the ground gap).
+    gap_level: refinement level of the under-floor box (default 5 for the car, 4 for a slab)."""
     car, regs = car or load_car(), load_regs()
     case = ROOT / "cfd_runs" / name
     for d in ("system", "constant/triSurface", "0"):
@@ -79,22 +82,33 @@ def setup(name="baseline", cores=4, iters=700, car=None, only=None):
     rfw, rrw = od["tyre_od_front"]["value"] / 2e3, od["tyre_od_rear"]["value"] / 2e3
     w = lambda rel, cls, obj, body: (case / rel).write_text(HEAD.format(cls=cls, obj=obj) + body)
 
-    w("system/blockMeshDict", "dictionary", "blockMeshDict", """
+    if slab:
+        y0, y1 = slab
+        nx, ny, nz, dom = 280, max(1, round((y1 - y0) / 0.05)), 80, (-4, 10, y0, y1, 0, 4)
+        lv = dict(near=2, wake=1, under=gap_level or 4, wing=3, surf={r: (3, 4) for r in REGIONS})
+        loc = f"(-3.0137 {y0 + 0.3 * (y1 - y0):.5f} 2.0113)"
+    else:
+        nx, ny, nz, dom = 80, 20, 20, (-6, 14, 0, 5, 0, 5)
+        lv = dict(near=3, wake=2, under=gap_level or 5, wing=4, surf=LEVELS)
+        loc = "(-3.0137 2.0171 2.0113)"
+    x0, x1, ya, yb, z0, z1 = dom
+    side_type = "symmetryPlane" if slab else "patch"
+    w("system/blockMeshDict", "dictionary", "blockMeshDict", f"""
 scale 1;
-vertices ((-6 0 0) (14 0 0) (14 5 0) (-6 5 0) (-6 0 5) (14 0 5) (14 5 5) (-6 5 5));
-blocks (hex (0 1 2 3 4 5 6 7) (80 20 20) simpleGrading (1 1 1));
+vertices (({x0} {ya} {z0}) ({x1} {ya} {z0}) ({x1} {yb} {z0}) ({x0} {yb} {z0}) ({x0} {ya} {z1}) ({x1} {ya} {z1}) ({x1} {yb} {z1}) ({x0} {yb} {z1}));
+blocks (hex (0 1 2 3 4 5 6 7) ({nx} {ny} {nz}) simpleGrading (1 1 1));
 edges ();
 boundary (
-  inlet  { type patch; faces ((0 4 7 3)); }
-  outlet { type patch; faces ((1 2 6 5)); }
-  ground { type wall;  faces ((0 3 2 1)); }
-  top    { type patch; faces ((4 5 6 7)); }
-  side   { type patch; faces ((3 7 6 2)); }
-  centre { type symmetryPlane; faces ((0 1 5 4)); }
+  inlet  {{ type patch; faces ((0 4 7 3)); }}
+  outlet {{ type patch; faces ((1 2 6 5)); }}
+  ground {{ type wall;  faces ((0 3 2 1)); }}
+  top    {{ type patch; faces ((4 5 6 7)); }}
+  side   {{ type {side_type}; faces ((3 7 6 2)); }}
+  centre {{ type symmetryPlane; faces ((0 1 5 4)); }}
 );
 """)
     regions = "\n".join(f"      {r} {{ name car_{r}; }}" for r in used)
-    surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in LEVELS.items() if r in used)
+    surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in lv["surf"].items() if r in used)
     w("system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
 castellatedMesh true; snap true; addLayers false;
 geometry
@@ -117,13 +131,13 @@ castellatedMeshControls
   }} }} }}
   refinementRegions
   {{
-    nearBox  {{ mode inside; levels ((1E15 3)); }}
-    wakeBox  {{ mode inside; levels ((1E15 2)); }}
-    underBox {{ mode inside; levels ((1E15 5)); }}
-    fwBox    {{ mode inside; levels ((1E15 4)); }}
-    rwBox    {{ mode inside; levels ((1E15 4)); }}
+    nearBox  {{ mode inside; levels ((1E15 {lv["near"]})); }}
+    wakeBox  {{ mode inside; levels ((1E15 {lv["wake"]})); }}
+    underBox {{ mode inside; levels ((1E15 {lv["under"]})); }}
+    fwBox    {{ mode inside; levels ((1E15 {lv["wing"]})); }}
+    rwBox    {{ mode inside; levels ((1E15 {lv["wing"]})); }}
   }}
-  locationInMesh (-3.0137 2.0171 2.0113);
+  locationInMesh {loc};
 }}
 snapControls {{ nSmoothPatch 3; tolerance 2.0; nSolveIter 30; nRelaxIter 5; nFeatureSnapIter 10; implicitFeatureSnap true; explicitFeatureSnap false; multiRegionFeatureSnap false; }}
 addLayersControls {{ relativeSizes true; layers {{}} expansionRatio 1.0; finalLayerThickness 0.3; minThickness 0.1; nGrow 0; featureAngle 60; slipFeatureAngle 30; nRelaxIter 3; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3; minMedialAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50; }}
@@ -158,7 +172,7 @@ relaxationFactors { fields { p 0.3; } equations { U 0.7; k 0.5; omega 0.5; } }
     k0 = 1.5 * (0.005 * U) ** 2
     om0 = k0**0.5 / (0.09**0.25 * 0.05)
     car_wall = lambda body: f'"car_.*" {{ {body} }}'
-    common = "centre { type symmetryPlane; } top { type slip; } side { type slip; }"
+    common = "centre { type symmetryPlane; } top { type slip; } side { type " + ("symmetryPlane" if slab else "slip") + "; }"
     w("0/U", "volVectorField", "U", f"""
 dimensions [0 1 -1 0 0 0 0]; internalField uniform ({U} 0 0);
 boundaryField
