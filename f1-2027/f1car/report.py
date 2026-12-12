@@ -107,6 +107,10 @@ def build():
         a = car_aero(car, mode)
         p = a["parts"]
         add(f"| {mode} | {a['ClA']:.2f} | {a['CdA']:.2f} | {a['efficiency']:.2f} | {a['balance_front']:.3f} | {p['front wing'][1]:.2f} | {p['rear wing'][1]:.2f} | {p['floor + diffuser'][1]:.2f} |")
+    from .cad.parts import bodywork_legality
+    bl = bodywork_legality(car, regs)
+    T("Every wing element, the floor and every body panel lies inside its legal reference volume", max(bl.values()) < 0.5,
+      f"{len(bl)} parts, largest excursion {max(bl.values()):.2f} cm3")
     inside = min(wing_inside_volume(car, w, m) for w in ("front", "rear") for m in ("corner", "straight"))
     T("Wing profiles inside RV-FW-PROFILES / RV-RW-PROFILES in both modes (C3.10.1a, C3.11.1a)", inside == 1.0, f"{100 * inside:.0f} % of surface points inside")
 

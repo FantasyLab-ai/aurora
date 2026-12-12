@@ -298,3 +298,10 @@ def test_component_sizing():
     kw = k * c["motion_ratio"] ** 2 / (c["rocker_arm"] / 1e3) ** 2
     assert kw / 1e3 == pytest.approx(tb["wheel_rate_from_bar_N_mm"], rel=1e-6)                        # bar gives the wheel rate asked of it
     assert out["roll"]["front_share"] == pytest.approx(load_car()["chassis"]["roll_stiffness_front_share"], abs=0.02)
+
+
+def test_bodywork_is_inside_legal_volumes():
+    pytest.importorskip("cadquery")
+    from f1car.cad.parts import bodywork_legality
+    out = bodywork_legality()
+    assert len(out) >= 12 and max(out.values()) < 0.5, {k: round(v, 2) for k, v in out.items() if v >= 0.5}

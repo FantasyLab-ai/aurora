@@ -122,13 +122,22 @@ def aero_parts(car, rv):
     foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, 56).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
         P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
+    # floor devices in their own legal volumes: leading-edge vane, diffuser fences, sidewall and corner
+    led = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+        [V(1078, 315, 146), V(1150, 315, 96), V(1222, 315, 58), V(1222, 315, 53), V(1150, 315, 90), V(1078, 315, 141)], close=True)), V(0, 163, 0)).intersect(rv["RV-FLOOR-LED"])
+    fences = box((XR - 315, 236, 25), (XR + 135, 242, 225)).fuse(box((XR - 315, 300, 25), (XR + 135, 306, 225))).intersect(rv["RV-FLOOR-FENCE"])
+    sidewall = rv["RV-FLOOR-SIDEWALL"].intersect(box((XR - 340, 345, 0), (XR + 360, 353, 300)))
+    corner = rv["RV-FLOOR-CORNER"].intersect(box((XR - 900, 0, 50), (XR, 900, 56)))
+    for nm, sh in (("floor_leading_edge_vane", led), ("floor_diffuser_fences", fences), ("floor_sidewall", sidewall), ("floor_corner", corner)):
+        P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
     P["plank"] = (both_sides(rv["RV-PLANK"]), C["plank"])
     # sidepods (inside RV-SIDEPOD / RV-EC) and engine cover
-    side = loft([(1310, 150, 170, 560), (1700, 160, 150, 540), (2300, 130, 120, 430), (2900, 80, 90, 260), (3250, 40, 80, 170)], y0=0.0)
+    # sidepods: slim, with a top that rises gently to the radiator and then falls away (CFD showed the old
+    # broad convex top carried most of the body lift)
+    st = [(1310, 130, 190, 455), (1700, 142, 170, 545), (2050, 135, 150, 555), (2300, 115, 120, 465), (2900, 72, 90, 265), (3250, 40, 80, 170)]
+    yoff = [535, 528, 495, 428, 300, 220]
     for sgn, tag in ((1, "R"), (-1, "L")):
-        yoff = [(1310, 540), (1700, 530), (2300, 430), (2900, 300), (3250, 220)]
-        sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, y0=sgn * yo) for (x, hw_, z0, z1), (_, yo) in
-                                zip([(1310, 150, 170, 560), (1700, 160, 150, 540), (2300, 130, 120, 430), (2900, 80, 90, 260), (3250, 40, 80, 170)], yoff)], True)
+        sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo) for (x, hw_, z0, z1), yo in zip(st, yoff)], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
     cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 150, 380, 900), (XC + 700, 125, 300, 690), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])   # slim, low tail to feed the rear wing
     P["engine_cover"] = (cover, C["body"])
@@ -465,10 +474,44 @@ def fastener_parts(car, regs):
     return P
 
 
+BODY_PANELS = ("nose_and_front_impact_structure", "survival_cell", "roll_hoop_and_airbox", "engine_cover", "lower_engine_cover", "sidepod_R", "sidepod_L")
+BODY_VOLUMES = ("RV-NOSE", "RV-CH-FRONT", "RV-CH-MID", "RV-EC", "RV-SIDEPOD", "RV-FLOOR-BODY", "RV-ROLL-HOOP", "RV-TAIL")
+
+
+def legal_body(rv):
+    """Union of the reference volumes that bodywork may occupy."""
+    u = both_sides(rv[BODY_VOLUMES[0]])
+    for k in BODY_VOLUMES[1:]:
+        u = u.fuse(both_sides(rv[k]))
+    return u
+
+
+def bodywork_legality(car=None, regs=None):
+    """Volume of each aero and body part lying outside its legal reference volume [cm3]; all must be zero."""
+    car, regs = car or load_car(), regs or load_regs()
+    rv = build_rv(car["datums"])
+    G = all_parts(car, regs)
+    body = legal_body(rv)
+    P = {**G["aero"], **G["chassis"]}
+    out = {k: P[k][0].cut(body).Volume() / 1e3 for k in BODY_PANELS}
+    fw, rw, fl = both_sides(rv["RV-FW-PROFILES"]), both_sides(rv["RV-RW-PROFILES"]), both_sides(rv["RV-FLOOR-BODY"])
+    for k, (sh, _) in G["aero"].items():
+        if k.startswith("front_wing_element"): out[k] = sh.cut(fw).Volume() / 1e3
+        if k.startswith("rear_wing_element"): out[k] = sh.cut(rw).Volume() / 1e3
+    out["floor"] = G["aero"]["floor"][0].cut(fl).Volume() / 1e3
+    return out
+
+
 def all_parts(car=None, regs=None):
     car, regs = car or load_car(), regs or load_regs()
     rv = build_rv(car["datums"])
-    G = {"aero": aero_parts(car, rv), "chassis": chassis_parts(car, rv),
+    aero, chassis = aero_parts(car, rv), chassis_parts(car, rv)
+    body = legal_body(rv)
+    for grp in (aero, chassis):                       # body panels are clipped to the legal volumes: legal by construction
+        for k in BODY_PANELS:
+            if k in grp:
+                grp[k] = (grp[k][0].intersect(body), grp[k][1])
+    G = {"aero": aero, "chassis": chassis,
          "suspension": {**corner_parts(car, regs, "front"), **corner_parts(car, regs, "rear")},
          "powertrain": {**powertrain_parts(car, regs), **valvetrain_parts(car, regs)}, "systems": systems_parts(car, regs),
          "fasteners": fastener_parts(car, regs)}
