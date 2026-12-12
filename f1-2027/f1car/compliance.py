@@ -40,7 +40,10 @@ def run(car=None, regs=None):
     q_min = mass["min_mass_excl_tyres_quali"]["value"]
     out.append(_rng("car mass excl. tyres (qualifying)", "C4.1", m["car_excl_tyres_kg"], lo=q_min))
     total, min_total = m["car_excl_tyres_kg"] + tyres, q_min + tyres
-    ff = m["front_fraction"]
+    from .massbudget import rollup
+    mb = rollup(car, regs)
+    ff = mb["front_fraction"]                      # from the component roll-up, not the target
+    out.append(_rng("ballast available [kg]", "C4.1", round(mb["ballast_kg"], 1), lo=0))
     out.append(_rng("front axle mass [kg]", "C4.2", round(total * ff, 1), lo=round(min_total * mass["min_front_fraction"]["value"], 1)))
     out.append(_rng("rear axle mass [kg]", "C4.2", round(total * (1 - ff), 1), lo=round(min_total * mass["min_rear_fraction"]["value"], 1)))
     out.append(_rng("driver + ballast", "C4.5.2", m["driver_plus_ballast_kg"], lo=mass["min_driver_plus_ballast"]["value"]))

@@ -2,10 +2,10 @@
 track maps (TUMFTM racetrack-database).
 
 1. Per circuit, take each constructor's best dry-looking qualifying lap of 2026.
-2. Calibrate the lap-sim's car (grip, downforce, drag) so that, under 2026 rules,
-   it reproduces the 2026 pole laps -> "what the benchmark car looks like to this model".
-3. Re-run the same car under 2027 rules, and express each team's gap to pole as
-   an equivalent downforce / power deficit.
+2. Calibrate a benchmark car (tyre grip, downforce, drag) in the four-wheel model
+   so that, under 2026 rules, it reproduces the 2026 pole laps.
+3. Run that car and the AURORA-27 concept (its own aero model, mass budget and
+   power unit) under 2027 rules, and place the concept in the 2026 grid order.
 
     python -m f1car.benchmark
 """
@@ -16,7 +16,8 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
 from . import ROOT
-from .lapsim import Car, RULES_2026, RULES_2027, load_track, lap, sensitivities
+from .lapsim import RULES_2026, RULES_2027, load_track, lap
+from .dynamics import Vehicle
 
 RAW = ROOT / "data" / "raw"
 # track file -> (f1db circuitId, layout length the map must match [km])
@@ -59,66 +60,103 @@ def usable_tracks(q, tol=0.006):
     return out
 
 
-def calibrate(tracks):
-    def car_from(p):
-        return Car(mu=p[0], ClA_c=p[1], CdA_c=p[2], ClA_s=p[1] * 0.42, CdA_s=p[2] * 0.64)
+def scaled_aero(base, ClA_c, CdA_c):
+    """An aero set with the concept's mode ratios and balance but a different level."""
+    c, st = base["corner"], base["straight"]
+    return {"corner": dict(ClA=ClA_c, CdA=CdA_c, balance_front=c["balance_front"]),
+            "straight": dict(ClA=ClA_c * st["ClA"] / c["ClA"], CdA=CdA_c * st["CdA"] / c["CdA"], balance_front=st["balance_front"])}
+
+
+def calibrate(tracks, base_aero):
+    """Find the tyre grip and aero level with which the four-wheel model reproduces 2026 pole laps."""
+    def veh(p, rules):
+        return Vehicle(mu0=p[0], aero=scaled_aero(base_aero, p[1], p[2]), fuel_cap=rules.fuel_cap)
 
     def resid(p):
-        c = car_from(p)
-        return [100 * (lap(t, c, RULES_2026)["time"] / pole - 1) for t, pole in tracks.values()]
+        lim = veh(p, RULES_2026).limits()
+        return [100 * (lap(t, lim, RULES_2026)["time"] / pole - 1) for t, pole in tracks.values()]
 
-    fit = least_squares(resid, [1.8, 4.6, 1.25], bounds=([1.4, 3.0, 0.9], [2.3, 6.5, 1.7]),
+    fit = least_squares(resid, [2.0, 4.0, 1.2], bounds=([1.4, 2.5, 0.8], [2.6, 6.5, 1.7]),
                         loss="soft_l1", f_scale=1.0, diff_step=0.02)
-    return car_from(fit.x), dict(zip(tracks, resid(fit.x)))
+    return fit.x, veh, dict(zip(tracks, resid(fit.x)))
+
+
+def concept_sensitivities(tracks, mu0, base_aero):
+    """Lap-time value of design changes to the AURORA-27 concept under 2027 rules [s], mean over circuits."""
+    import copy
+
+    def mean_time(**kw):
+        lim = Vehicle(mu0=kw.pop("mu0", mu0), aero=kw.pop("aero", base_aero), **kw).limits()
+        dp = mean_time.dp
+        if dp:
+            lim = dict(lim, p_ice_wheel=lim["p_ice_wheel"] + dp * lim["eta"])
+        return float(np.mean([lap(t, lim, RULES_2027)["time"] for t, _ in tracks.values()]))
+
+    mean_time.dp = 0.0
+    base = mean_time()
+    c = base_aero["corner"]
+    out = {}
+    v0 = Vehicle(mu0=mu0, aero=base_aero)
+    out["+10 kg"] = mean_time(mass=v0.m + 10) - base
+    out["+0.10 ClA (corner)"] = mean_time(aero=scaled_aero(base_aero, c["ClA"] + 0.10, c["CdA"])) - base
+    a2 = copy.deepcopy(base_aero)
+    for m in a2: a2[m]["CdA"] += 0.05
+    out["+0.05 CdA (both modes)"] = mean_time(aero=a2) - base
+    mean_time.dp = 10.0
+    out["+10 kW ICE"] = mean_time() - base
+    mean_time.dp = 0.0
+    out["+1 % grip"] = mean_time(mu0=mu0 * 1.01) - base
+    a3 = copy.deepcopy(base_aero)
+    for m in a3: a3[m]["balance_front"] += 0.02
+    out["+2 % front aero balance"] = mean_time(aero=a3) - base
+    return base, out
 
 
 def main():
     q = qualifying_2026()
     tracks = usable_tracks(q)
-    car, res = calibrate(tracks)
-    print(f"calibrated benchmark car: mu={car.mu:.3f} ClA_corner={car.ClA_c:.2f} CdA_corner={car.CdA_c:.2f} "
-          f"(straight mode {car.ClA_s:.2f}/{car.CdA_s:.2f})")
+    concept_aero = Vehicle().aero
+    p, veh, res = calibrate(tracks, concept_aero)
+    print(f"benchmark (2026 pole) car in the four-wheel model: tyre mu0 = {p[0]:.3f}, ClA = {p[1]:.2f}, CdA = {p[2]:.2f} in Corner Mode")
+    print(f"AURORA-27 concept aero model:                      ClA = {concept_aero['corner']['ClA']:.2f}, "
+          f"CdA = {concept_aero['corner']['CdA']:.2f}")
+    b26, b27 = veh(p, RULES_2026).limits(), veh(p, RULES_2027).limits()
+    ours = Vehicle(mu0=p[0], aero=concept_aero).limits()
     rows = []
     for name, (t, pole) in tracks.items():
-        a, b = lap(t, car, RULES_2026), lap(t, car, RULES_2027)
-        rows.append(dict(track=name, pole_2026=pole, sim_2026=a["time"], err_pct=res[name],
-                         sim_2027=b["time"], delta_27=b["time"] - a["time"],
-                         vmax26=a["vmax_kph"], vmax27=b["vmax_kph"],
-                         clip26=a["v_cut_kph"], clip27=b["v_cut_kph"]))
+        a, b, c = lap(t, b26, RULES_2026), lap(t, b27, RULES_2027), lap(t, ours, RULES_2027)
+        rows.append(dict(track=name, pole_2026=pole, sim_2026=a["time"], err_pct=res[name], bench_2027=b["time"],
+                         aurora_2027=c["time"], gap_pct=100 * (c["time"] / b["time"] - 1),
+                         vmax_bench=b["vmax_kph"], vmax_aurora=c["vmax_kph"]))
     df = pd.DataFrame(rows)
     print(df.round(2).to_string(index=False))
-    ok = df
     print(f"\nmodel error vs 2026 pole: mean |err| = {df.err_pct.abs().mean():.2f} %, worst {df.err_pct.abs().max():.2f} % "
           f"over {len(df)} circuits (excluded: {', '.join(EXCLUDED)})")
+    our_gap = float(df.gap_pct.median())
 
-    # sensitivities averaged over the well-reproduced tracks, under 2027 rules
-    sens = pd.DataFrame({n: sensitivities(tracks[n][0], car, RULES_2027) for n in ok.track}).T
-    lap_mean = ok.sim_2027.mean()
-    s_pct = 100 * sens.mean() / lap_mean
-    print("\nmean sensitivities, 2027 rules [s / lap, % of lap]:")
-    for k in sens.columns:
-        print(f"  {k:<24} {sens[k].mean():+.3f} s   {s_pct[k]:+.3f} %")
+    base, sens = concept_sensitivities(tracks, p[0], concept_aero)
+    print(f"\nAURORA-27 sensitivities, 2027 rules (mean lap {base:.2f} s):")
+    for k, v in sens.items():
+        print(f"  {k:<26} {v:+.3f} s   {100 * v / base:+.3f} %")
 
-    teams = q[q.circuitId.isin([CIRCUITS[n] for n in ok.track])]
-    med = teams.groupby("constructorId").gap_pct.median().sort_values()
-    tbl = pd.DataFrame({"median_gap_pct": med})
-    tbl["equiv_ClA_deficit"] = tbl.median_gap_pct / (-s_pct["+0.10 ClA (corner)"]) * 0.10
-    tbl["equiv_ICE_kW_deficit"] = tbl.median_gap_pct / (-s_pct["+10 kW ICE"]) * 10
-    tbl["equiv_mass_kg"] = tbl.median_gap_pct / s_pct["+10 kg"] * 10
-    print("\n2026 grid, median qualifying gap to pole and what it is worth in this model")
-    print("(each column alone would explain the whole gap):")
+    teams = q[q.circuitId.isin([CIRCUITS[n] for n in df.track])]
+    med = teams.groupby("constructorId").gap_pct.median()
+    med["AURORA-27 (concept)"] = our_gap
+    tbl = pd.DataFrame({"median_gap_pct": med.sort_values()})
+    tbl["equiv_ClA_deficit"] = tbl.median_gap_pct / (-100 * sens["+0.10 ClA (corner)"] / base) * 0.10
+    print("\nGrid order: 2026 teams by median qualifying gap to pole, with the concept placed by its")
+    print("simulated gap to the benchmark car under 2027 rules (assumes the 2026 gaps carry over):")
     print(tbl.round(2).to_string())
 
     out = ROOT / "results" / "benchmark_2026.json"
     out.write_text(json.dumps(dict(
         source="F1DB (CC BY 4.0) qualifying results 2026; TUMFTM racetrack-database (LGPL-3.0) track maps",
-        car=dict(mu=car.mu, ClA_c=car.ClA_c, CdA_c=car.CdA_c, ClA_s=car.ClA_s, CdA_s=car.CdA_s),
-        tracks=df.round(3).to_dict("records"),
-        sensitivities_s=sens.mean().round(4).to_dict(),
-        excluded=EXCLUDED,
-        teams=tbl.round(3).reset_index().to_dict("records")), indent=1))
+        benchmark_car=dict(mu0=p[0], ClA_corner=p[1], CdA_corner=p[2]),
+        concept_aero={m: {k: float(x) for k, x in a.items()} for m, a in concept_aero.items()},
+        tracks=df.round(3).to_dict("records"), sensitivities_s={k: round(v, 4) for k, v in sens.items()},
+        mean_lap_s=base, excluded=EXCLUDED, teams=tbl.round(3).reset_index().to_dict("records")), indent=1))
     print(f"\nwrote {out.relative_to(ROOT)}")
-    return car, df, tbl
+    return df, tbl, sens
 
 
 if __name__ == "__main__":

@@ -42,15 +42,15 @@ all read it, so a change to a hardpoint or a mass shows up everywhere.
 | # | Phase | Deliverable | Exit test | Status |
 |---|---|---|---|---|
 | 0 | Regulations | machine-readable limits with article references; compliance checker | checker catches seeded violations | **done** (subset, see below) |
-| 1 | Performance targets | calibrated lap sim; 2026 grid benchmark; sensitivities | reproduces 2026 poles to < 1 % | **done** (0.57 % mean) |
-| 2 | Architecture | FIA reference volumes in CAD; datums; wheels; mass and CoG budget | every volume valid; layout compliant | **volumes + layout done**, mass budget next |
-| 3 | Aerodynamics | wing, floor and bodywork surfaces inside the volumes; CFD maps for both aero modes | maps feed the lap sim; meets ClA/CdA target | not started |
+| 1 | Performance targets | calibrated lap sim; 2026 grid benchmark; sensitivities | reproduces 2026 poles to < 1 % | **done** (0.62 % mean) |
+| 2 | Architecture | FIA reference volumes in CAD; datums; wheels; mass and CoG budget | every volume valid; layout compliant; budget closes | **done** (first pass) |
+| 3 | Aerodynamics | wing, floor and bodywork surfaces inside the volumes; CFD maps for both aero modes | maps feed the lap sim; meets ClA/CdA target | **low-order model done**; surfaces and CFD next |
 | 4 | Structures | survival cell laminate, roll hoop, impact structures against C12/C13 load cases | FE reserve factors >= 1 on every C13 test | not started |
-| 5 | Suspension and steering | kinematics to C10, uprights, wishbones, rockers, dampers | geometry rules met; loads from sim | not started |
-| 6 | Powertrain integration | PU, ES, cooling, 8-speed gearbox to C9, driveline | packaging inside RV-PU-*; heat rejection closes | not started |
-| 7 | Systems | brakes (C11), hydraulics, electrics (C8), fuel system (C6), safety equipment (C14) | per-article checks | not started |
+| 5 | Suspension and steering | kinematics to C10, uprights, wishbones, rockers, dampers | geometry rules met; loads from sim | **front kinematics done** |
+| 6 | Powertrain integration | PU model, ES, cooling, 8-speed gearbox to C9, driveline | packaging inside RV-PU-*; heat rejection closes | **performance model done**; packaging and cooling next |
+| 7 | Systems | brakes (C11), hydraulics, electrics (C8), fuel system (C6), safety equipment (C14) | per-article checks | brake energy model only |
 | 8 | Detail design | every joint: fasteners, inserts, torques, drawings, BOM | BOM mass equals mass budget | **first joint done** |
-| 9 | Virtual test | full-car lap sim with CFD and FE-derived maps; race sim; setup sweeps | position against the grid | continuous |
+| 9 | Virtual test | sign-off sheet from every rig; lap sim against the grid | all tests pass | **18 of 19 pass** (`docs/TEST_REPORT.md`) |
 
 ## Regulation coverage
 
@@ -58,9 +58,10 @@ Source: *2027 Formula 1 Regulations - Section C [Technical]*, Issue 05,
 10 December 2026 (285 pages). The FIA publishes redlines; `tools/regs_extract.py`
 drops struck-out glyphs so only wording in force is read.
 
-Encoded so far (`regs/regs_2027.yaml`, 65 limits): C2 fundamental
-dimensions, C4 mass, C5.2 energy flow and ERS, C5 headline PU limits, C9 gearbox
-layout, C10 rims and track, C11 discs, C3.6 plank, C13 headline test loads.
+Encoded so far (`regs/regs_2027.yaml`, 91 limits): C2 fundamental
+dimensions, C4 mass, C5.2 energy flow and ERS, C5 engine geometry and component
+masses, C9 gearbox layout, C10 rims, track and suspension geometry, C11 discs,
+C3.6 plank, C3.10/C3.11 wing elements, C13 headline test loads.
 Built as CAD (`f1car/cad/refvol.py`, 23 volumes): Appendix C2 §4-§12, §14,
 §16-§17, §19-§23, §30-§32.
 
@@ -69,14 +70,19 @@ volumes), C6-C8, C12 cockpit geometry, C13 test procedures in full, C14-C18.
 Sections A, B, D, E, F (general, sporting, financial, operational) are out of
 scope except where Section C points at them.
 
-## Next three steps
+## Next steps, in order of lap time
 
-1. **Mass and CoG budget** - a component table (survival cell, PU 185 kg min,
-   ES, gearbox >= 22 kg driveline, wheels, ...) rolled up against 726 kg and
-   the 44 % / 54 % axle limits, so ballast mass and position fall out.
-2. **First aero surfaces** - front and rear wing elements inside
-   RV-FW-PROFILES / RV-RW-PROFILES in both Corner and Straight mode, with an
-   automated inside-the-volume check, then a first OpenFOAM run.
-3. **Suspension hardpoints** - front and rear geometry to C10.2-C10.3 with a
-   kinematics solver, giving the loads the uprights and wishbone bolts are
-   sized to.
+The test report says the car is legal, closes on mass and is about 4 % too slow,
+and that the deficit is downforce. So:
+
+1. **Real aerodynamics.** Loft the wing elements and floor as CAD surfaces
+   inside the reference volumes, mesh, and run RANS CFD (OpenFOAM) for both
+   aero modes over a ride-height grid. This replaces the three assumed factors
+   in `aero.py` and is the only way to know the true gap.
+2. **Floor and diffuser development** against that CFD: the floor is 76 % of
+   the downforce and the model says each 0.10 of ClA is worth 0.22 s.
+3. **Rear axle kinematics and compliance**, then suspension loads from the lap
+   simulation to size uprights, wishbones and their fasteners.
+4. **Power unit packaging and cooling**: heat rejection at 416 kW and 47.6 %
+   efficiency, radiator sizing, and the drag that costs.
+5. **Structures**: survival cell and roll hoop against the C13 load cases in FE.

@@ -25,11 +25,12 @@ class Rules:
     es_window_MJ: float
     recharge_MJ: float = 8.5
     taper: bool = False          # 2026 C5.2.8: P = 1800 - 5 v[kph], zero at 345 kph
-    min_mass: float = 726 + 46 + 0.0
+    fuel_cap: tuple = (3150, 0.284, 168)   # C5.2.3 cap [MJ/h] and C5.2.4 curve (slope, offset)
 
 
-RULES_2026 = Rules("2026", 400, 350, 350, 4.0, taper=True)
+RULES_2026 = Rules("2026", 400, 350, 350, 4.0, taper=True, fuel_cap=(3000, 0.27, 165))
 RULES_2027 = Rules("2027", 420, 300, 375, 4.5)
+VG = np.arange(8.0, 112.0, 2.0)
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,17 @@ class Car:
     eta_drive: float = 0.94
     regen_frac: float = 0.55      # share of braking power the rear axle can send to the MGU-K
     power_scale: float = 1.0
+
+    def limits(self, rules):
+        """Point-mass limits in the same tabular form the four-wheel Vehicle model produces."""
+        q = 0.5 * RHO * VG * VG
+        out = {"v": VG, "mass": self.mass, "eta": self.eta_drive}
+        for tag, ClA, CdA in (("c", self.ClA_c, self.CdA_c), ("s", self.ClA_s, self.CdA_s)):
+            a = self.mu * (G + q * ClA / self.mass)
+            out.update({f"ay_{tag}": a, f"axd_{tag}": a * self.rear_load_frac, f"axb_{tag}": a, f"CdA_{tag}": CdA})
+        out["p_ice_wheel"] = np.full(len(VG), rules.ice_kw * self.power_scale * self.eta_drive)
+        out["pk_cap"] = np.full(len(VG), 1e9)
+        return out
 
 
 @dataclass
@@ -141,84 +153,110 @@ def _ers_limit(v, rules):
     return max(p, 0.0)
 
 
+def _limits(car, rules):
+    if isinstance(car, dict):
+        return car
+    return car.limits(rules) if isinstance(car, Car) else car.limits()
+
+
 def simulate(track, car, rules, v_cut=None, detail=False):
-    """One flying lap. v_cut [m/s]: ERS deployment is switched off above this speed."""
+    """One flying lap.  car: Car (point mass), dynamics.Vehicle, or a limits table.
+    v_cut [m/s]: ERS deployment is switched off above this speed."""
+    lim = _limits(car, rules)
     n, ds = len(track.s), track.s[1] - track.s[0]
-    m = car.mass
-    ClA = np.where(track.straight, car.ClA_s, car.ClA_c)
-    CdA = np.where(track.straight, car.CdA_s, car.CdA_c)
+    m, eta = lim["mass"], lim["eta"]
+    vg = lim["v"]; v0, dv, ng = float(vg[0]), float(vg[1] - vg[0]), len(vg)
+    st = track.straight
     ak = np.abs(track.kappa)
-    den = m * ak - 0.5 * RHO * car.mu * ClA
-    vmax = np.where(den > 1e-9, np.sqrt(car.mu * m * G / np.maximum(den, 1e-9)), 120.0)
+    CdA = np.where(st, lim["CdA_s"], lim["CdA_c"])
+    # corner speed: largest v with v^2 |kappa| <= ay_max(v)
+    vmax = np.empty(n)
+    for tag, mask in (("c", ~st), ("s", st)):
+        f = lim[f"ay_{tag}"][None, :] - vg[None, :] ** 2 * ak[mask][:, None]
+        ok = f >= 0
+        j = ng - 1 - np.argmax(ok[:, ::-1], axis=1)                     # last feasible grid speed
+        jj = np.minimum(j, ng - 2)
+        rows = np.arange(len(j))
+        f0, f1 = f[rows, jj], f[rows, jj + 1]
+        root = vg[jj] + dv * np.where(f0 > f1, f0 / np.maximum(f0 - f1, 1e-12), 1.0)
+        vmax[mask] = np.where(j >= ng - 1, 120.0, np.where(ok.any(1), root, vg[0]))
     vmax = np.minimum(vmax, 120.0)
     i0 = int(np.argmin(vmax))
-    idx = (i0 + np.arange(n + 1)) % n
+    idx = ((i0 + np.arange(n + 1)) % n).tolist()
+    T = {k: (lim[k + "_c"].tolist(), lim[k + "_s"].tolist()) for k in ("ay", "axd", "axb")}
+    pice, pkcap = lim["p_ice_wheel"].tolist(), lim["pk_cap"].tolist()
+    stl, akl, cdl, vml = st.tolist(), ak.tolist(), CdA.tolist(), vmax.tolist()
 
-    def grip_left(v, i):
-        N = m * G + 0.5 * RHO * ClA[i] * v * v
-        ay = v * v * ak[i]
-        r = min(1.0, m * ay / (car.mu * N))
-        return N, np.sqrt(1.0 - r * r)
+    def tab(t, v):
+        k = (v - v0) / dv
+        j = 0 if k < 0 else (ng - 2 if k > ng - 2 else int(k))
+        return t[j] + (t[j + 1] - t[j]) * (k - j)
 
-    def drive_force(v, i):
-        pk = _ers_limit(v, rules) if (v_cut is None or v < v_cut) else 0.0
-        P = (rules.ice_kw * car.power_scale + pk) * 1e3 * car.eta_drive
-        return P / max(v, 5.0), pk
-
-    vf = np.empty(n + 1); vf[0] = vmax[i0]
-    pk_used = np.zeros(n + 1)
+    sqrt = np.sqrt
+    vf = [0.0] * (n + 1); vf[0] = vml[i0]
+    pk_used = [0.0] * (n + 1)
     for j in range(n):
-        i = idx[j]; v = vf[j]
-        N, e = grip_left(v, i)
-        Fp, pk = drive_force(v, i)
-        Ft = min(Fp, car.mu * N * car.rear_load_frac * e)
-        pk_used[j] = pk * min(1.0, Ft / Fp)
-        a = (Ft - 0.5 * RHO * CdA[i] * v * v) / m
-        vf[j + 1] = min(np.sqrt(max(v * v + 2 * a * ds, 1.0)), vmax[idx[j + 1]])
-    vb = np.empty(n + 1); vb[n] = vmax[i0]
+        i = idx[j]; v = vf[j]; s_ = stl[i]
+        r = v * v * akl[i] / tab(T["ay"][s_], v)
+        e = sqrt(1.0 - r * r) if r < 1.0 else 0.0
+        pk = min(_ers_limit(v, rules), tab(pkcap, v)) if (v_cut is None or v < v_cut) else 0.0
+        Fp = (tab(pice, v) + pk * eta) * 1e3 / max(v, 5.0)
+        Fg = m * tab(T["axd"][s_], v) * e
+        Ft = Fp if Fp < Fg else Fg
+        pk_used[j] = pk * Ft / Fp
+        a = (Ft - 0.5 * RHO * cdl[i] * v * v) / m
+        v2 = v * v + 2 * a * ds
+        vn = sqrt(v2) if v2 > 1.0 else 1.0
+        vf[j + 1] = min(vn, vml[idx[j + 1]])
+    vb = [0.0] * (n + 1); vb[n] = vml[i0]
     for j in range(n, 0, -1):
-        i = idx[j]; v = vb[j]
-        N, e = grip_left(v, i)
-        a = (car.mu * N * e + 0.5 * RHO * CdA[i] * v * v) / m
-        vb[j - 1] = min(np.sqrt(v * v + 2 * a * ds), vmax[idx[j - 1]])
+        i = idx[j]; v = vb[j]; s_ = stl[i]
+        r = v * v * akl[i] / tab(T["ay"][s_], v)
+        e = sqrt(1.0 - r * r) if r < 1.0 else 0.0
+        a = tab(T["axb"][s_], v) * e + 0.5 * RHO * cdl[i] * v * v / m
+        vb[j - 1] = min(sqrt(v * v + 2 * a * ds), vml[idx[j - 1]])
+    vf, vb, pk_used = np.array(vf), np.array(vb), np.array(pk_used)
     v = np.minimum(vf, vb)
     vm = 0.5 * (v[:-1] + v[1:])
     dt = ds / vm
     accel = vf[:-1] <= vb[:-1] + 1e-9                      # power/traction limited
-    e_dep = float(np.sum(pk_used[:-1] * accel * dt)) / 1e3  # MJ, at the wheel side of the MGU-K
-    # braking power available to the MGU-K
+    e_dep = float(np.sum(pk_used[:-1] * accel * dt)) / 1e3  # MJ, electrical
+    ix = np.array(idx[:-1])
     dv2 = (v[1:] ** 2 - v[:-1] ** 2) / (2 * ds)
-    drag = 0.5 * RHO * CdA[idx[:-1]] * vm**2
+    drag = 0.5 * RHO * CdA[ix] * vm**2
     Fbrake = np.maximum(-(m * dv2) - drag, 0.0) * (~accel)
-    p_regen = np.minimum(Fbrake * vm * car.regen_frac / 1e3, rules.harvest_kw)
+    regen_frac = getattr(car, "regen_frac", 0.55)          # share of braking power on the driven axle
+    p_regen = np.minimum(Fbrake * vm * regen_frac / 1e3, rules.harvest_kw)
     e_harv = min(float(np.sum(p_regen * dt)) / 1e3 * 0.95, rules.recharge_MJ)
     res = dict(time=float(dt.sum()), e_deploy=e_dep, e_harvest=e_harv,
                e_avail=e_harv + rules.es_window_MJ, vmax_kph=float(v.max() * 3.6), vmin_kph=float(v.min() * 3.6))
     if detail:
-        order = np.argsort(idx[:-1])
-        res.update(s=track.s, v=vm[order], deploy_kw=(pk_used[:-1] * accel)[order])
+        order = np.argsort(ix)
+        res.update(s=track.s, v=vm[order], deploy_kw=(pk_used[:-1] * accel)[order],
+                   ax=(dv2)[order], ay=(vm**2 * ak[ix])[order])
     return res
 
 
 def lap(track, car, rules, detail=False):
     """Energy-legal qualifying lap: clip deployment at top speed until the lap balances."""
-    r = simulate(track, car, rules, detail=detail)
+    lim = _limits(car, rules)
+    r = simulate(track, lim, rules, detail=detail)
     if r["e_deploy"] <= r["e_avail"]:
         return {**r, "v_cut_kph": None}
     lo, hi = 20.0, 120.0
-    for _ in range(14):
+    for _ in range(11):
         mid = 0.5 * (lo + hi)
-        r = simulate(track, car, rules, v_cut=mid)
+        r = simulate(track, lim, rules, v_cut=mid)
         if r["e_deploy"] > r["e_avail"]:
             hi = mid
         else:
             lo = mid
-    r = simulate(track, car, rules, v_cut=lo, detail=detail)
+    r = simulate(track, lim, rules, v_cut=lo, detail=detail)
     return {**r, "v_cut_kph": lo * 3.6}
 
 
 def sensitivities(track, car, rules):
-    """Lap-time change [s] for standard perturbations - the currency for design trades."""
+    """Lap-time change [s] for standard perturbations of a point-mass Car."""
     base = lap(track, car, rules)["time"]
     d = lambda c, r=rules: lap(track, c, r)["time"] - base
     return {

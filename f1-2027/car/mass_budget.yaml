@@ -1,0 +1,57 @@
+# Component mass budget.  x = centre of gravity [mm] measured from the datum plane named
+# in `ref` (default XF, the front axle), so parts move with the architecture; z from the
+# Z = 0 reference plane.  Masses marked reg are regulation minimums; the rest are
+# engineering estimates to be replaced by CAD-measured masses as parts are detailed.
+# Ballast is not listed: it is solved for (mass to reach the limit, x to hit the
+# target weight distribution).
+items:
+  # --- power unit (C5.5.2: >= 185 kg in total) -----------------------------
+  - {name: ICE, kg: 130.0, ref: XPU, x: 250, z: 215, basis: "reg C5.5.1.a"}
+  - {name: turbocharger, kg: 12.0, ref: XPU, x: 540, z: 300, basis: "reg C5.3.4"}
+  - {name: MGU-K + transmission, kg: 20.0, ref: XPU, x: -110, z: 160, basis: "reg C5.18.7"}
+  - {name: energy store + CU-K, kg: 35.0, ref: XPU, x: -230, z: 150, basis: "balance to 185 kg PU; under the fuel cell"}
+  - {name: exhaust + tailpipe, kg: 5.0, ref: XPU, x: 740, z: 380, basis: est}
+  # --- chassis ----------------------------------------------------------------
+  - {name: survival cell, kg: 82.0, ref: XC, x: -780, z: 290, basis: est}
+  - {name: halo + mounts, kg: 8.0, ref: XC, x: -330, z: 660, basis: est}
+  - {name: front impact structure + nose, kg: 7.0, x: -650, z: 330, basis: est}
+  - {name: side impact structures, kg: 5.0, ref: XC, x: -330, z: 300, basis: est}
+  - {name: seat, belts, pedals, extinguisher, kg: 9.0, ref: XC, x: -530, z: 220, basis: est}
+  - {name: steering column, rack, wheel, kg: 7.0, x: 600, z: 420, basis: est}
+  - {name: fuel cell, pumps, collector, kg: 9.0, ref: XC, x: 240, z: 280, basis: est}
+  - {name: fuel (qualifying), kg: 5.0, ref: XC, x: 240, z: 200, basis: "run plan"}
+  # --- transmission and rear structure -------------------------------------------
+  - {name: gearbox case + rear impact structure, kg: 24.0, ref: XR, x: -50, z: 270, basis: est}
+  - {name: driveline + gear change, kg: 22.0, ref: XR, x: -150, z: 240, basis: "reg C9.5.2"}
+  - {name: differential + driveshafts, kg: 9.0, ref: XR, x: 0, z: 280, basis: est}
+  - {name: hydraulics, kg: 8.0, ref: XR, x: -300, z: 350, basis: est}
+  # --- suspension, brakes, wheels (rims are not tyres: tyres are added separately) ---
+  - {name: front rims,              kg: 8.0,   x: 0,    z: 317, basis: est, unsprung: front}
+  - {name: front uprights, hubs, bearings, kg: 15.0, x: 0, z: 317, basis: est, unsprung: front}
+  - {name: front brakes,            kg: 13.0,  x: 0,    z: 317, basis: est, unsprung: front}
+  - {name: front wishbones, pushrods, tethers, kg: 11.0, x: 20, z: 330, basis: est}
+  - {name: front inboard suspension, kg: 7.0,  x: 100,  z: 480, basis: est}
+  - {name: rear rims, kg: 10.0, ref: XR, x: 0, z: 300, basis: est, unsprung: rear}
+  - {name: rear uprights, hubs, bearings, kg: 16.0, ref: XR, x: 0, z: 300, basis: est, unsprung: rear}
+  - {name: rear brakes, kg: 9.0, ref: XR, x: 0, z: 300, basis: est, unsprung: rear}
+  - {name: rear wishbones, pullrods, tethers, kg: 11.0, ref: XR, x: -20, z: 310, basis: est}
+  - {name: rear inboard suspension, kg: 7.0, ref: XR, x: -100, z: 330, basis: est}
+  # --- cooling ------------------------------------------------------------------
+  - {name: radiators, charge cooler, ducts, kg: 21.0, ref: XC, x: 70, z: 280, basis: est}
+  - {name: coolant + oil, kg: 13.0, ref: XPU, x: -110, z: 250, basis: est}
+  # --- bodywork -----------------------------------------------------------------
+  - {name: front wing assembly,     kg: 11.0,   x: -900, z: 150, basis: est}
+  - {name: floor + plank + skids, kg: 29.0, ref: XC, x: 170, z: 40,  basis: est}
+  - {name: sidepods + engine cover, kg: 15.0, ref: XC, x: 470, z: 400, basis: est}
+  - {name: rear wing assembly, kg: 11.0, ref: XR, x: 400, z: 700, basis: est}
+  - {name: wheel bodywork, kg: 3.0, ref: XC, x: -130, z: 320, basis: est}
+  # --- electrical and the rest ------------------------------------------------------
+  - {name: ECU, looms, sensors, battery, kg: 22.0, ref: XC, x: 70, z: 220, basis: est}
+  - {name: paint, fasteners, sundries, kg: 12.0, ref: XC, x: -130, z: 250, basis: est}
+  - {name: driver + driver ballast, kg: 82.0, ref: XC, x: -480, z: 270, basis: "reg C4.5.2"}
+tyres:              # nominal tyre mass (C4.7) - assumption, see regs_2027.yaml
+  front_each_kg: 10.5
+  rear_each_kg: 12.5
+ballast:
+  z: 15             # tungsten plates in the floor of the survival cell
+  x_range: [300, 2100]

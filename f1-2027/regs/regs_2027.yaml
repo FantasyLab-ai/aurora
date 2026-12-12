@@ -45,6 +45,22 @@ power_unit:
   mgu_k_max_torque_Nm:       {value: 500, art: C5.2.11}
   mgu_k_no_launch_below_kph: {value: 50, art: C5.2.12}
   min_pu_mass:               {value: 185, art: C5.5.2}
+  max_intake_pressure_barA:  {value: 5.0, art: C5.3.2}
+  compressor_exducer_dia:    {min: 100, max: 110, art: C5.3.5.a}
+  crank_axis_z:              {value: 90, tol: [-0.5, 0.5], art: C5.4.5}
+  min_main_journal_dia:      {value: 44.95, art: C5.4.6}
+  min_main_journal_width:    {value: 18.95, art: C5.4.6}
+  min_crankpin_dia:          {value: 41.95, art: C5.4.7}
+  min_crankpin_width:        {value: 17.95, art: C5.4.7}
+  min_deck_height:           {value: 168, art: C5.4.8}
+  conrod_length:             {min: 119.5, max: 120.5, art: C5.4.9}
+  piston_pin_dia:            {min: 18.0, max: 19.0, art: C5.4.11}
+  intake_valve_head_dia:     {min: 32.5, max: 34.5, art: C5.4.13}
+  exhaust_valve_head_dia:    {min: 27.0, max: 29.0, art: C5.4.14}
+  min_pu_cog_z:              {value: 200, art: C5.5.3}
+  min_piston_mass_g:         {value: 350, art: C5.5.4}
+  min_conrod_mass_g:         {value: 320, art: C5.5.5}
+  fuel_lhv_MJ_kg:            {min: 38.0, max: 41.0, art: C16}
   min_turbo_mass:            {value: 12, art: C5.3.4}
   max_turbo_rpm:             {value: 150000, art: C5.3.6}
   max_fuel_bladder_pressure_barG: {value: 1.0, art: C6.1.5}
@@ -70,6 +86,20 @@ wheels:
   wheel_nut_max_length:      {value: 75, art: C10.9.1}
   legality_camber_front_deg: {value: -3, art: C10.1}
   legality_camber_rear_deg:  {value: -1, art: C10.1}
+
+aero:
+  fw_max_elements:           {value: 3, art: C3.10.1.b}
+  fw_slot_gap:               {min: 5, max: 15, art: C3.10.1.k}
+  rw_max_elements:           {value: 3, art: C3.11.1.b}
+  rw_slot_gap:               {min: 8, max: 12, art: C3.11.1.g}
+  max_gurney:                {value: 10, art: "C3.10.1 / C3.11.1"}
+
+suspension:
+  members_per_upright:       {value: 6, art: C10.3.2}
+  max_camber_change_deg_per_10mm: {value: 1.0, art: C10.3.1}
+  max_steer_ride_height_change: {value: 2.0, art: C10.2.6.b, note: "over +/-12 deg of steer"}
+  front_outboard_point_zw:   {min: -100, art: C10.3.4.b}
+  rear_outboard_point_zw:    {min: -40, art: C10.3.4.b}
 
 brakes:
   max_disc_thickness:        {value: 34, art: C11.3.2}

@@ -12,7 +12,8 @@ def test_car_is_compliant():
 def test_checker_catches_violations():
     car = load_car()
     car["datums"]["XR"] = 3401                  # C2.3.3
-    car["mass"]["front_fraction"] = 0.47        # leaves < 54 % on the rear axle, C4.2
+    car["datums"]["XC"] -= 150                  # cockpit and PU too far forward: < 54 % on the rear axle, C4.2
+    car["datums"]["XPU"] -= 150
     bad = {c.art for c in compliance.run(car) if not c.ok}
     assert {"C2.3.3", "C4.2"} <= bad
 
@@ -77,3 +78,98 @@ def test_lapsim_physics():
     assert lap(trk, replace(car, mass=car.mass + 10), RULES_2027)["time"] > base["time"]
     assert lap(trk, replace(car, ClA_c=car.ClA_c + 0.3), RULES_2027)["time"] < base["time"]
     assert lap(trk, replace(car, CdA_s=car.CdA_s + 0.1), RULES_2027)["time"] > base["time"]
+
+
+def test_mass_budget_closes():
+    from f1car.massbudget import rollup
+    mb = rollup()
+    assert mb["ballast_kg"] > 0
+    assert 0.44 <= mb["front_fraction"] <= 0.46                       # C4.2
+    assert mb["weighed"] == pytest.approx(726 + 46)
+    pu = sum(i["kg"] for i in mb["items"] if i["name"] in ("ICE", "turbocharger", "MGU-K + transmission", "energy store + CU-K"))
+    assert pu >= 185                                                  # C5.5.2
+
+
+def test_engine_model():
+    from f1car.powertrain import Engine, Gearbox, MGUK
+    e = Engine()
+    assert e.stroke * 1e3 == pytest.approx(52.99, abs=0.01)           # 1598 cc / 6 on an 80 mm bore
+    assert e.fuel_energy_flow(10500) == pytest.approx(3150e6 / 3600)  # curve meets the cap
+    assert e.fuel_energy_flow(8000) < e.fuel_energy_flow(10500) == pytest.approx(e.fuel_energy_flow(12000))
+    s = e.state(10500)
+    assert 400 < s["power_kW"] < 440 and 0.45 < s["bte"] < 0.50
+    assert s["boost_barA"] < 5.0                                      # C5.3.2
+    assert e.power(12500) < e.power(10500)                            # flat fuel flow, rising friction
+    energy = s["indicated_kW"] + s["pumping_kW"] - s["friction_kW"]
+    assert energy == pytest.approx(s["power_kW"])
+    assert MGUK().power(3000) == pytest.approx(500 * 3000 * 2 * math.pi / 60 / 1e3)   # torque-limited, C5.2.11
+    assert MGUK().power(11000) == 300
+    r = Gearbox().ratios
+    assert len(r) == 8 and all(a > b for a, b in zip(r, r[1:]))
+
+
+def test_vlm_against_theory():
+    """Flat rectangular wing, aspect ratio 4, out of ground effect: CL_alpha from lifting-surface theory."""
+    import numpy as np
+    from f1car.aero import element_grid, solve_vlm
+    span, chord, alpha = 2000.0, 500.0, 3.0
+    y = np.linspace(-span / 2, span / 2, 25)
+    g = element_grid(0 * y, 0 * y + 1e6, chord, 0 * y + alpha, 0.0, y, 8)    # 1 km above the ground
+    r = solve_vlm([g], 0.0)[0]
+    cl = -r["CzA"] / (span * chord / 1e6)
+    ar = span / chord
+    helmbold = 2 * math.pi * ar / (2 + math.sqrt(ar**2 + 4)) * math.radians(alpha)
+    assert cl == pytest.approx(helmbold, rel=0.05)
+    # ground effect raises the load of an inverted wing
+    g2 = element_grid(0 * y, 0 * y + 150.0, chord, 0 * y + alpha, 0.0, y, 8)
+    assert -solve_vlm([g2], 0.0)[0]["CzA"] > -r["CzA"] * 1.1
+
+
+def test_wings_are_legal():
+    pytest.importorskip("cadquery")
+    from f1car.aero import wing_inside_volume
+    car = load_car()
+    for which in ("front", "rear"):
+        assert wing_inside_volume(car, which, "corner") == 1.0
+    regs = load_regs()["aero"]
+    assert len(car["wings"]["front"]["corner"]) <= regs["fw_max_elements"]["value"]
+    assert regs["fw_slot_gap"]["min"] <= car["wings"]["front"]["gap"] <= regs["fw_slot_gap"]["max"]
+    assert regs["rw_slot_gap"]["min"] <= car["wings"]["rear"]["gap"] <= regs["rw_slot_gap"]["max"]
+
+
+def test_vehicle_dynamics():
+    from f1car.dynamics import Vehicle
+    aero = {m: dict(ClA=3.5, CdA=1.0, balance_front=0.45) for m in ("corner", "straight")}
+    v = Vehicle(aero=aero)
+    ay_lo, _ = v.ay_max(30.0)
+    ay_hi, _ = v.ay_max(80.0)
+    assert ay_hi > ay_lo > 9.81 * 1.5                                 # downforce adds grip
+    assert v.ax_brake_max(60.0) > v.ax_drive_max(60.0)                # four wheels brake, two drive
+    tall = Vehicle(aero=aero, cog_height=v.h + 0.10)
+    assert tall.ay_max(30.0)[0] < ay_lo                               # load transfer costs grip (load sensitivity)
+    fwd = Vehicle(aero={m: dict(a, balance_front=0.60) for m, a in aero.items()})
+    assert fwd.ay_max(80.0)[1] == "rear"                              # too much front aero -> rear-limited
+
+
+def test_suspension_kinematics():
+    from f1car.suspension import Corner, kc_report
+    import numpy as np
+    c = Corner(load_car()["suspension"]["front"])
+    p = c.pose(0.0)
+    assert np.allclose(p["wc"], c.wc, atol=1e-6) and p["camber"] == pytest.approx(-3.0, abs=1e-6)
+    for s in c.sweep(travel=20, n=5):                                 # links stay rigid
+        assert np.linalg.norm(s["uo"] - s["lo"]) == pytest.approx(c.kp_len, abs=1e-6)
+    r = kc_report()
+    assert r["c10_3_1_deg_per_10mm"] <= 1.0 and r["c10_2_6b_steer_height_mm"] <= 2.0
+    assert abs(r["bump_steer_deg_per_mm"]) < 0.002
+
+
+def test_rigs():
+    from f1car import rigs
+    bs = rigs.brake_stop()
+    veh_ke = 0.5 * 777 * ((330 / 3.6) ** 2 - (80 / 3.6) ** 2) / 1e6
+    assert sum(bs["energy_MJ"].values()) == pytest.approx(veh_ke, rel=0.03)      # energy is conserved
+    sp = rigs.seven_post()
+    assert all(3 < f < 7 for f in sp["body_modes"].values()) and sp["wheel_hop_front"] > 12
+    assert rigs.platform(speeds=(300,))[0]["plank_clearance"] > 0
+    assert rigs.platform(speeds=(350,), mode="straight")[0]["plank_clearance"] > 0
