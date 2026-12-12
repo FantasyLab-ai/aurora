@@ -101,10 +101,6 @@ def aero_parts(car, rv):
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]
             wall = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(p.x, sgn * 690, p.z) for p in wall_pts], close=True)), V(0, sgn * 8, 0))
             P[f"floor_edge_{tag}"] = (wall.intersect(legal), C["carbon"])
-            xd = XR + f["tunnel_rear"][0][0]
-            dw = [V(XR + x, 0, z + t) for x, z in f["tunnel_rear"]] + [V(XR + f["tunnel_rear"][-1][0], 0, 30), V(xd, 0, 0)]
-            dwall = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(p.x, sgn * 355, p.z) for p in dw], close=True)), V(0, sgn * 8, 0))
-            P[f"diffuser_fence_{tag}"] = (dwall.intersect(legal), C["carbon"])
     else:
         # flat floor: the legal floor volume trimmed to a 14 mm skin under Z = 14, plus the diffuser roof
         fl = legal.intersect(box((0, -900, 0), (XR - 600, 900, 14)))
