@@ -21,16 +21,17 @@ def platform(car=None, speeds=(100, 150, 200, 250, 300, 330), mode="corner"):
     car = car or load_car()
     mb, ch, ty, w = rollup(car), car["chassis"], car["tyres"], car["wheels"]
     _, anchor = cfd_anchored(car)                                        # CFD level, low-order ride-height trend
-    kl, db = (anchor["ClA_scale"], anchor["balance_shift"]) if anchor else (1.0, 0.0)
+    kf, kr = (anchor["front_scale"], anchor["rear_scale"]) if anchor else (1.0, 1.0)
     rows = []
     for kph in speeds:
         q = 0.5 * RHO * (kph / 3.6) ** 2
         rf, rr = w["front_ride_height"], w["rear_ride_height"]
         for _ in range(40):                                              # fixed point: ride height <-> downforce
             a = car_aero(car, mode, rf, rr)
-            a = dict(ClA=a["ClA"] * kl, balance_front=min(max(a["balance_front"] + db, 0.05), 0.95))
+            af, ar = a["ClA"] * a["balance_front"] * kf, a["ClA"] * (1 - a["balance_front"]) * kr
+            a = dict(ClA=af + ar, balance_front=af / (af + ar) if abs(af + ar) > 1e-6 else 0.0)
             down = q * a["ClA"]
-            ff, fr = down * a["balance_front"] / 2, down * (1 - a["balance_front"]) / 2      # per wheel
+            ff, fr = q * af / 2, q * ar / 2                                      # per wheel
             nf = w["front_ride_height"] - 1e3 * ff * (1 / ch["wheel_rate_front"] + 1 / ty["vertical_stiffness_front"])
             nr = w["rear_ride_height"] - 1e3 * fr * (1 / ch["wheel_rate_rear"] + 1 / ty["vertical_stiffness_rear"])
             if abs(nf - rf) + abs(nr - rr) < 0.02:

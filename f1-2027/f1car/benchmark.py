@@ -60,6 +60,11 @@ def usable_tracks(q, tol=0.006):
     return out
 
 
+# Shape of the benchmark car's aero: how Straight Mode relates to Corner Mode, and the balance.
+# Fixed here so the benchmark does not move when our own car's aero changes.
+REFERENCE_AERO = {"corner": dict(ClA=1.0, CdA=1.0, balance_front=0.445), "straight": dict(ClA=0.72, CdA=0.90, balance_front=0.467)}
+
+
 def scaled_aero(base, ClA_c, CdA_c):
     """An aero set with the concept's mode ratios and balance but a different level."""
     c, st = base["corner"], base["straight"]
@@ -98,7 +103,10 @@ def concept_sensitivities(tracks, mu0, base_aero):
     out = {}
     v0 = Vehicle(mu0=mu0, aero=base_aero)
     out["+10 kg"] = mean_time(mass=v0.m + 10) - base
-    out["+0.10 ClA (corner)"] = mean_time(aero=scaled_aero(base_aero, c["ClA"] + 0.10, c["CdA"])) - base
+    a1 = copy.deepcopy(base_aero)
+    f_, r_ = c["ClA"] * c["balance_front"] + 0.045, c["ClA"] * (1 - c["balance_front"]) + 0.055
+    a1["corner"].update(ClA=f_ + r_, balance_front=f_ / (f_ + r_))
+    out["+0.10 ClA (corner)"] = mean_time(aero=a1) - base
     a2 = copy.deepcopy(base_aero)
     for m in a2: a2[m]["CdA"] += 0.05
     out["+0.05 CdA (both modes)"] = mean_time(aero=a2) - base
@@ -106,9 +114,6 @@ def concept_sensitivities(tracks, mu0, base_aero):
     out["+10 kW ICE"] = mean_time() - base
     mean_time.dp = 0.0
     out["+1 % grip"] = mean_time(mu0=mu0 * 1.01) - base
-    a3 = copy.deepcopy(base_aero)
-    for m in a3: a3[m]["balance_front"] += 0.02
-    out["+2 % front aero balance"] = mean_time(aero=a3) - base
     return base, out
 
 
@@ -116,7 +121,7 @@ def main():
     q = qualifying_2026()
     tracks = usable_tracks(q)
     concept_aero = Vehicle().aero
-    p, veh, res = calibrate(tracks, concept_aero)
+    p, veh, res = calibrate(tracks, REFERENCE_AERO)
     print(f"benchmark (2026 pole) car in the four-wheel model: tyre mu0 = {p[0]:.3f}, ClA = {p[1]:.2f}, CdA = {p[2]:.2f} in Corner Mode")
     print(f"AURORA-27 concept aero model:                      ClA = {concept_aero['corner']['ClA']:.2f}, "
           f"CdA = {concept_aero['corner']['CdA']:.2f}")

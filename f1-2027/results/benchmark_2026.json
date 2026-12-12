@@ -1,143 +1,142 @@
 {
  "source": "F1DB (CC BY 4.0) qualifying results 2026; TUMFTM racetrack-database (LGPL-3.0) track maps",
  "benchmark_car": {
-  "mu0": 1.9395367327774242,
-  "ClA_corner": 5.443998303893501,
-  "CdA_corner": 1.0501257207357901
+  "mu0": 1.9037434303082263,
+  "ClA_corner": 5.718130696353229,
+  "CdA_corner": 1.06881988065135
  },
  "concept_aero": {
   "corner": {
-   "ClA": 3.4643743085609024,
-   "CdA": 0.9870285597782369,
-   "balance_front": 0.4446485742855867
+   "ClA": -0.23686552356181195,
+   "CdA": 1.3656848294632282,
+   "balance_front": -0.655727825561779
   },
   "straight": {
-   "ClA": 2.839705434641589,
-   "CdA": 0.9327267766139504,
-   "balance_front": 0.4672948812599814
+   "ClA": -0.2162682993007347,
+   "CdA": 1.225000433548641,
+   "balance_front": -0.4633262378966829
   }
  },
  "tracks": [
   {
    "track": "Shanghai",
    "pole_2026": 92.064,
-   "sim_2026": 91.658,
-   "err_pct": -0.441,
-   "bench_2027": 90.504,
-   "aurora_2027": 94.623,
-   "gap_pct": 4.55,
-   "vmax_bench": 311.965,
-   "vmax_aurora": 317.135
+   "sim_2026": 91.711,
+   "err_pct": -0.383,
+   "bench_2027": 90.558,
+   "aurora_2027": 110.874,
+   "gap_pct": 22.434,
+   "vmax_bench": 314.696,
+   "vmax_aurora": 296.927
   },
   {
    "track": "Suzuka",
    "pole_2026": 88.778,
-   "sim_2026": 87.91,
-   "err_pct": -0.978,
-   "bench_2027": 86.687,
-   "aurora_2027": 90.436,
-   "gap_pct": 4.325,
-   "vmax_bench": 307.765,
-   "vmax_aurora": 313.806
+   "sim_2026": 87.847,
+   "err_pct": -1.049,
+   "bench_2027": 86.607,
+   "aurora_2027": 112.382,
+   "gap_pct": 29.761,
+   "vmax_bench": 309.144,
+   "vmax_aurora": 290.679
   },
   {
    "track": "Spielberg",
    "pole_2026": 66.113,
-   "sim_2026": 66.058,
-   "err_pct": -0.083,
-   "bench_2027": 65.208,
-   "aurora_2027": 67.131,
-   "gap_pct": 2.95,
-   "vmax_bench": 304.872,
-   "vmax_aurora": 311.205
+   "sim_2026": 66.032,
+   "err_pct": -0.123,
+   "bench_2027": 65.18,
+   "aurora_2027": 78.648,
+   "gap_pct": 20.664,
+   "vmax_bench": 306.831,
+   "vmax_aurora": 294.324
   },
   {
    "track": "Silverstone",
    "pole_2026": 88.111,
-   "sim_2026": 89.027,
-   "err_pct": 1.04,
-   "bench_2027": 87.88,
-   "aurora_2027": 92.364,
-   "gap_pct": 5.102,
-   "vmax_bench": 306.943,
-   "vmax_aurora": 311.556
+   "sim_2026": 88.914,
+   "err_pct": 0.911,
+   "bench_2027": 87.776,
+   "aurora_2027": 112.045,
+   "gap_pct": 27.648,
+   "vmax_bench": 308.622,
+   "vmax_aurora": 287.988
   },
   {
    "track": "Budapest",
    "pole_2026": 77.207,
-   "sim_2026": 76.96,
-   "err_pct": -0.319,
-   "bench_2027": 76.158,
-   "aurora_2027": 80.29,
-   "gap_pct": 5.426,
-   "vmax_bench": 302.709,
-   "vmax_aurora": 307.496
+   "sim_2026": 76.98,
+   "err_pct": -0.294,
+   "bench_2027": 76.214,
+   "aurora_2027": 94.619,
+   "gap_pct": 24.15,
+   "vmax_bench": 304.634,
+   "vmax_aurora": 321.832
   },
   {
    "track": "Spa",
    "pole_2026": 104.361,
-   "sim_2026": 104.17,
-   "err_pct": -0.183,
-   "bench_2027": 102.673,
-   "aurora_2027": 106.481,
-   "gap_pct": 3.709,
-   "vmax_bench": 312.515,
-   "vmax_aurora": 317.022
+   "sim_2026": 104.239,
+   "err_pct": -0.117,
+   "bench_2027": 102.702,
+   "aurora_2027": 128.647,
+   "gap_pct": 25.262,
+   "vmax_bench": 314.762,
+   "vmax_aurora": 289.399
   },
   {
    "track": "Monza",
    "pole_2026": 81.786,
-   "sim_2026": 82.239,
-   "err_pct": 0.554,
-   "bench_2027": 81.023,
-   "aurora_2027": 83.041,
-   "gap_pct": 2.49,
-   "vmax_bench": 312.389,
-   "vmax_aurora": 318.25
+   "sim_2026": 82.087,
+   "err_pct": 0.368,
+   "bench_2027": 80.857,
+   "aurora_2027": 97.164,
+   "gap_pct": 20.167,
+   "vmax_bench": 315.2,
+   "vmax_aurora": 292.175
   },
   {
    "track": "MexicoCity",
    "pole_2026": 76.514,
-   "sim_2026": 77.06,
-   "err_pct": 0.713,
-   "bench_2027": 76.059,
-   "aurora_2027": 77.906,
-   "gap_pct": 2.428,
-   "vmax_bench": 312.243,
-   "vmax_aurora": 319.13
+   "sim_2026": 77.161,
+   "err_pct": 0.845,
+   "bench_2027": 76.157,
+   "aurora_2027": 89.036,
+   "gap_pct": 16.911,
+   "vmax_bench": 315.024,
+   "vmax_aurora": 310.617
   },
   {
    "track": "Austin",
    "pole_2026": 94.035,
-   "sim_2026": 94.815,
-   "err_pct": 0.829,
-   "bench_2027": 93.841,
-   "aurora_2027": 98.011,
-   "gap_pct": 4.444,
-   "vmax_bench": 308.313,
-   "vmax_aurora": 313.676
+   "sim_2026": 94.884,
+   "err_pct": 0.903,
+   "bench_2027": 93.928,
+   "aurora_2027": 115.506,
+   "gap_pct": 22.972,
+   "vmax_bench": 310.921,
+   "vmax_aurora": 303.512
   },
   {
    "track": "Montreal",
    "pole_2026": 72.578,
-   "sim_2026": 71.837,
-   "err_pct": -1.021,
-   "bench_2027": 70.983,
-   "aurora_2027": 73.079,
-   "gap_pct": 2.953,
-   "vmax_bench": 310.303,
-   "vmax_aurora": 315.719
+   "sim_2026": 71.892,
+   "err_pct": -0.945,
+   "bench_2027": 71.02,
+   "aurora_2027": 83.674,
+   "gap_pct": 17.817,
+   "vmax_bench": 312.918,
+   "vmax_aurora": 298.656
   }
  ],
  "sensitivities_s": {
-  "+10 kg": 0.2349,
-  "+0.10 ClA (corner)": -0.2149,
-  "+0.05 CdA (both modes)": 0.3458,
-  "+10 kW ICE": -0.2549,
-  "+1 % grip": -0.2847,
-  "+2 % front aero balance": -0.2356
+  "+10 kg": -0.0549,
+  "+0.10 ClA (corner)": -0.4957,
+  "+0.05 CdA (both modes)": 0.2579,
+  "+10 kW ICE": -0.0893,
+  "+1 % grip": -0.4331
  },
- "mean_lap_s": 86.33611195472979,
+ "mean_lap_s": 102.25933726950305,
  "excluded": {
   "Melbourne": "map predates the 2022 reprofiling (chicane removed, corners opened)",
   "Catalunya": "map includes the final chicane that is no longer raced",
@@ -152,57 +151,57 @@
   {
    "constructorId": "ferrari",
    "median_gap_pct": 0.312,
-   "equiv_ClA_deficit": 0.125
+   "equiv_ClA_deficit": 0.064
   },
   {
    "constructorId": "mclaren",
    "median_gap_pct": 0.41,
-   "equiv_ClA_deficit": 0.165
+   "equiv_ClA_deficit": 0.085
   },
   {
    "constructorId": "red-bull",
    "median_gap_pct": 0.5,
-   "equiv_ClA_deficit": 0.201
+   "equiv_ClA_deficit": 0.103
   },
   {
    "constructorId": "racing-bulls",
    "median_gap_pct": 1.123,
-   "equiv_ClA_deficit": 0.451
+   "equiv_ClA_deficit": 0.232
   },
   {
    "constructorId": "alpine",
    "median_gap_pct": 1.327,
-   "equiv_ClA_deficit": 0.533
+   "equiv_ClA_deficit": 0.274
   },
   {
    "constructorId": "audi",
    "median_gap_pct": 1.383,
-   "equiv_ClA_deficit": 0.556
+   "equiv_ClA_deficit": 0.285
   },
   {
    "constructorId": "haas",
    "median_gap_pct": 2.128,
-   "equiv_ClA_deficit": 0.855
+   "equiv_ClA_deficit": 0.439
   },
   {
    "constructorId": "williams",
    "median_gap_pct": 2.535,
-   "equiv_ClA_deficit": 1.018
+   "equiv_ClA_deficit": 0.523
   },
   {
    "constructorId": "cadillac",
    "median_gap_pct": 3.638,
-   "equiv_ClA_deficit": 1.462
+   "equiv_ClA_deficit": 0.75
   },
   {
    "constructorId": "aston-martin",
    "median_gap_pct": 3.86,
-   "equiv_ClA_deficit": 1.551
+   "equiv_ClA_deficit": 0.796
   },
   {
    "constructorId": "AURORA-27 (concept)",
-   "median_gap_pct": 4.017,
-   "equiv_ClA_deficit": 1.614
+   "median_gap_pct": 22.703,
+   "equiv_ClA_deficit": 4.683
   }
  ]
 }

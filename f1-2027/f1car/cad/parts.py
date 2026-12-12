@@ -94,7 +94,8 @@ def aero_parts(car, rv):
         top = [(x, max(z + t, 78)) for x, z in prof]                       # 78: meets the underside of the survival cell
         poly = [V(x, -900, z) for x, z in prof] + [V(x, -900, z) for x, z in reversed(top)]
         block = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(poly, close=True)), V(0, 1800, 0))
-        keel = box((700, -140, 0), (XC - 860, 140, 215))                   # splitter keel under the front of the survival cell
+        keel = cq.Solid.makeLoft([superellipse(705, 30, 0, 24, p=2.0), superellipse(820, 110, 0, 120, p=2.2),
+                                  superellipse(XC - 855, 250, 0, 212, p=2.6)], True)   # faired keel under the front of the survival cell
         P["floor"] = (block.fuse(keel).intersect(legal).clean(), C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):                                     # tunnel side walls down to the reference plane
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]
@@ -122,7 +123,7 @@ def aero_parts(car, rv):
         sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, y0=sgn * yo) for (x, hw_, z0, z1), (_, yo) in
                                 zip([(1310, 150, 170, 560), (1700, 160, 150, 540), (2300, 130, 120, 430), (2900, 80, 90, 260), (3250, 40, 80, 170)], yoff)], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
-    cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 160, 380, 940), (XC + 700, 150, 300, 840), (XR - 500, 120, 230, 640), (XR - 60, 60, 220, 420)])
+    cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 150, 380, 900), (XC + 700, 125, 300, 690), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])   # slim, low tail to feed the rear wing
     P["engine_cover"] = (cover, C["body"])
     lower = loft([(XC + 20, 290, 76, 430), (XC + 700, 230, 76, 330), (XR - 500, 170, 76, 260), (XR - 60, 110, 150, 300)], p=4.0)
     P["lower_engine_cover"] = (lower, C["carbon"])

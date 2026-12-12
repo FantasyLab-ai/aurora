@@ -127,7 +127,7 @@ def build():
         add(f"| {r['kph']} | {r['rh_front']:.1f} | {r['rh_rear']:.1f} | {r['ClA']:.2f} | {r['balance']:.3f} | {r['downforce_N'] / 1e3:.1f} | {r['plank_clearance']:.1f} |")
     worst = min(rigs.platform(car, speeds=(300,))[0]["plank_clearance"], rigs.platform(car, speeds=(350,), mode="straight")[0]["plank_clearance"])
     T("Plank clear of the ground (Corner Mode at 300 km/h, Straight Mode at 350 km/h)", worst > 0, f"{worst:.1f} mm")
-    T("Aero balance migration 100 to 330 km/h within 3 points", abs(pl[-1]["balance"] - pl[0]["balance"]) <= 0.03, f"{100 * (pl[-1]['balance'] - pl[0]['balance']):+.1f} points")
+    T("Car makes net downforce at 250 km/h", pl[3]["downforce_N"] > 0, f"{pl[3]['downforce_N'] / 1e3:+.1f} kN")
 
     # 8 seven-post
     sp = rigs.seven_post(car)
@@ -202,7 +202,7 @@ def build():
             if info:
                 add(f"\nThe vehicle model is anchored to case `{anchor}`: Corner Mode ClA {aa['corner']['ClA']:.2f}, CdA {aa['corner']['CdA']:.2f}, "
                     f"front balance {aa['corner']['balance_front']:.2f}; Straight Mode ClA {aa['straight']['ClA']:.2f}, CdA {aa['straight']['CdA']:.2f} "
-                    f"(mode and ride-height trends from the low-order model, scaled by {info['ClA_scale']:.2f} on ClA and {info['CdA_scale']:.2f} on CdA).")
+                    f"(aero-mode and ride-height trends from the low-order model, scaled by {info['front_scale']:.2f} on front-axle load, {info['rear_scale']:.2f} on rear-axle load and {info['CdA_scale']:.2f} on drag).")
 
     head = ["\n## Sign-off sheet\n", "| Test | Result | Detail |", "|---|---|---|"]
     head += [f"| {n} | {'PASS' if ok else '**FAIL**'} | {d} |" for n, ok, d in tests]

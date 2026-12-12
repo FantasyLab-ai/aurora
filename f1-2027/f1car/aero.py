@@ -209,10 +209,15 @@ def cfd_anchored(car=None):
     c = json.loads(f.read_text())
     t = c["components"]["total"]
     cda = t["CdA"] + c.get("skin_friction_CdA", 0.0)
-    kl, kd, db = t["ClA"] / lo["corner"]["ClA"], cda / lo["corner"]["CdA"], t["balance_front"] - lo["corner"]["balance_front"]
+    split = lambda a: (a["ClA"] * a["balance_front"], a["ClA"] * (1 - a["balance_front"]))     # front, rear axle load areas
+    lf, lr = split(lo["corner"])
+    kf, kr, kd = t["ClA_front_axle"] / lf, (t["ClA"] - t["ClA_front_axle"]) / lr, cda / lo["corner"]["CdA"]
     for m in out:
-        out[m] = dict(ClA=lo[m]["ClA"] * kl, CdA=lo[m]["CdA"] * kd, balance_front=lo[m]["balance_front"] + db)
-    return out, dict(case=c["case"], ClA_scale=kl, CdA_scale=kd, balance_shift=db)
+        f_, r_ = split(lo[m])
+        f_, r_ = f_ * kf, r_ * kr
+        tot = f_ + r_ if abs(f_ + r_) > 1e-6 else 1e-6
+        out[m] = dict(ClA=tot, CdA=lo[m]["CdA"] * kd, balance_front=f_ / tot)
+    return out, dict(case=c["case"], front_scale=kf, rear_scale=kr, CdA_scale=kd)
 
 
 def ride_height_map(car=None, fronts=(15, 25, 35, 45), rears=(35, 55, 75, 95)):
