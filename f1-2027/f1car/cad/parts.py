@@ -125,6 +125,8 @@ def aero_parts(car, rv):
     sidewall = rv["RV-FLOOR-SIDEWALL"].intersect(box((XR - 340, 345, 0), (XR + 360, 353, 300)))
     corner = rv["RV-FLOOR-CORNER"].intersect(box((XR - 900, 0, 50), (XR, 900, 56)))
     for nm, sh in (("floor_leading_edge_vane", led), ("floor_diffuser_fences", fences), ("floor_sidewall", sidewall), ("floor_corner", corner)):
+        if nm in car["floor"].get("devices_off", ()):      # for CFD ablation studies
+            continue
         P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
     P["plank"] = (both_sides(rv["RV-PLANK"]), C["plank"])
     # sidepods (inside RV-SIDEPOD / RV-EC) and engine cover
