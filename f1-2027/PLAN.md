@@ -42,15 +42,15 @@ all read it, so a change to a hardpoint or a mass shows up everywhere.
 | # | Phase | Deliverable | Exit test | Status |
 |---|---|---|---|---|
 | 0 | Regulations | machine-readable limits with article references; compliance checker | checker catches seeded violations | **done** (subset, see below) |
-| 1 | Performance targets | calibrated lap sim; 2026 grid benchmark; sensitivities | reproduces 2026 poles to < 1 % | **done** (0.62 % mean) |
-| 2 | Architecture | FIA reference volumes in CAD; datums; wheels; mass and CoG budget | every volume valid; layout compliant; budget closes | **done** (first pass) |
-| 3 | Aerodynamics | wing, floor and bodywork surfaces inside the volumes; CFD maps for both aero modes | maps feed the lap sim; meets ClA/CdA target | **low-order model done**; surfaces and CFD next |
-| 4 | Structures | survival cell laminate, roll hoop, impact structures against C12/C13 load cases | FE reserve factors >= 1 on every C13 test | not started |
-| 5 | Suspension and steering | kinematics to C10, uprights, wishbones, rockers, dampers | geometry rules met; loads from sim | **front kinematics done** |
-| 6 | Powertrain integration | PU model, ES, cooling, 8-speed gearbox to C9, driveline | packaging inside RV-PU-*; heat rejection closes | **performance model done**; packaging and cooling next |
-| 7 | Systems | brakes (C11), hydraulics, electrics (C8), fuel system (C6), safety equipment (C14) | per-article checks | brake energy model only |
-| 8 | Detail design | every joint: fasteners, inserts, torques, drawings, BOM | BOM mass equals mass budget | **first joint done** |
-| 9 | Virtual test | sign-off sheet from every rig; lap sim against the grid | all tests pass | **18 of 19 pass** (`docs/TEST_REPORT.md`) |
+| 1 | Performance targets | calibrated lap sim; grid benchmark by season; sensitivities | reproduces poles to < 1 % | **done** for 2026 (0.59 % mean); 2027 path waits for data |
+| 2 | Architecture | reference volumes, datums, mass and CoG budget | layout compliant; budget closes | **done** (first pass) |
+| 3 | Aerodynamics | surfaces inside the volumes; CFD for both aero modes | car makes target downforce | **CFD loop working; car makes none yet** - cause isolated to the front end starving the floor |
+| 4 | Structures | survival cell, roll hoop, impact structures against C12/C13 | FE reserve factors >= 1 on every C13 test | joints to the C13 test loads only; no FE yet |
+| 5 | Suspension and steering | kinematics, member loads, uprights, dampers | geometry rules met; members sized | front kinematics, all link loads and bolts **done**; rear kinematics not signed off |
+| 6 | Powertrain | PU model, component design, cooling, gearbox | every component check passes | **done to hand-calc level**; piston pin open |
+| 7 | Systems | brakes, hydraulics, electrics, fuel, safety equipment | per-article checks | brake energy and mounts only |
+| 8 | Detail design | every joint, BOM, drawings | all known fasteners sized; BOM mass equals budget | **68 % of fasteners sized; CAD holds 47 % of mass** |
+| 9 | Virtual test | sign-off sheet; lap sim against the grid each race | all tests pass | **43 of 46** (`docs/TEST_REPORT.md`) |
 
 ## Regulation coverage
 
@@ -70,19 +70,15 @@ volumes), C6-C8, C12 cockpit geometry, C13 test procedures in full, C14-C18.
 Sections A, B, D, E, F (general, sporting, financial, operational) are out of
 scope except where Section C points at them.
 
-## Next steps, in order of lap time
+## Next steps
 
-The test report says the car is legal, closes on mass and is about 4 % too slow,
-and that the deficit is downforce. So:
-
-1. **Real aerodynamics.** Loft the wing elements and floor as CAD surfaces
-   inside the reference volumes, mesh, and run RANS CFD (OpenFOAM) for both
-   aero modes over a ride-height grid. This replaces the three assumed factors
-   in `aero.py` and is the only way to know the true gap.
-2. **Floor and diffuser development** against that CFD: the floor is 76 % of
-   the downforce and the model says each 0.10 of ClA is worth 0.22 s.
-3. **Rear axle kinematics and compliance**, then suspension loads from the lap
-   simulation to size uprights, wishbones and their fasteners.
-4. **Power unit packaging and cooling**: heat rejection at 416 kW and 47.6 %
-   efficiency, radiator sizing, and the drag that costs.
-5. **Structures**: survival cell and roll hoop against the C13 load cases in FE.
+1. **Make the floor work on the whole car.** Finish the component runs (floor + body + front wing;
+   floor + body + wheels), then redesign the front end so it stops starving the floor inlet.
+2. **Straight Mode and a ride-height sweep in CFD**, so the vehicle model no longer borrows trends
+   from the low-order model.
+3. **Finish the joint register**: tether and harness anchors, gearbox covers, ancillaries, fuel cell.
+4. **Draw what the BOM is missing**: gearbox casing, engine ancillaries, electronics, driver cell,
+   until CAD mass equals the mass budget.
+5. **Finite-element checks** of the survival cell and roll structures against the C13 tests (CalculiX).
+6. **Rear axle kinematics sign-off**, dampers and anti-roll bars.
+7. **2027 season**: re-run the benchmark after each race once results are published.

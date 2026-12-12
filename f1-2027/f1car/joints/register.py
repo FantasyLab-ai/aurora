@@ -119,13 +119,44 @@ def build(car=None, regs=None):
         f"rear wing target 0.6 ClA / 0.1 CdA at 340 km/h x {lf}; drag acts 450 mm above the joint", N=0.6 * q_vmax * lf / 2, V=0.1 * q_vmax * lf / 2, M=0.1 * q_vmax * lf / 2 * 450)
     add("floor to survival cell and stays", "aero", 1, Screw("M5", 16), 16, f"floor target 2.5 ClA at 340 km/h x {lf} (design target: CFD shows the present floor makes none)", N=2.5 * q_vmax * lf)
     add("plank to floor", "aero", 1, Screw("M6", 16), 10, "ground strike: 5 kN vertical with friction 0.4 dragging the plank aft (assumed load)", V=5e3 * 0.4, clamped=False)
+    # --- rear brakes, driveline ---------------------------------------------------------------------
+    rc = load_cases(veh, "rear")
+    fx_rb = rc["braking 300 km/h"][0]
+    r_rear = regs["assumptions"]["tyre_od_rear"]["value"] / 2
+    add("rear brake caliper mounts", "brakes", 2, Screw("M10", 40), 2, "peak rear braking torque reacted at the pad radius (115 mm)", V=fx_rb * lf * r_rear / 115, clamped=False)
+    add("rear brake disc bell bobbins", "brakes", 2, Screw("M6", 16), 12, "peak rear braking torque at the bobbin circle (80 mm radius)", V=fx_rb * lf * r_rear / 80, clamped=False)
+    t_wheel = abs(rc["traction 100 km/h"][0]) * r_rear * lf                                   # N mm per driven wheel
+    ring = lambda n, r: [(r * math.cos(2 * math.pi * i / n), r * math.sin(2 * math.pi * i / n)) for i in range(n)]
+    add("driveshaft inboard flanges", "driveline", 2, Screw("M8", 25), ring(6, 38), f"traction-limited wheel torque x {lf}", T=t_wheel, clamped=False)
+    add("final-drive gear to differential", "driveline", 1, Screw("M8", 30), ring(12, 55), f"both wheels at traction-limited torque x {lf}", T=2 * t_wheel, clamped=False)
+    add("damper and anti-roll bar mounts", "suspension", 20, Screw("M8", 35), 1, "push/pull rod load through a rocker ratio of 1.0, shared by a damper and a spring element; double shear", V=push / 4, clamped=False)
+    # --- inertial mounts: components held against a deceleration; the g level is a design assumption ---------
+    def inertial(name, system, qty_joints, screw, n, mass, g, smallest="M5"):
+        """Lightest fastener from `smallest` upwards that keeps a reserve of 2 on the inertial load."""
+        sizes = ["M4", "M5", "M6", "M8", "M10", "M12"]
+        f = mass * g * G * 0.7
+        for size in sizes[sizes.index(smallest):]:
+            cand = Screw(size, screw.length)
+            r = group(cand, n, N=f, V=f)
+            if min(r["rf_combined"], r["rf_separation"]) >= 2.0:
+                break
+        add(name, system, qty_joints, cand, n, f"{mass:g} kg at {g} g in any direction (assumed design acceleration); lightest size with reserve 2", N=f, V=f)
+    inertial("turbocharger mounts", "power unit", 1, Screw("M8", 30), 6, 12.0, 40)
+    inertial("energy store mounts", "power unit", 1, Screw("M10", 40), 8, 35.0, 60)
+    inertial("MGU-K mounts", "power unit", 1, Screw("M8", 35), 8, 20.0, 60)
+    inertial("radiators and charge cooler", "cooling", 2, Screw("M6", 20), 8, 9.0, 30)
+    inertial("electronics boxes", "electrical", 8, Screw("M4", 16), 4, 2.0, 50, smallest="M4")
+    # --- valve train, pedals, bodywork ---------------------------------------------------------------------------
+    add("camshaft bearing caps", "power unit", 24, Screw("M6", 30), 2, "four valves at peak closing force plus cam drive load (x 3)", N=4 * ed["valvetrain"]["closing_force_needed_N"] * 3)
+    add("brake master cylinder mounts", "controls", 2, Screw("M8", 25), 2, "2 kN pedal force through a 3.5 : 1 pedal ratio", N=2000 * 3.5)
+    panel = Screw("M6", 12)
+    add("bodywork panel fasteners (quarter-turn)", "bodywork", 1, panel, 90, "1.9 m2 of engine cover and sidepod skin at a pressure coefficient of 1.0, 340 km/h; rated 1.3 kN each",
+        N=1.9 * q_vmax * 1.0 * lf * 90 / 30, capacity_N=1300, clamped=False)                    # 30 of the 90 carry the loaded panels
     # --- known joints not yet engineered ----------------------------------------------------------
     for name, system, n in (("wheel tether anchors (3 per wheel, C14.4.1: 15 kJ)", "safety", 12), ("safety harness anchors (FIA 8853-2016)", "safety", 6),
-                            ("seat fixings (C12.8)", "safety", 2), ("driveshaft flanges", "driveline", 12), ("gearbox case covers and bearing carriers", "driveline", 40),
-                            ("differential and final drive", "driveline", 16), ("turbocharger and exhaust mounts", "power unit", 14), ("MGU-K and energy store mounts", "power unit", 16),
-                            ("camshaft carriers and cam covers", "power unit", 48), ("sump, pumps and ancillaries", "power unit", 60), ("radiators and charge cooler", "cooling", 16),
-                            ("bodywork panels (quarter-turns)", "bodywork", 90), ("rear brake calipers and bells", "brakes", 28), ("dampers and anti-roll bars", "suspension", 20),
-                            ("steering column and wheel", "steering", 8), ("pedal box and master cylinders", "controls", 14), ("electronics boxes and loom clips", "electrical", 80),
+                            ("seat fixings (C12.8)", "safety", 2), ("gearbox case covers and bearing carriers", "driveline", 40),
+                            ("exhaust system clamps and mounts", "power unit", 8), ("sump, pumps and ancillaries", "power unit", 60),
+                            ("steering column and wheel (C13.8 impact test)", "steering", 8), ("pedal box", "controls", 10), ("loom clips and sensors", "electrical", 48),
                             ("fuel cell and collector", "fuel", 30)):
         J.append(dict(joint=name, system=system, fasteners=n, fastener="-", tension_kN="", shear_kN="", reserve="", torque_Nm="", basis="estimated count", status="identified", ok=None))
     return J

@@ -8,26 +8,26 @@ for the full programme and what is and is not achievable.
 This folder is self-contained and unrelated to the Aurora analytics product in
 the rest of the repository.
 
-![Regulation envelope, wheels and plank](docs/img/layout.png)
+![AURORA-27 complete car](docs/img/car_exterior.png)
 
-*The legal bodywork envelope (FIA Reference Volumes, Appendix C2) with wheels
-and plank. This is the box the car is designed inside, not yet the car's
-surfaces.*
+*189 parts generated from one car definition. Bodywork surfaces are first-pass shapes.*
 
 ## Run it
 
 ```bash
 pip install -r requirements.txt
-tools/fetch_data.sh                    # FIA PDF, track maps, 2026 results (not committed)
-python -m f1car.benchmark              # calibrate on 2026 poles, run the concept, rank the grid (~1 min)
-python -m f1car.report                 # every model and rig -> docs/TEST_REPORT.md
-python -m f1car.cad.layout             # out/aurora27_layout.step + docs/img/layout.png
-python -m pytest tests                 # 14 physics and legality tests
+tools/fetch_data.sh                     # FIA PDF, track maps, race results (not committed)
+python -m f1car.benchmark [season]      # fit a benchmark car to that season's poles, rank our car against the grid
+python -m f1car.report                  # every model, rig and check -> docs/TEST_REPORT.md
+python -m f1car.cad.parts               # out/aurora27_car.step + renders in docs/img/
+python -m f1car.bom                     # results/bom.csv, results/joints.csv
+python -m f1car.cfd setup <name>        # write an OpenFOAM case to cfd_runs/<name>; run its Allrun; then `results <name>`
+python -m pytest tests                  # 18 physics and legality tests
 ```
 
-Each model also runs on its own: `f1car.compliance`, `.massbudget`, `.powertrain`,
-`.aero`, `.dynamics`, `.suspension`, `.rigs`, `.joints.cockpit_ballast`.
-The STEP files in `out/` open in any mechanical CAD package.
+Each model also runs on its own: `f1car.compliance`, `.massbudget`, `.powertrain`, `.engine_design`,
+`.aero`, `.dynamics`, `.suspension`, `.loads`, `.rigs`, `.joints.register`, `.section`.
+CFD needs OpenFOAM v1912 or later on the path; everything else is Python.
 
 ## What is here
 
@@ -37,92 +37,73 @@ The STEP files in `out/` open in any mechanical CAD package.
 | `tools/regs_extract.py` | strips struck-out wording from the FIA redline PDF |
 | `car/car.yaml`, `car/mass_budget.yaml` | the car definition every model reads |
 | `f1car/compliance.py` | 22 automated legality checks |
-| `f1car/massbudget.py` | 37-line component budget, ballast, weight distribution, CoG, inertia |
-| `f1car/powertrain.py` | engine cycle + turbo energy balance + friction, cranktrain loads, MGU-K, 8-speed gearbox |
-| `f1car/aero.py` | vortex-lattice wings in ground effect, quasi-1D underfloor, both aero modes |
-| `f1car/dynamics.py` | four-wheel load transfer with load-sensitive tyres |
-| `f1car/suspension.py` | double-wishbone kinematics from hardpoints |
-| `f1car/rigs.py` | aero platform, seven-post, brake dyno, straight-line tests |
-| `f1car/lapsim.py`, `f1car/benchmark.py` | lap simulation and comparison with the 2026 grid |
-| `f1car/cad/` | 23 FIA Reference Volumes and the master layout, as STEP |
-| `f1car/fasteners.py`, `f1car/joints/` | screw library and the first joint detailed to the bolt |
+| `f1car/cad/` | 23 FIA Reference Volumes; 189 parts (bodywork, suspension, power unit internals, positioned bolts); renderer |
+| `f1car/massbudget.py`, `f1car/bom.py` | component mass budget; bill of materials from CAD |
+| `f1car/joints/register.py` | every bolted joint, its sizing load and its check |
+| `f1car/powertrain.py`, `f1car/engine_design.py` | engine cycle, turbo, MGU-K, gearbox; piston, rod, crank, valvetrain, cooling |
+| `f1car/loads.py` | six-link suspension member forces; gear tooth stresses |
+| `f1car/suspension.py`, `f1car/rigs.py` | kinematics; aero platform, seven-post, brake dyno, straight line |
+| `f1car/cfd.py`, `f1car/cfd_viz.py`, `f1car/section.py` | OpenFOAM case generator, force integrator, pictures, 2-D section study |
+| `f1car/aero.py` | low-order aero model; CFD-anchored numbers for the vehicle model |
+| `f1car/dynamics.py`, `f1car/lapsim.py`, `f1car/benchmark.py` | four-wheel vehicle model, lap simulation, grid comparison |
 | `f1car/report.py` | runs everything and writes the sign-off sheet |
 
 ## Where the car stands
 
-Full tables are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md), which is
-generated, not typed. 18 of its 19 sign-off tests pass. The one that fails is
-the one that matters most: pace.
+Full tables are in [docs/TEST_REPORT.md](docs/TEST_REPORT.md), which is generated. 43 of its 46
+sign-off tests pass. The three that fail are the ones that matter:
 
-**Pace against the grid.** A benchmark car fitted to ten 2026 pole laps (mean
-error 0.62 %, worst 1.04 %) and the AURORA-27 concept are both run under 2027
-rules. The concept is about 4 % slower, which would put it at the back of the
-2026 grid (Aston Martin's median gap to pole was 3.86 %). The cause is
-downforce: the concept's aero model gives ClA 3.46 against roughly 5.4 for the
-benchmark car. This gap moved between 2.8 % and 4.0 % as the model was refined,
-because tyre grip and downforce are hard to separate when fitting lap times, so
-read it as "3 to 4 %".
+1. **The car makes no downforce.** RANS CFD of the whole car (2.0 million cells) gives ClA -0.12
+   at CdA 1.26 for geometry v3. The wings work (front 0.71, rear 0.24) but the bare wheels lift
+   (-0.60 together) and the floor makes nothing.
+2. **It is about 21 % off pole.** A benchmark car fitted to ten 2026 pole laps (0.59 % mean error)
+   and our car anchored to that CFD are both run under 2027 rules.
+3. **Piston-pin bearing pressure** is 258 MPa against an assumed 200 MPa allowable; the rules cap
+   the pin at 19 mm.
 
-| Design change | Lap time (2027 rules, mean of ten circuits) |
-|---|---|
-| +10 kg | +0.24 s |
-| +0.10 ClA in Corner Mode | -0.22 s |
-| +0.05 CdA in both modes | +0.35 s |
-| +10 kW ICE | -0.26 s |
-| +1 % tyre grip | -0.29 s |
-| +2 points of front aero balance | -0.24 s |
+**Why the floor is dead, and what was ruled out.** A component study found it:
 
-**Power unit.** Built up from the regulated geometry (80 mm bore, 52.99 mm
-stroke, 16:1) and the 3150 MJ/h fuel-energy cap, the engine model gives 416 kW
-at 10 500 rpm at 47.6 % brake efficiency, on 3.25 barA of boost, with the
-turbine balancing the compressor at an expansion ratio of 2.0. Power falls
-above 10 500 rpm because fuel flow is flat and friction keeps rising. With
-300 kW of MGU-K the car is geared to 357 km/h and reaches it; on the engine
-alone it tops out at 320 km/h.
+| Case | Floor ClA | Underside mean Cp |
+|---|---|---|
+| Whole car, v3 | -0.11 | -0.08 |
+| Floor and body only, same geometry | +0.8 | -0.42 |
 
-**Mass.** 37 components sum to 718 kg, leaving 8 kg of ballast to the 726 kg
-limit, at 45.0 % front. The first roll-up was illegal (43.6 % front), which
-drove the cockpit and power unit forward within the datum ranges of Article C2.3.
+A 2-D section of the underbody pumps hard on both a fine and a coarse mesh, so neither the floor
+shape nor the mesh is the cause. Something upstream, the front wing's upwash or the front wheels'
+wake, is starving the floor inlet. Runs that separate those two are the next step.
 
-**Aerodynamics.** Corner Mode ClA 3.46, CdA 0.99, 44.5 % front; Straight Mode
-ClA 2.84, CdA 0.93. Three-element front and two-element rear wings are checked
-to lie inside their legal volumes in both modes. The floor makes 2.63 of the
-3.46.
+The earlier low-order aero model predicted ClA 3.5 for this car. CFD showed that was wrong by more
+than the whole answer; the vehicle model now takes its aero level from CFD.
 
-**Suspension, ride, brakes.** Front kinematics meet C10.2.6(b) and C10.3.1
-after one correction (caster cut from 5.4 to 2.7 degrees). Springs and static
-ride height were set by plank clearance under load: 3.1 mm in the worst case.
-Body modes are 4.4 Hz heave and 5.1 Hz pitch. A 330 to 80 km/h stop takes
-1.93 s and 98 m and heats the front discs by 395 K.
+**What is engineered to the bolt.** 34 joints are sized (484 fasteners), which is 68 % of the
+fasteners identified so far; 10 more joints are listed but not engineered. Loads come from the
+vehicle model at its design-target aero, or from regulation tests (nose push-off 92 kN, halo
+168 kN, rear crash structure 40 kN, the six prescribed M12 engine studs). The CAD carries 363 kg
+of parts, 47 % of the car's running mass; the driver, ballast, fluids, electronics, gearbox casing
+and most engine ancillaries are not drawn yet.
 
-**First joint to the bolt.** Cockpit ballast (Article C4.3.1): 6 kg block on
-4x M6 x 30 class 12.9 screws at 15.7 N m, lowest reserve factor 4.3 with one
-screw missing at 100 g.
+**Power unit.** 416 kW at 10 500 rpm at 47.6 % brake efficiency from the regulated geometry and
+fuel-energy cap; 8-speed gearbox with 22 mm gears sized by contact stress, lower gears sized by
+tyre traction.
 
 ## Known limits of the models
 
-- **Aero is concept-level.** The wings are an inviscid vortex-lattice solution
-  with a fixed 0.82 viscous knock-down; the floor is a one-dimensional channel
-  with an assumed diffuser recovery of 0.52 and a 0.60 three-dimensional relief
-  factor. Those three numbers set the downforce level and are assumptions, not
-  results. Wheels and body use fixed coefficients. No CFD has been run.
-- **Engine losses are modelled, not measured.** One parameter (combustion loss,
-  11.5 %) is chosen so the result is plausible; there is no combustion or knock
-  model, and peak cylinder pressure is an estimate.
-- **Tyres** are a friction coefficient that falls with load, calibrated on pole
-  laps. No slip curves, temperature or wear. Launch acceleration (0-100 km/h in
-  1.9 s) and peak braking (6.5 g) come out optimistic as a result.
-- **Lap simulation** is quasi-steady-state on a minimum-curvature line, with
-  aero mode switched on track geometry and ERS deployment flat at the C5.2.8
-  limit (the speed-dependent curves are in a non-public FIA document).
-- **Suspension** covers front kinematics only: no rear axle, no compliance, no
-  pushrod and rocker geometry.
-- **Benchmark** uses qualifying times only; three circuits are excluded
-  (Melbourne and Catalunya maps predate layout changes, Sao Paulo qualifying
-  was about 20 % off dry pace). Placing the concept assumes 2026 gaps carry
-  into 2027.
-- **CAD** is still the legal envelope, wheels and plank. Tyre diameters and the
-  46 kg nominal tyre mass are assumptions.
+- **CFD is coarse.** About 8 mm cells in a 40 to 60 mm ground gap, wall functions, no prism layers,
+  steady RANS. Forces are pressure-only with skin friction estimated. The solver's own force
+  monitors do not work in this build, so forces come from our integrator. Whole-car ClA still
+  wanders by about 0.2 between saved iterations. The floor-and-body number above is from iteration
+  200 of 500.
+- **Only Corner Mode has been run in CFD.** Straight Mode and ride-height sensitivity are scaled
+  from the low-order model.
+- **Engine losses are modelled, not measured**; one loss parameter is chosen for plausibility.
+- **Tyres** are a load-sensitive friction coefficient calibrated on pole laps: no slip curves,
+  temperature or wear.
+- **Structure is hand calculation**, not finite elements: link buckling, bolt groups, Lewis and
+  Hertz gear stresses. Several allowables and inertial design accelerations are assumptions and
+  are labelled as such in the joint register.
+- **Bodywork is first-pass**: lofted shapes, no radii, no wheel bodywork, no cooling flow.
+- **Benchmark** uses qualifying times only and three circuits are excluded. The 2027 path of the
+  benchmark is untested until 2027 results exist.
 
 ## Data and licences
 
