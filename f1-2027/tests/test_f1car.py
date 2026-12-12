@@ -267,3 +267,17 @@ def test_race_model():
     assert 0.5 < f["full_throttle_share"] < 0.9
     b = brakes(t, veh, car, regs)
     assert b["front"]["peak_C"] > b["rear"]["peak_C"] and b["front"]["peak_C"] < 1000
+
+
+def test_bom_bookkeeping():
+    pytest.importorskip("cadquery")
+    from f1car.bom import build
+    rows, mb = build()
+    by = {}
+    for r in rows:
+        by.setdefault(r["line"], []).append(r)
+    assert len(by["rims"]) == 4 and 12 < sum(r["mass_kg"] for r in by["rims"]) < 26        # four rims, near the 18 kg budgeted
+    assert not any(r["method"] == "unassigned" for r in rows)
+    gears = [r for r in rows if r["part"].startswith("gear_")]
+    assert len(gears) == 16 and all(r["line"] == "driveline" for r in gears)
+    assert sum(r["mass_kg"] for r in rows) < mb["mass_running"]                            # CAD cannot outweigh the car

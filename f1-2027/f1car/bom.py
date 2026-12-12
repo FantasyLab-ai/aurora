@@ -40,7 +40,7 @@ RULES = [
     ("pushrod", "CFRP", "tube", "rod_tube", "wishbones"), ("pullrod", "CFRP", "tube", "rod_tube", "wishbones"),
     ("upright", "aluminium 2099", "solid", 0.45, "uprights"), ("axle_and_hub", "steel", "solid", 0.35, "uprights"),
     ("brake_disc", "carbon-carbon", "solid", 0.45 * 1750 / STEEL, "brakes"), ("brake_caliper", "aluminium-lithium", "solid", 0.5, "brakes"),
-    ("tyre", "rubber", "fixed", None, "tyres"), ("rim", "magnesium AZ80", "solid", 0.20, "rims"),
+    ("tyre", "rubber", "fixed", None, "tyres"), ("_rim_", "magnesium AZ80", "solid", 0.035, "rims"),
     ("crankshaft", "steel", "solid", 0.85, "ICE"), ("conrod", "Ti-6Al-4V", "fixed", 0.320, "ICE"), ("piston", "aluminium 2618", "fixed", 0.350, "ICE"),
     ("cylinder_bank", "aluminium", "solid", 0.55, "ICE"), ("cylinder_head", "aluminium", "solid", 0.50, "ICE"), ("cam_cover", "CFRP", "skin", 2.0, "ICE"),
     ("crankcase", "aluminium", "solid", 0.45, "ICE"), ("intake_plenum", "CFRP", "skin", 2.5, "ICE"), ("exhaust_manifold", "Inconel", "skin", 0.9, "exhaust"),
