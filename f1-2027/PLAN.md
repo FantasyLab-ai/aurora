@@ -79,3 +79,16 @@ scope except where Section C points at them.
 3. **Finite-element checks** of the uprights, wishbone ends and the survival cell against C13.
 4. **Harness anchors** once the FIA 8853 loads are in hand; redraw the big end for M10 bolts.
 5. **2027 season**: re-run the benchmark after each race once results are published.
+
+## Moonshot backlog (start once the car is within 2 % of the benchmark)
+
+Requested by the owner on 2026-12-12; all six are to be built, after the car's performance is at par.
+
+1. **Closed-loop design agent** - state a goal ("find 0.3 s at Suzuka, stay legal"); the system proposes geometry changes, runs CFD and structures, and keeps only what passes every check.
+2. **Lap time per part** - every bolt, bracket and wing element shows its cost or gain in seconds through mass, drag and stiffness.
+3. **Regulation diff** - on a new FIA revision, show which parts become illegal and what the fix costs in lap time.
+4. **Live season twin** - refit every team's car from timing after each race weekend (2027 data as it appears).
+5. **Plain-language engineering** - questions such as "why did the floor lose load in v9?" answered with the plots and numbers behind them.
+6. **Straight to manufacture** - drawings, torque sheets and assembly order generated from the model that passed the checks.
+
+Commercial directions noted alongside: Formula Student and club-racing subscriptions first; rules-as-code for series organisers; audit trail for low-volume makers; physics licence for sim racing; team-performance data feed; pay-per-run compute.
