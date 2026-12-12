@@ -162,6 +162,9 @@ def test_suspension_kinematics():
     r = kc_report()
     assert r["c10_3_1_deg_per_10mm"] <= 1.0 and r["c10_2_6b_steer_height_mm"] <= 2.0
     assert abs(r["bump_steer_deg_per_mm"]) < 0.002
+    rear = kc_report(axle="rear")
+    assert rear["outboard_zw_min"] >= -40 and rear["c10_3_1_deg_per_10mm"] <= 1.0      # C10.3.4, C10.3.1
+    assert abs(rear["bump_steer_deg_per_mm"]) < 0.003
 
 
 def test_rigs():

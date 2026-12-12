@@ -109,6 +109,13 @@ def build():
     T("Ride-height change over +/-12 deg steer (C10.2.6b, max 2 mm)", kc["c10_2_6b_steer_height_mm"] <= s["max_steer_ride_height_change"]["value"], f"{kc['c10_2_6b_steer_height_mm']:.2f} mm")
     T("Outboard pick-ups inside the wheel (C10.3.4)", kc["outboard_zw_min"] >= s["front_outboard_point_zw"]["min"] and kc["outboard_y_min"] > kc["wheel_origin_y"], f"lowest ZW {kc['outboard_zw_min']:.0f} mm")
 
+    kr = kc_report(car, regs, axle="rear")
+    add(f"\nRear axle: camber gain {kr['camber_gain_deg_per_mm'] * 10:.3f} deg per 10 mm, bump steer {kr['bump_steer_deg_per_mm'] * 10:.4f} deg per 10 mm, "
+        f"roll-centre height {kr['roll_centre_height_mm']:.0f} mm, lowest outboard pick-up at ZW = {kr['outboard_zw_min']:.0f} mm.")
+    T("Rear upright side-view angle change per 10 mm (C10.3.1)", kr["c10_3_1_deg_per_10mm"] <= 1.0, f"{kr['c10_3_1_deg_per_10mm']:.3f} deg")
+    T("Rear outboard pick-ups no lower than ZW = -40 mm (C10.3.4)", kr["outboard_zw_min"] >= s["rear_outboard_point_zw"]["min"], f"{kr['outboard_zw_min']:.0f} mm")
+    T("Rear bump steer below 0.03 deg per 10 mm", abs(kr["bump_steer_deg_per_mm"]) * 10 <= 0.03, f"{kr['bump_steer_deg_per_mm'] * 10:.4f} deg")
+
     lrows, lchecks = loads.suspension(car, regs)
     add("\n## Suspension member loads\n")
     add(f"Six links per upright solved for limit cornering, braking and traction loads from the vehicle model, times {car['structures']['load_factor']}.\n")

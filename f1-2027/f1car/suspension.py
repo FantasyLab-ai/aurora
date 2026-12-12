@@ -79,16 +79,17 @@ class Corner:
         return rack, self.pose(0.0, rack)
 
 
-def kc_report(car=None, regs=None):
+def kc_report(car=None, regs=None, axle="front"):
     car, regs = car or load_car(), regs or load_regs()
-    c = Corner(car["suspension"]["front"])
+    c = Corner(car["suspension"][axle])
     sw = c.sweep()
     tr = np.array([s["travel"] for s in sw])
     fit = lambda k: float(np.polyfit(tr, [s[k] for s in sw], 1)[0])
     side = np.array([s["zw_side_angle"] for s in sw])
-    rc, _ = c.roll_centre(-car["wheels"]["front_ride_height"])
+    rc, _ = c.roll_centre(-car["wheels"][f"{axle}_ride_height"])
     z0 = c.pose(0.0)["wc"][2]
-    jack = max(abs(c.steer(a)[1]["wc"][2] - z0) for a in (-12, -6, 6, 12))
+    steered = axle == "front"
+    jack = max(abs(c.steer(a)[1]["wc"][2] - z0) for a in (-12, -6, 6, 12)) if steered else 0.0
     kp = unit(c.uo - c.lo)
     return dict(
         camber_gain_deg_per_mm=fit("camber"), bump_steer_deg_per_mm=fit("toe"),
@@ -96,13 +97,18 @@ def kc_report(car=None, regs=None):
         roll_centre_height_mm=rc,
         kingpin_inclination_deg=math.degrees(math.atan2(-kp[1], kp[2])), caster_deg=math.degrees(math.atan2(-kp[0], kp[2])),
         c10_3_1_deg_per_10mm=float(np.max(np.abs(np.diff(side) / np.diff(tr))) * 10),
-        c10_2_6b_steer_height_mm=float(jack), rack_travel_for_12deg_mm=float(abs(c.steer(12)[0])),
+        c10_2_6b_steer_height_mm=float(jack), rack_travel_for_12deg_mm=float(abs(c.steer(12)[0])) if steered else 0.0,
         outboard_zw_min=float(min(c.lo[2], c.uo[2], c.tro[2]) - c.wc[2]),
-        outboard_y_min=float(min(c.lo[1], c.uo[1], c.tro[1])), wheel_origin_y=car["wheels"]["front_origin_y"])
+        outboard_y_min=float(min(c.lo[1], c.uo[1], c.tro[1])), wheel_origin_y=car["wheels"][f"{axle}_origin_y"])
 
 
 def main():
-    r, s = kc_report(), load_regs()["suspension"]
+    s = load_regs()["suspension"]
+    rr = kc_report(axle="rear")
+    print("REAR"); [print(f"{k:<30} {v:9.4f}") for k, v in rr.items()]
+    print("C10.3.1 rear", "PASS" if rr["c10_3_1_deg_per_10mm"] <= 1 else "FAIL", " C10.3.4 rear", "PASS" if rr["outboard_zw_min"] >= s["rear_outboard_point_zw"]["min"] else "FAIL")
+    print("FRONT")
+    r = kc_report()
     for k, v in r.items():
         print(f"{k:<30} {v:9.4f}")
     print("\nC10.3.1  ZW side-view angle change  ", "PASS" if r["c10_3_1_deg_per_10mm"] <= s["max_camber_change_deg_per_10mm"]["value"] else "FAIL")

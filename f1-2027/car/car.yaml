@@ -127,19 +127,19 @@ suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, 
     tie_rod_outer: [-98, 634, 262]
     pushrod_outer: [8, 597, 236]
     pushrod_inner: [95, 170, 420]
-  rear:            # geometry for CAD and loads; kinematic sign-off of the rear axle is still to do
+  rear:            # signed off by the kinematics rig (C10.3.1, C10.3.4)
     wheel_centre: [3400, 732, 295]
     camber_deg: -1.0
-    lower_inner_front: [3120, 150, 150]
-    lower_inner_rear: [3500, 120, 160]
-    upper_inner_front: [3150, 160, 330]
-    upper_inner_rear: [3480, 130, 335]
-    lower_outer: [3405, 580, 215]
-    upper_outer: [3395, 570, 400]
-    tie_rod_inner: [3520, 125, 250]
-    tie_rod_outer: [3480, 575, 300]
-    pushrod_outer: [3395, 525, 390]       # pull rod on the rear axle
-    pushrod_inner: [3360, 100, 182]
+    lower_inner_front: [3120, 150, 215]
+    lower_inner_rear: [3500, 120, 223]
+    upper_inner_front: [3150, 160, 360]
+    upper_inner_rear: [3480, 130, 365]
+    lower_outer: [3405, 580, 258]         # ZW = -37: C10.3.4 allows no lower than -40 on the rear axle
+    upper_outer: [3395, 570, 425]
+    tie_rod_inner: [3550, 125, 250]       # toe link, tuned for minimum bump steer
+    tie_rod_outer: [3480, 575, 290]
+    pushrod_outer: [3395, 525, 415]       # pull rod on the rear axle
+    pushrod_inner: [3360, 100, 200]
 brakes_thermal:
   disc_inner_dia_front: 200
   disc_inner_dia_rear: 170

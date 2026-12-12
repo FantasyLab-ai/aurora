@@ -152,12 +152,24 @@ def build(car=None, regs=None):
     panel = Screw("M6", 12)
     add("bodywork panel fasteners (quarter-turn)", "bodywork", 1, panel, 90, "1.9 m2 of engine cover and sidepod skin at a pressure coefficient of 1.0, 340 km/h; rated 1.3 kN each",
         N=1.9 * q_vmax * 1.0 * lf * 90 / 30, capacity_N=1300, clamped=False)                    # 30 of the 90 carry the loaded panels
+    # --- safety equipment (regulation loads) ------------------------------------------------------------------
+    add("wheel tether attachments", "safety", 24, Screw("M14", 50), 1, "C14.4.1: each attachment 70 kN in any direction; one fastener each, double shear", V=70e3 / 2, clamped=False)
+    add("wheel tether attachments (pull-out check)", "safety", 0, Screw("M14", 50), 1, "the same 70 kN along the fastener axis; this direction governs, which is why M14 and not M12", N=70e3, clamped=False)
+    add("seat fixings", "safety", 1, Screw("M5", 30), 2, "C12.8: at most two vertical fastenings, 4 mm hex key (M5 socket head); 3 kg seat at 60 g", N=3 * 60 * G, V=3 * 60 * G)
+    add("steering column mounts", "steering", 1, Screw("M6", 25), 4, "C13.8 impact test: 8 kg impactor limited to 80 g = 6.3 kN on the column", V=8 * 80 * G, N=8 * 80 * G * 0.3)
+    add("pedal box to survival cell", "controls", 1, Screw("M6", 20), [(-60, -60), (60, -60), (-60, 60), (60, 60)], "2 kN brake pedal force x 1.5 plus its moment (180 mm arm) on a 120 mm pattern", V=3000, M=3000 * 180)
+    # --- gearbox, engine ancillaries, fuel, exhaust, looms ------------------------------------------------------------
+    from ..loads import gears
+    ft = max(r["tangential_kN"] for r in gears(car, regs)[0]["pairs"]) * 1e3
+    add("gearbox bearing carriers", "driveline", 4, Screw("M6", 25), 6, "largest gear mesh force (tangential and separating) reacted by one carrier", V=ft / math.cos(math.radians(20)) / 2, clamped=False)
+    add("gearbox case covers", "driveline", 1, Screw("M5", 16), 16, "0.5 bar internal pressure on a 0.09 m2 cover x 3 for sealing", N=0.5e5 * 0.09 * 3)
+    inertial("exhaust system mounts", "power unit", 1, Screw("M6", 20), 8, 5.0, 50, smallest="M6")
+    inertial("oil and water pumps", "power unit", 1, Screw("M6", 30), 12, 4.6, 50, smallest="M6")
+    add("sump and covers", "power unit", 1, Screw("M5", 16), 48, "2 bar crankcase scavenge pressure differential on 0.12 m2 x 3 for sealing", N=2e5 * 0.12 * 3)
+    inertial("fuel cell and collector", "fuel", 1, Screw("M5", 16), 30, 75.0, 40)
+    inertial("loom clips and sensors", "electrical", 24, Screw("M4", 10), 2, 0.3, 50, smallest="M4")
     # --- known joints not yet engineered ----------------------------------------------------------
-    for name, system, n in (("wheel tether anchors (3 per wheel, C14.4.1: 15 kJ)", "safety", 12), ("safety harness anchors (FIA 8853-2016)", "safety", 6),
-                            ("seat fixings (C12.8)", "safety", 2), ("gearbox case covers and bearing carriers", "driveline", 40),
-                            ("exhaust system clamps and mounts", "power unit", 8), ("sump, pumps and ancillaries", "power unit", 60),
-                            ("steering column and wheel (C13.8 impact test)", "steering", 8), ("pedal box", "controls", 10), ("loom clips and sensors", "electrical", 48),
-                            ("fuel cell and collector", "fuel", 30)):
+    for name, system, n in (("safety harness anchors (loads are in FIA Standard 8853-2016, not in the Technical Regulations)", "safety", 6),):
         J.append(dict(joint=name, system=system, fasteners=n, fastener="-", tension_kN="", shear_kN="", reserve="", torque_Nm="", basis="estimated count", status="identified", ok=None))
     return J
 
@@ -171,7 +183,9 @@ def main():
     for j in sized:
         print(f"{j['joint']:<44}{j['fasteners']:>4}  {j['fastener']:<34}{j['tension_kN']:>7}{j['shear_kN']:>7}{j['reserve']:>6}  {'PASS' if j['ok'] else 'FAIL'}")
     ns, ni = sum(j["fasteners"] for j in sized), sum(j["fasteners"] for j in J if j["status"] == "identified")
-    print(f"\n{len(sized)} joints sized ({ns} fasteners); {len(J) - len(sized)} more identified but not engineered (about {ni} fasteners) -> {100 * ns / (ns + ni):.0f} % of known fasteners sized")
+    over = [j["joint"] for j in sized if isinstance(j["reserve"], (int, float)) and j["reserve"] > 5]
+    print(f"\n{len(over)} joints have a reserve above 5 and are candidates for a lighter fastener")
+    print(f"{len(sized)} joints sized ({ns} fasteners); {len(J) - len(sized)} more identified but not engineered (about {ni} fasteners) -> {100 * ns / (ns + ni):.0f} % of known fasteners sized")
     return J
 
 

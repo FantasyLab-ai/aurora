@@ -115,6 +115,13 @@ def aero_parts(car, rv):
         P["floor"] = (fl.fuse(roof).clean(), C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):
             P[f"diffuser_fence_{tag}"] = (box((xd, sgn * hw, 0), (xe, sgn * (hw - 6), he + 8)), C["carbon"])
+    # floor board and floor foot behind the front tyre (RV-FLOOR-BOARD, RV-FLOOR-FOOT): they turn the tyre wake
+    # away from the floor inlet
+    board = prism_xy([(660, 884), (825, 884), (1350, 744), (1350, 750), (825, 890), (660, 890)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
+    inner_board = prism_xy([(655, 800), (750, 800), (1350, 710), (1350, 716), (750, 806), (655, 806)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
+    foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, 56).intersect(rv["RV-FLOOR-FOOT"])
+    for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
+        P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
     P["plank"] = (both_sides(rv["RV-PLANK"]), C["plank"])
     # sidepods (inside RV-SIDEPOD / RV-EC) and engine cover
     side = loft([(1310, 150, 170, 560), (1700, 160, 150, 540), (2300, 130, 120, 430), (2900, 80, 90, 260), (3250, 40, 80, 170)], y0=0.0)
@@ -184,9 +191,9 @@ def corner_parts(car, regs, axle):
     P["brake_caliper"] = (box((wc[0] - 150, yd - 28, wc[2] - 60), (wc[0] - 95, yd + 62, wc[2] + 60)), C["alu"])
     tyre = cyl((wc[0], y_in, wc[2]), (wc[0], y_in + width, wc[2]), od / 2).cut(cyl((wc[0], y_in - 1, wc[2]), (wc[0], y_in + width + 1, wc[2]), wr["rim_lip_external_dia"]["value"] / 2))
     rim_d = wr["rim_diameter"]["value"]
-    rim = cyl((wc[0], y_in, wc[2]), (wc[0], y_in + width, wc[2]), wr["rim_lip_external_dia"]["value"] / 2).cut(
-        cyl((wc[0], y_in - 1, wc[2]), (wc[0], y_in + width - 40, wc[2]), rim_d / 2 - 10)).cut(
-        cyl((wc[0], y_in + width - 41, wc[2]), (wc[0], y_in + width + 1, wc[2]), 60))
+    # rim with its outer cover (C10.7: the rim disc must be enclosed) and the inboard brake drum closed:
+    # aerodynamically the wheel is a closed cylinder
+    rim = cyl((wc[0], y_in, wc[2]), (wc[0], y_in + width, wc[2]), wr["rim_lip_external_dia"]["value"] / 2)
     P["tyre"], P["rim"] = (tyre, C["tyre"]), (rim, C["rim"])
     out = {}
     for k, (s, col) in P.items():
