@@ -18,7 +18,7 @@ from .fasteners import Screw
 CFRP, AL, TI, STEEL, MG = 1580, 2700, 4430, 7850, 1780
 #  (name pattern, material, method, parameter, budget line it belongs to)
 RULES = [
-    ("_stud_", "steel", "solid", 1.0, "fasteners"), ("_bolt_", "steel", "solid", 1.0, "fasteners"),
+    ("_stud_", "steel", "solid", 1.0, "fasteners"), ("wheel_nut", "aluminium 2099", "solid", 0.45, "fasteners"), ("_bolt_", "steel", "solid", 1.0, "fasteners"),
     ("intake_valve", "Ti-6Al-4V", "fixed", 0.022, "ICE"), ("exhaust_valve", "Inconel", "fixed", 0.024, "ICE"), ("camshaft", "steel", "solid", 0.75, "ICE"),
     ("spark_plug", "assembly", "fixed", 0.035, "ICE"), ("injector", "assembly", "fixed", 0.09, "ICE"), ("oil_pump_stack", "assembly", "fixed", 3.2, "ICE"),
     ("water_pump", "assembly", "fixed", 1.4, "ICE"), ("cam_drive_geartrain", "assembly", "fixed", 2.6, "ICE"),

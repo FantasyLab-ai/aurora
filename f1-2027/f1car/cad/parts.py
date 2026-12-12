@@ -429,6 +429,33 @@ def fastener_parts(car, regs):
             for sgn, tag in ((1, "R"), (-1, "L")):
                 q = p * [1, sgn, 1]
                 P[f"{axle}_{key}_bolt_{tag}"] = (place(lb, q + [22, 0, 0], (1, 0, 0)), C["ti"])
+    # engine: head studs (four round each bore), main-cap bolts, flywheel bolts
+    g = cranktrain(car, regs)[1]
+    x0, sp, zc, deck, bore = g["x0"], g["spacing"], g["zc"], g["deck"], g["bore"]
+    s45 = math.sin(math.radians(45))
+    hs, mc, fw = Screw("M12", 110), Screw("M12", 80), Screw("M8", 25)
+    for bank, sgn in (("R", 1), ("L", -1)):
+        axis = np.array([0, sgn * s45, s45]); side = np.array([0, s45, -sgn * s45])
+        for k in range(3):
+            xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
+            top = np.array([xc, 0, zc]) + axis * (deck + 80)
+            for i, (dx, ds_) in enumerate(((-46, -46), (46, -46), (-46, 46), (46, 46))):
+                P[f"cylinder_head_stud_{bank}{k + 1}_{i + 1}"] = (place(hs, top + [dx, 0, 0] + side * ds_, axis), C["steel"])
+    for k in range(4):
+        for sgn in (1, -1):
+            P[f"main_cap_bolt_{k + 1}_{'R' if sgn > 0 else 'L'}"] = (place(mc, (x0 + k * sp, sgn * 38, zc - 58), (0, 0, -1)), C["steel"])
+    for i in range(6):
+        a = i * math.pi / 3
+        P[f"flywheel_bolt_{i + 1}"] = (place(fw, (x0 - 62, 22 * math.cos(a), zc + 22 * math.sin(a)), (-1, 0, 0)), C["steel"])
+    for axle, cb in (("front", Screw("M10", 45)), ("rear", Screw("M10", 40))):
+        wc = np.array(car["suspension"][axle]["wheel_centre"], float)
+        y_in = car["wheels"][f"{axle}_origin_y"]
+        for sgn, tag in ((1, "R"), (-1, "L")):
+            for i, dz in enumerate((-40, 40)):
+                P[f"{axle}_caliper_bolt_{tag}{i + 1}"] = (place(cb, (wc[0] - 122, sgn * (y_in + 100), wc[2] + dz), (0, sgn, 0)), C["ti"])
+            width = regs["wheels"][f"{axle}_rim_overall_width"]["value"]
+            nut = cyl((wc[0], sgn * (y_in + width - 30), wc[2]), (wc[0], sgn * (y_in + width + 28), wc[2]), 50)     # 100 mm OD, within C10.9.1
+            P[f"{axle}_wheel_nut_{tag}"] = (nut, C["alu"])
     fis = Screw("M16", 60)
     for i, (y, z) in enumerate([(-140, -120), (140, -120), (-140, 120), (140, 120)]):
         P[f"front_impact_structure_bolt_{i + 1}"] = (place(fis, (d["XA"] + 20, y, 318 + z * 0.8), (1, 0, 0)), C["steel"])
