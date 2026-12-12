@@ -78,6 +78,20 @@ def build():
     T("Shaft centre distance 90 to 110 mm (C9.5.1)", all(90 <= a <= 110 for a in g["centre_distances"]), f"{g['centre_distances'][0]:.0f} mm")
     T("Final-drive tip diameter at least 205 mm (C9.5.1)", g["final_drive_tip_dia"] >= 205, f"{g['final_drive_tip_dia']:.0f} mm")
 
+    fef = ROOT / "results" / "fe_conrod.json"
+    if fef.exists():
+        fe = json.loads(fef.read_text())
+        c_, t_ = fe["compression"], fe["tension"]
+        add("\n## Finite-element check: connecting rod\n")
+        add(f"CalculiX, {fe['elements']:,} second-order tetrahedra at {fe['mesh_size_mm']} mm. See `docs/img/fe_conrod.png`.\n")
+        add("| Load case | Load kN | Shank stress, FE MPa | Shank stress, hand calc MPa | Peak von Mises away from the bores MPa |\n|---|---|---|---|---|")
+        add(f"| Firing (compression) | {c_['load_kN']:.0f} | {c_['shank_axial_stress_MPa']:.0f} | {c_['hand_calc_MPa']:.0f} | {c_['peak_von_mises_clear_of_bores_MPa']:.0f} |")
+        add(f"| Exhaust TDC (tension) | {t_['load_kN']:.0f} | {t_['shank_axial_stress_MPa']:.0f} | {t_['hand_calc_MPa']:.0f} | {t_['peak_von_mises_clear_of_bores_MPa']:.0f} |")
+        static = car["engine_parts"]["allowables_MPa"]["rod_static"]
+        T("Connecting rod FE agrees with the hand calculation within 2 %", abs(fe["shank_stress_amplitude_MPa"] / fe["hand_calc_amplitude_MPa"] - 1) < 0.02,
+          f"{fe['shank_stress_amplitude_MPa']:.0f} vs {fe['hand_calc_amplitude_MPa']:.0f} MPa amplitude")
+        T("Connecting rod peak stress below the static allowable (FE)", c_["peak_von_mises_clear_of_bores_MPa"] <= static, f"{c_['peak_von_mises_clear_of_bores_MPa']:.0f} MPa (allowable {static})")
+
     gd, gchecks = loads.gears(car, regs)
     add(f"\nGear design torque is the lower of what the power unit delivers and what the tyres can transmit in that gear, times 1.25 for torsional ripple.\n")
     add("| Gear | Teeth | Limited by | Design torque N m | Tooth load kN | Bending MPa | Contact MPa | Pair mass g |\n|---|---|---|---|---|---|---|---|")

@@ -1,0 +1,25 @@
+{
+ "elements": 73118,
+ "nodes": 119177,
+ "mesh_size_mm": 1.6,
+ "shank_area_mm2": 205,
+ "compression": {
+  "load_kN": -125.4431644046951,
+  "shank_axial_stress_MPa": -611.8595955413243,
+  "hand_calc_MPa": -611.9178751448542,
+  "shank_von_mises_max_MPa": 666.6630913575785,
+  "peak_von_mises_clear_of_bores_MPa": 803.2636706506644,
+  "peak_von_mises_anywhere_MPa": 1120.8000665427346
+ },
+ "tension": {
+  "load_kN": 25.30677980907865,
+  "shank_axial_stress_MPa": 123.44359010391493,
+  "hand_calc_MPa": 123.44770638574953,
+  "shank_von_mises_max_MPa": 134.10753441651207,
+  "peak_von_mises_clear_of_bores_MPa": 160.84432591162823,
+  "peak_von_mises_anywhere_MPa": 291.1899660845814
+ },
+ "shank_stress_amplitude_MPa": 367.65159282261965,
+ "hand_calc_amplitude_MPa": 367.68279076530183,
+ "allowable_MPa": 600
+}

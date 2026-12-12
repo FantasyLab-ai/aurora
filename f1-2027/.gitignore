@@ -1,5 +1,6 @@
 regs/source/
 data/raw/
 cfd_runs/
+fe_runs/
 __pycache__/
 .pytest_cache/

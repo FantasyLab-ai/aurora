@@ -154,8 +154,8 @@ engine_parts:      # detail design values for f1car/engine_design.py
   cam_duration_deg: 250        # crank degrees, seat to seat
   piston_pin_dia: 19.0         # C5.4.11: 18 .. 19 - on the maximum, the pin bearing is the limiting joint
   small_end_width: 24
-  rod_shank_area: 170          # mm2, titanium I-beam
-  rod_shank_inertia: 5200      # mm4, weak axis; sized for a buckling reserve of 3
+  rod_shank_area: 205          # mm2, titanium I-beam; raised from 170 after FE showed 872 MPa at the shank blends
+  rod_shank_inertia: 6200      # mm4, weak axis; sized for a buckling reserve of 3
   big_end_bolt: M8
   main_journal_dia: 45.0
   main_journal_width: 19.0
@@ -164,7 +164,7 @@ engine_parts:      # detail design values for f1car/engine_design.py
   coolant_temp_C: 120
   radiator_face_m2: 0.408      # both cores (0.60 x 0.34 m each), sized for full power at 200 km/h in 25 C air
   core_velocity_ratio: 0.15    # air speed through the core / car speed
-  allowables_MPa: {rod_fatigue: 600, pin_bearing: 200, journal_bearing: 120, shaft_shear: 450}
+  allowables_MPa: {rod_fatigue: 600, rod_static: 880, pin_bearing: 200, journal_bearing: 120, shaft_shear: 450}
 design_target_aero:   # structural design loads use the aero the car is meant to reach (benchmark level), not what it makes today
   corner: {ClA: 5.0, CdA: 1.05, balance_front: 0.445}
   straight: {ClA: 3.6, CdA: 0.95, balance_front: 0.467}

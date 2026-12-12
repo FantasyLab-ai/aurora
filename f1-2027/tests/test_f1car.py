@@ -236,3 +236,15 @@ def test_joint_register():
     assert len(sized) >= 20 and all(j["ok"] for j in sized)
     ice = next(j for j in J if j["joint"] == "ICE to survival cell")
     assert ice["fasteners"] == 6 and "M12" in ice["fastener"]            # C5.4.17
+
+
+def test_fe_conrod_matches_hand_calc():
+    import shutil
+    pytest.importorskip("gmsh")
+    if not shutil.which("ccx"):
+        pytest.skip("CalculiX not installed")
+    from f1car.fe import conrod
+    r = conrod(size=2.6)
+    for case in ("compression", "tension"):                           # equilibrium: mean shank stress = F / A
+        assert r[case]["shank_axial_stress_MPa"] == pytest.approx(r[case]["hand_calc_MPa"], rel=0.02)
+    assert r["compression"]["peak_von_mises_clear_of_bores_MPa"] > abs(r["compression"]["shank_axial_stress_MPa"])
