@@ -44,13 +44,13 @@ all read it, so a change to a hardpoint or a mass shows up everywhere.
 | 0 | Regulations | machine-readable limits with article references; compliance checker | checker catches seeded violations | **done** (subset, see below) |
 | 1 | Performance targets | calibrated lap sim; grid benchmark by season; sensitivities | reproduces poles to < 1 % | **done** for 2026 (0.59 % mean); 2027 path waits for data |
 | 2 | Architecture | reference volumes, datums, mass and CoG budget | layout compliant; budget closes | **done** (first pass) |
-| 3 | Aerodynamics | surfaces inside the volumes; CFD for both aero modes | car makes target downforce | **CFD loop working; car makes none yet** - cause isolated to the front end starving the floor |
-| 4 | Structures | survival cell, roll hoop, impact structures against C12/C13 | FE reserve factors >= 1 on every C13 test | joints to the C13 test loads only; no FE yet |
-| 5 | Suspension and steering | kinematics, member loads, uprights, dampers | geometry rules met; members sized | front kinematics, all link loads and bolts **done**; rear kinematics not signed off |
-| 6 | Powertrain | PU model, component design, cooling, gearbox | every component check passes | **done to hand-calc level**; piston pin open |
+| 3 | Aerodynamics | surfaces inside the volumes; CFD for both aero modes | car makes target downforce | **CFD loop working; six iterations; ClA 0.5** against a target near 5 |
+| 4 | Structures | survival cell, roll hoop, impact structures against C12/C13 | FE reserve factors >= 1 on every C13 test | joints to the C13 test loads; FE pipeline working (connecting rod); chassis FE not started |
+| 5 | Suspension and steering | kinematics, member loads, uprights, dampers | geometry rules met; members sized | front and rear kinematics, all link loads and bolts **done** |
+| 6 | Powertrain | PU model, component design, cooling, gearbox | every component check passes | **done to hand-calc level**, rod verified by FE; race fuel, brake and cooling model |
 | 7 | Systems | brakes, hydraulics, electrics, fuel, safety equipment | per-article checks | brake energy and mounts only |
-| 8 | Detail design | every joint, BOM, drawings | all known fasteners sized; BOM mass equals budget | **68 % of fasteners sized; CAD holds 47 % of mass** |
-| 9 | Virtual test | sign-off sheet; lap sim against the grid each race | all tests pass | **43 of 46** (`docs/TEST_REPORT.md`) |
+| 8 | Detail design | every joint, BOM, drawings | all known fasteners sized; BOM mass equals budget | **99 % of known fasteners sized with fatigue check; CAD holds 70 % of mass** |
+| 9 | Virtual test | sign-off sheet; lap sim against the grid each race | all tests pass | **54 of 55** (`docs/TEST_REPORT.md`) |
 
 ## Regulation coverage
 
@@ -72,13 +72,10 @@ scope except where Section C points at them.
 
 ## Next steps
 
-1. **Make the floor work on the whole car.** Finish the component runs (floor + body + front wing;
-   floor + body + wheels), then redesign the front end so it stops starving the floor inlet.
-2. **Straight Mode and a ride-height sweep in CFD**, so the vehicle model no longer borrows trends
-   from the low-order model.
-3. **Finish the joint register**: tether and harness anchors, gearbox covers, ancillaries, fuel cell.
-4. **Draw what the BOM is missing**: gearbox casing, engine ancillaries, electronics, driver cell,
-   until CAD mass equals the mass budget.
-5. **Finite-element checks** of the survival cell and roll structures against the C13 tests (CalculiX).
-6. **Rear axle kinematics sign-off**, dampers and anti-roll bars.
-7. **2027 season**: re-run the benchmark after each race once results are published.
+1. **Downforce.** Wheel lift, body lift and a starved rear wing are what is left. Next CFD runs:
+   lower ride height with a taller diffuser, wheel bodywork, body top-surface shaping, and Straight
+   Mode. The mesh needs prism layers and a finer ground gap before the absolute numbers can be trusted.
+2. **Draw the remaining 30 % of the mass**: engine ancillaries, fluids, looms, wheel bodywork.
+3. **Finite-element checks** of the uprights, wishbone ends and the survival cell against C13.
+4. **Harness anchors** once the FIA 8853 loads are in hand; redraw the big end for M10 bolts.
+5. **2027 season**: re-run the benchmark after each race once results are published.
