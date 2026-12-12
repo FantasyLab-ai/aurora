@@ -27,7 +27,7 @@ HEAD = """FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}
 """
 
 
-def write_stl(car, regs, path, parts=None):
+def write_stl(car, regs, path, parts=None, only=None):
     from .cad.parts import all_parts
     G = parts or all_parts(car, regs)
     rf, rr, L = car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"], car["datums"]["XR"]
@@ -38,6 +38,8 @@ def write_stl(car, regs, path, parts=None):
             if name.endswith("_L") or any(s in name for s in SKIP):
                 continue
             reg = next((r for r, keys in REGIONS.items() if any(name.startswith(k) for k in keys)), "body")
+            if only and reg not in only:
+                continue
             verts, faces = shape.tessellate(0.4 if "wing_element" in name else 1.2, 0.25)
             v = np.array([p.toTuple() for p in verts])
             z = v[:, 2] + rf + (rr - rf) * v[:, 0] / L                   # into the ground frame (ground = 0)
@@ -51,6 +53,8 @@ def write_stl(car, regs, path, parts=None):
     n = 0
     with open(path, "w") as fh:
         for reg, tl in groups.items():
+            if not tl:
+                continue
             fh.write(f"solid {reg}\n")
             for t in np.concatenate(tl):
                 nn = np.cross(t[1] - t[0], t[2] - t[0]); ln = np.linalg.norm(nn)
@@ -63,12 +67,14 @@ def write_stl(car, regs, path, parts=None):
     return n
 
 
-def setup(name="baseline", cores=4, iters=700):
-    car, regs = load_car(), load_regs()
+def setup(name="baseline", cores=4, iters=700, car=None, only=None):
+    """only: tuple of component names to keep (component study), e.g. ("floor", "body")."""
+    car, regs = car or load_car(), load_regs()
     case = ROOT / "cfd_runs" / name
     for d in ("system", "constant/triSurface", "0"):
         (case / d).mkdir(parents=True, exist_ok=True)
-    ntri = write_stl(car, regs, case / "constant/triSurface/car.stl")
+    ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", only=only)
+    used = [r for r in REGIONS if not only or r in only]
     od, L = regs["assumptions"], car["datums"]["XR"] / 1e3
     rfw, rrw = od["tyre_od_front"]["value"] / 2e3, od["tyre_od_rear"]["value"] / 2e3
     w = lambda rel, cls, obj, body: (case / rel).write_text(HEAD.format(cls=cls, obj=obj) + body)
@@ -87,8 +93,8 @@ boundary (
   centre { type symmetryPlane; faces ((0 1 5 4)); }
 );
 """)
-    regions = "\n".join(f"      {r} {{ name car_{r}; }}" for r in REGIONS)
-    surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in LEVELS.items())
+    regions = "\n".join(f"      {r} {{ name car_{r}; }}" for r in used)
+    surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in LEVELS.items() if r in used)
     w("system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
 castellatedMesh true; snap true; addLayers false;
 geometry
