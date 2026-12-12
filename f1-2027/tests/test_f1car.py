@@ -173,3 +173,30 @@ def test_rigs():
     assert all(3 < f < 7 for f in sp["body_modes"].values()) and sp["wheel_hop_front"] > 12
     assert rigs.platform(speeds=(300,))[0]["plank_clearance"] > 0
     assert rigs.platform(speeds=(350,), mode="straight")[0]["plank_clearance"] > 0
+
+
+def test_engine_design():
+    from f1car.engine_design import design, firing, balance
+    from f1car.powertrain import Engine
+    order, gaps = firing(Engine())
+    assert sum(gaps) == 720 and len(order) == 6 and max(gaps) <= 150
+    b = balance(Engine(), 12500)
+    assert b["primary_force_N"] < 1 and b["secondary_force_N"] < 1     # a V6 with 120-degree pins has no free forces
+    assert b["primary_couple_is_rotating"]
+    out, checks = design()
+    c = out["cooling"]
+    total = c["brake_kW"] + c["coolant_kW"] + c["oil_kW"] + c["exhaust_kW"] + c["charge_air_cooler_kW"]
+    assert total == pytest.approx(c["fuel_power_kW"] + out["turbocharger"]["compressor_power_kW"], rel=1e-6)   # first law
+    assert out["turbocharger"]["shaft_speed_rpm"] < 150000
+    assert out["conrod"]["buckling_reserve"] >= 3
+
+
+def test_part_geometry():
+    pytest.importorskip("cadquery")
+    from f1car.cad.parts import cranktrain, wing_solids
+    car, regs = load_car(), load_regs()
+    P, g = cranktrain(car, regs, theta_deg=0.0)
+    assert len([k for k in P if k.startswith("piston")]) == 6
+    assert g["comp_h"] > 15                                          # room for a ring pack under the legal deck height
+    assert all(s.isValid() and s.Volume() > 0 for s, _ in P.values())
+    assert all(s.isValid() for s in wing_solids(car, "front"))

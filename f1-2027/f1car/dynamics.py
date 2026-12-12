@@ -44,8 +44,8 @@ class Vehicle:
         self.xi = self.car["chassis"]["roll_stiffness_front_share"]
         self.brake_eff = self.car["chassis"]["brake_efficiency"]
         if self.aero is None:
-            from .aero import car_aero
-            self.aero = {m: {k: car_aero(self.car, m)[k] for k in ("ClA", "CdA", "balance_front")} for m in ("corner", "straight")}
+            from .aero import cfd_anchored
+            self.aero, self.aero_source = cfd_anchored(self.car)
         regs = self.regs
         if self.fuel_cap:
             import copy

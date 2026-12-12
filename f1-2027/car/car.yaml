@@ -91,6 +91,12 @@ floor:
   inlet_height: 55              # floor leading-edge height above Z = 0
   width_flat: 1.45              # m, mean underfloor width
   width_diffuser: 0.98          # m, between the rear tyres
+  # v2 underfloor: venturi tunnels either side of the plank.  [x, z of the underside]; front points are
+  # relative to XF, rear points to XR.  RV-FLOOR-BODY caps the roof at 175 (x=1100) falling to 75 by x=1775,
+  # 75 back to XR-600, then 175 at XR-350 and 250 at XR+300.
+  tunnel_front: [[1105, 150], [1400, 70], [1800, 14], [2200, 0]]
+  tunnel_rear: [[-620, 0], [-350, 150], [295, 215]]
+  skin: 10
 tyres:             # load-sensitive friction model; mu0 is calibrated against 2026 pole laps
   mu0: 1.85
   load_sensitivity: 0.12       # fractional loss of mu per nominal load above nominal
@@ -117,9 +123,39 @@ suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, 
     upper_outer: [-2, 628, 436]        # caster 2.7 deg keeps steer-induced ride height change inside C10.2.6(b)
     tie_rod_inner: [-105, 175, 242]     # height tuned for zero bump steer
     tie_rod_outer: [-98, 634, 262]
+  rear:            # geometry for CAD and loads; kinematic sign-off of the rear axle is still to do
+    wheel_centre: [3400, 732, 295]
+    camber_deg: -1.0
+    lower_inner_front: [3120, 150, 150]
+    lower_inner_rear: [3500, 120, 160]
+    upper_inner_front: [3150, 160, 330]
+    upper_inner_rear: [3480, 130, 335]
+    lower_outer: [3405, 580, 215]
+    upper_outer: [3395, 570, 400]
+    tie_rod_inner: [3520, 125, 250]
+    tie_rod_outer: [3480, 575, 300]
 brakes_thermal:
   disc_inner_dia_front: 200
   disc_inner_dia_rear: 170
   disc_density: 1750           # carbon-carbon, kg/m3
   disc_cp: 1350                # J/kg K at operating temperature
   vent_fraction: 0.55          # share of disc volume removed by the radial cooling holes
+engine_parts:      # detail design values for f1car/engine_design.py
+  intake_valve_dia: 33.5       # C5.4.13: 32.5 .. 34.5
+  exhaust_valve_dia: 28.0      # C5.4.14: 27.0 .. 29.0
+  valve_lift: 11.0
+  valve_mass_g: 32             # titanium valve + retainer + share of the finger follower
+  cam_duration_deg: 250        # crank degrees, seat to seat
+  piston_pin_dia: 19.0         # C5.4.11: 18 .. 19 - on the maximum, the pin bearing is the limiting joint
+  small_end_width: 24
+  rod_shank_area: 170          # mm2, titanium I-beam
+  rod_shank_inertia: 5200      # mm4, weak axis; sized for a buckling reserve of 3
+  big_end_bolt: M8
+  main_journal_dia: 45.0
+  main_journal_width: 19.0
+  output_shaft_dia: 30
+  compressor_exducer_dia: 105  # C5.3.5: 100 .. 110
+  coolant_temp_C: 120
+  radiator_face_m2: 0.408      # both cores (0.60 x 0.34 m each), sized for full power at 200 km/h in 25 C air
+  core_velocity_ratio: 0.15    # air speed through the core / car speed
+  allowables_MPa: {rod_fatigue: 600, pin_bearing: 200, journal_bearing: 120, shaft_shear: 450}

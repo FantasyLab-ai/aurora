@@ -1,0 +1,296 @@
+"""Steady RANS CFD of the car with OpenFOAM (simpleFoam, k-omega SST).
+
+Half car on a symmetry plane, moving ground, rotating wheels.  The geometry comes
+straight from f1car.cad.parts, transformed into the ground frame at the design
+ride heights.  Forces are reported per component so the low-order aero model can
+be checked piece by piece.
+
+    python -m f1car.cfd setup  [name]     write the case to cfd_runs/<name>
+    python -m f1car.cfd results [name]    read forces -> results/cfd_<name>.json
+Run the case with cfd_runs/<name>/Allrun (needs OpenFOAM v1912+ on PATH).
+"""
+import json
+import sys
+from pathlib import Path
+import numpy as np
+from . import ROOT, load_car, load_regs
+
+U, RHO, NU = 50.0, 1.2, 1.5e-5
+SINK = 0.008                       # tyres are pressed this far into the ground plane
+REGIONS = {"frontWing": ("front_wing",), "rearWing": ("rear_wing",), "floor": ("floor", "diffuser", "plank"),
+           "frontWheel": ("front_tyre", "front_rim"), "rearWheel": ("rear_tyre", "rear_rim"),
+           "body": ()}             # everything else that is wetted
+SKIP = ("fuel_cell", "radiator", "brake", "axle", "upright")   # inside bodywork or inside the wheel
+LEVELS = {"frontWing": (6, 6), "rearWing": (6, 6), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "body": (4, 5)}
+
+HEAD = """FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}
+"""
+
+
+def write_stl(car, regs, path, parts=None):
+    from .cad.parts import all_parts
+    G = parts or all_parts(car, regs)
+    rf, rr, L = car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"], car["datums"]["XR"]
+    od = regs["assumptions"]
+    groups = {k: [] for k in REGIONS}
+    for grp in ("aero", "chassis", "suspension"):
+        for name, (shape, _) in G[grp].items():
+            if name.endswith("_L") or any(s in name for s in SKIP):
+                continue
+            reg = next((r for r, keys in REGIONS.items() if any(name.startswith(k) for k in keys)), "body")
+            verts, faces = shape.tessellate(0.4 if "wing_element" in name else 1.2, 0.25)
+            v = np.array([p.toTuple() for p in verts])
+            z = v[:, 2] + rf + (rr - rf) * v[:, 0] / L                   # into the ground frame (ground = 0)
+            if reg in ("frontWheel", "rearWheel"):
+                axle = "front" if reg == "frontWheel" else "rear"
+                wc = car["suspension"][axle]["wheel_centre"]
+                zc = wc[2] + rf + (rr - rf) * wc[0] / L
+                z += (od[f"tyre_od_{axle}"]["value"] / 2 - SINK * 1e3) - zc   # contact patch on the ground
+            v = np.column_stack([v[:, 0], v[:, 1], z]) / 1e3
+            groups[reg].append(v[np.array(faces)])
+    n = 0
+    with open(path, "w") as fh:
+        for reg, tl in groups.items():
+            fh.write(f"solid {reg}\n")
+            for t in np.concatenate(tl):
+                nn = np.cross(t[1] - t[0], t[2] - t[0]); ln = np.linalg.norm(nn)
+                if ln < 1e-14:
+                    continue
+                nn /= ln; n += 1
+                fh.write(f"facet normal {nn[0]:.6e} {nn[1]:.6e} {nn[2]:.6e}\n outer loop\n" +
+                         "".join(f"  vertex {p[0]:.6e} {p[1]:.6e} {p[2]:.6e}\n" for p in t) + " endloop\nendfacet\n")
+            fh.write(f"endsolid {reg}\n")
+    return n
+
+
+def setup(name="baseline", cores=4, iters=700):
+    car, regs = load_car(), load_regs()
+    case = ROOT / "cfd_runs" / name
+    for d in ("system", "constant/triSurface", "0"):
+        (case / d).mkdir(parents=True, exist_ok=True)
+    ntri = write_stl(car, regs, case / "constant/triSurface/car.stl")
+    od, L = regs["assumptions"], car["datums"]["XR"] / 1e3
+    rfw, rrw = od["tyre_od_front"]["value"] / 2e3, od["tyre_od_rear"]["value"] / 2e3
+    w = lambda rel, cls, obj, body: (case / rel).write_text(HEAD.format(cls=cls, obj=obj) + body)
+
+    w("system/blockMeshDict", "dictionary", "blockMeshDict", """
+scale 1;
+vertices ((-6 0 0) (14 0 0) (14 5 0) (-6 5 0) (-6 0 5) (14 0 5) (14 5 5) (-6 5 5));
+blocks (hex (0 1 2 3 4 5 6 7) (80 20 20) simpleGrading (1 1 1));
+edges ();
+boundary (
+  inlet  { type patch; faces ((0 4 7 3)); }
+  outlet { type patch; faces ((1 2 6 5)); }
+  ground { type wall;  faces ((0 3 2 1)); }
+  top    { type patch; faces ((4 5 6 7)); }
+  side   { type patch; faces ((3 7 6 2)); }
+  centre { type symmetryPlane; faces ((0 1 5 4)); }
+);
+""")
+    regions = "\n".join(f"      {r} {{ name car_{r}; }}" for r in REGIONS)
+    surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in LEVELS.items())
+    w("system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
+castellatedMesh true; snap true; addLayers false;
+geometry
+{{
+  car.stl {{ type triSurfaceMesh; name car; regions {{
+{regions}
+  }} }}
+  nearBox  {{ type searchableBox; min (-1.6 0 0); max ({L + 1.1:.2f} 1.15 1.15); }}
+  wakeBox  {{ type searchableBox; min ({L + 1.1:.2f} 0 0); max ({L + 5.0:.2f} 1.3 1.3); }}
+  underBox {{ type searchableBox; min (0.55 0 0); max ({L + 0.45:.2f} 0.80 0.10); }}
+  fwBox    {{ type searchableBox; min (-1.35 0 0); max (-0.35 0.72 0.40); }}
+  rwBox    {{ type searchableBox; min ({L + 0.05:.2f} 0 0.60); max ({L + 0.80:.2f} 0.62 1.05); }}
+}}
+castellatedMeshControls
+{{
+  maxLocalCells 1500000; maxGlobalCells 3500000; minRefinementCells 10; maxLoadUnbalance 0.10; nCellsBetweenLevels 3;
+  features (); resolveFeatureAngle 30; allowFreeStandingZoneFaces true;
+  refinementSurfaces {{ car {{ level (4 5); patchInfo {{ type wall; }} regions {{
+{surf}
+  }} }} }}
+  refinementRegions
+  {{
+    nearBox  {{ mode inside; levels ((1E15 3)); }}
+    wakeBox  {{ mode inside; levels ((1E15 2)); }}
+    underBox {{ mode inside; levels ((1E15 5)); }}
+    fwBox    {{ mode inside; levels ((1E15 4)); }}
+    rwBox    {{ mode inside; levels ((1E15 4)); }}
+  }}
+  locationInMesh (-3.0137 2.0171 2.0113);
+}}
+snapControls {{ nSmoothPatch 3; tolerance 2.0; nSolveIter 30; nRelaxIter 5; nFeatureSnapIter 10; implicitFeatureSnap true; explicitFeatureSnap false; multiRegionFeatureSnap false; }}
+addLayersControls {{ relativeSizes true; layers {{}} expansionRatio 1.0; finalLayerThickness 0.3; minThickness 0.1; nGrow 0; featureAngle 60; slipFeatureAngle 30; nRelaxIter 3; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3; minMedialAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50; }}
+meshQualityControls {{ maxNonOrtho 65; maxBoundarySkewness 20; maxInternalSkewness 4; maxConcave 80; minVol 1e-13; minTetQuality 1e-15; minArea -1; minTwist 0.02; minDeterminant 0.001; minFaceWeight 0.05; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75; relaxed {{ maxNonOrtho 75; }} }}
+mergeTolerance 1e-6;
+""")
+    w("system/controlDict", "dictionary", "controlDict", f"""
+application simpleFoam; startFrom latestTime; startTime 0; stopAt endTime; endTime {iters}; deltaT 1;
+writeControl timeStep; writeInterval 100; purgeWrite 0; writeFormat binary; writePrecision 7; timeFormat general; timePrecision 6; runTimeModifiable false;
+""")   # no function objects: the Debian v1912 build fails constructing any of them; forces come from read_boundary()
+    w("system/decomposeParDict", "dictionary", "decomposeParDict", f"numberOfSubdomains {cores}; method simple; coeffs {{ n ({cores} 1 1); }}\n")
+    w("system/fvSchemes", "dictionary", "fvSchemes", """
+ddtSchemes { default steadyState; }
+gradSchemes { default Gauss linear; grad(U) cellLimited Gauss linear 1; }
+divSchemes { default none; div(phi,U) bounded Gauss linearUpwindV grad(U); div(phi,k) bounded Gauss upwind; div(phi,omega) bounded Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear; }
+laplacianSchemes { default Gauss linear limited 0.5; }
+interpolationSchemes { default linear; }
+snGradSchemes { default limited 0.5; }
+wallDist { method meshWave; }
+""")
+    w("system/fvSolution", "dictionary", "fvSolution", """
+solvers
+{
+  p { solver GAMG; smoother GaussSeidel; tolerance 1e-7; relTol 0.05; }
+  "(U|k|omega)" { solver smoothSolver; smoother GaussSeidel; tolerance 1e-8; relTol 0.1; nSweeps 1; }
+}
+SIMPLE { nNonOrthogonalCorrectors 1; consistent no; }
+relaxationFactors { fields { p 0.3; } equations { U 0.7; k 0.5; omega 0.5; } }
+""")
+    w("constant/transportProperties", "dictionary", "transportProperties", f"transportModel Newtonian; nu {NU};\n")
+    w("constant/turbulenceProperties", "dictionary", "turbulenceProperties", "simulationType RAS; RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }\n")
+    k0 = 1.5 * (0.005 * U) ** 2
+    om0 = k0**0.5 / (0.09**0.25 * 0.05)
+    car_wall = lambda body: f'"car_.*" {{ {body} }}'
+    common = "centre { type symmetryPlane; } top { type slip; } side { type slip; }"
+    w("0/U", "volVectorField", "U", f"""
+dimensions [0 1 -1 0 0 0 0]; internalField uniform ({U} 0 0);
+boundaryField
+{{
+  inlet {{ type fixedValue; value uniform ({U} 0 0); }}
+  outlet {{ type inletOutlet; inletValue uniform (0 0 0); value uniform ({U} 0 0); }}
+  ground {{ type fixedValue; value uniform ({U} 0 0); }}
+  car_frontWheel {{ type rotatingWallVelocity; origin (0 0 {rfw - SINK:.4f}); axis (0 1 0); omega {-U / rfw:.3f}; value uniform (0 0 0); }}
+  car_rearWheel {{ type rotatingWallVelocity; origin ({L} 0 {rrw - SINK:.4f}); axis (0 1 0); omega {-U / rrw:.3f}; value uniform (0 0 0); }}
+  {car_wall("type noSlip;")}
+  {common}
+}}
+""")
+    w("0/p", "volScalarField", "p", f"""
+dimensions [0 2 -2 0 0 0 0]; internalField uniform 0;
+boundaryField {{ inlet {{ type zeroGradient; }} outlet {{ type fixedValue; value uniform 0; }} ground {{ type zeroGradient; }} {car_wall("type zeroGradient;")} {common} }}
+""")
+    for fld, val, wf in (("k", k0, "kqRWallFunction"), ("omega", om0, "omegaWallFunction")):
+        dims = "[0 2 -2 0 0 0 0]" if fld == "k" else "[0 0 -1 0 0 0 0]"
+        wall = f"type {wf}; value uniform {val:.5g};"
+        w(f"0/{fld}", "volScalarField", fld, f"""
+dimensions {dims}; internalField uniform {val:.5g};
+boundaryField {{ inlet {{ type fixedValue; value uniform {val:.5g}; }} outlet {{ type inletOutlet; inletValue uniform {val:.5g}; value uniform {val:.5g}; }}
+  ground {{ {wall} }} {car_wall(wall)} {common} }}
+""")
+    w("0/nut", "volScalarField", "nut", f"""
+dimensions [0 2 -1 0 0 0 0]; internalField uniform 0;
+boundaryField {{ inlet {{ type calculated; value uniform 0; }} outlet {{ type calculated; value uniform 0; }}
+  ground {{ type nutkWallFunction; value uniform 0; }} {car_wall("type nutkWallFunction; value uniform 0;")} {common} }}
+""")
+    (case / "Allrun").write_text(f"""#!/bin/bash
+# Mesh and solve.  Logs: log.*
+cd "$(dirname "$0")"; export WM_PROJECT_DIR=/usr/share/openfoam
+set -e
+blockMesh > log.blockMesh 2>&1
+snappyHexMesh -overwrite > log.snappyHexMesh 2>&1
+checkMesh > log.checkMesh 2>&1 || true
+decomposePar -force > log.decomposePar 2>&1
+mpirun --allow-run-as-root --oversubscribe -np {cores} simpleFoam -parallel > log.simpleFoam 2>&1
+touch done
+""")
+    (case / "Allrun").chmod(0o755)
+    print(f"case written to {case.relative_to(ROOT)} ({ntri} surface triangles)")
+    return case
+
+
+# ----------------------------------------------------------------------------- reading OpenFOAM binary output
+def _list(buf, pos, dtype, ncomp=1):
+    """Read the next binary List after pos: '<count>\n(' + raw data + ')'."""
+    import re
+    m = re.compile(rb"\n(\d+)\s*\(").search(buf, pos)
+    n = int(m.group(1))
+    a = np.frombuffer(buf, dtype=dtype, count=n * ncomp, offset=m.end())
+    return (a.reshape(n, ncomp) if ncomp > 1 else a), m.end() + a.nbytes + 1
+
+
+def _patches(text):
+    import re
+    out = {}
+    for m in re.finditer(r"\n\s*(\w+)\s*\{[^}]*?nFaces\s+(\d+);[^}]*?startFace\s+(\d+);", text):
+        out[m.group(1)] = (int(m.group(3)), int(m.group(2)))
+    return out
+
+
+def read_boundary(case, time, want=None):
+    """Per patch, over all processors: face centroids, area vectors (pointing out of the fluid),
+    kinematic pressure and velocity of the adjacent cell."""
+    acc = {}
+    for proc in sorted(Path(case).glob("processor*")):
+        pm = proc / "constant/polyMesh"
+        pts, _ = _list((pm / "points").read_bytes(), 0, "<f8", 3)
+        fb = (pm / "faces").read_bytes()
+        off, pos = _list(fb, 0, "<i4")
+        lab, _ = _list(fb, pos, "<i4")
+        owner, _ = _list((pm / "owner").read_bytes(), 0, "<i4")
+        pb = (proc / str(time) / "p").read_bytes()
+        pfield, _ = _list(pb, pb.index(b"internalField"), "<f8")
+        ub = (proc / str(time) / "U").read_bytes()
+        ufield, _ = _list(ub, ub.index(b"internalField"), "<f8", 3)
+        for name, (start, n) in _patches((pm / "boundary").read_text()).items():
+            if n == 0 or (want and name not in want) or name.startswith("procBoundary"):
+                continue
+            f = np.arange(start, start + n)
+            size = off[f + 1] - off[f]
+            cen, area = np.zeros((n, 3)), np.zeros((n, 3))
+            for k in np.unique(size):
+                sel = np.where(size == k)[0]
+                v = pts[lab[off[f[sel]][:, None] + np.arange(k)[None, :]]]          # (m, k, 3)
+                c = v.mean(1)
+                cr = np.cross(v - c[:, None], np.roll(v, -1, axis=1) - c[:, None]).sum(1) * 0.5
+                cen[sel], area[sel] = c, cr
+            d = acc.setdefault(name, dict(c=[], S=[], p=[], U=[]))
+            d["c"].append(cen); d["S"].append(area); d["p"].append(pfield[owner[f]]); d["U"].append(ufield[owner[f]])
+    return {k: {q: np.concatenate(v) for q, v in d.items()} for k, d in acc.items()}
+
+
+def forces(case, time):
+    """Pressure forces per car component as full-car ClA / CdA [m2] (half model doubled)."""
+    L = load_car()["datums"]["XR"] / 1e3
+    b = read_boundary(case, time, want=set(REGIONS) | {f"car_{r}" for r in REGIONS})
+    q, out = 0.5 * U * U, {}
+    tot = np.zeros(3)
+    for name, d in b.items():
+        F = d["p"][:, None] * d["S"]                                   # on the body: p times the out-of-fluid area vector
+        fz_front = (-(F[:, 2] * (L - d["c"][:, 0])).sum() - (F[:, 0] * d["c"][:, 2]).sum()) / L
+        r = np.array([2 * F[:, 0].sum() / q, -2 * F[:, 2].sum() / q, 2 * fz_front / q])
+        out[name.replace("car_", "")] = dict(CdA=float(r[0]), ClA=float(r[1]), ClA_front_axle=float(r[2]), wetted_area_m2=float(2 * np.linalg.norm(d["S"], axis=1).sum()))
+        tot += r
+    out["total"] = dict(CdA=float(tot[0]), ClA=float(tot[1]), ClA_front_axle=float(tot[2]), balance_front=float(tot[2] / tot[1]))
+    return out
+
+
+def results(name="baseline"):
+    """Force history at every saved iteration, and the final breakdown -> results/cfd_<name>.json"""
+    case = ROOT / "cfd_runs" / name
+    times = sorted(int(p.name) for p in (case / "processor0").iterdir() if p.name.isdigit() and int(p.name) > 0)
+    hist = {t: forces(case, t)["total"] for t in times}
+    final = forces(case, times[-1])
+    tail = [hist[t]["ClA"] for t in times[-3:]]
+    cm = case / "log.checkMesh"
+    cells = next((int(l.split()[-1]) for l in cm.read_text().splitlines() if l.strip().startswith("cells:")), None) if cm.exists() else None
+    wet = sum(v["wetted_area_m2"] for k, v in final.items() if k != "total")
+    res = dict(case=name, speed_m_s=U, cells=cells, iterations=times[-1], wetted_area_m2=wet,
+               skin_friction_CdA=0.0030 * wet,      # flat-plate turbulent estimate; the wall-function mesh cannot resolve it
+               solver="simpleFoam, k-omega SST, wall functions, no prism layers; pressure forces only (no skin friction)",
+               history={str(t): dict(ClA=h["ClA"], CdA=h["CdA"]) for t, h in hist.items()},
+               ClA_spread_last3=float(max(tail) - min(tail)), components=final)
+    (ROOT / "results" / f"cfd_{name}.json").write_text(json.dumps(res, indent=1))
+    return res
+
+
+if __name__ == "__main__":
+    cmd, nm = sys.argv[1], (sys.argv[2] if len(sys.argv) > 2 else "baseline")
+    if cmd == "setup":
+        setup(nm)
+    else:
+        r = results(nm)
+        print(f"{r['cells']} cells, {r['iterations']} iterations; history:", {t: round(h['ClA'], 3) for t, h in r["history"].items()})
+        for k, v in r["components"].items():
+            print(f"  {k:<12} ClA {v['ClA']:6.3f}  CdA {v['CdA']:6.3f}")
+        print("  front balance", round(r["components"]["total"]["balance_front"], 3))

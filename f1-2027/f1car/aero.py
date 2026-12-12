@@ -194,6 +194,27 @@ def car_aero(car=None, mode="corner", rh_front=None, rh_rear=None):
                 floor=fl, front_wing=fw, rear_wing=rw)
 
 
+def cfd_anchored(car=None):
+    """Aero numbers for the vehicle model: level and balance from the CFD run named in car.yaml
+    (`aero_anchor`), ride-height and aero-mode trends from the low-order model.  Falls back to the
+    low-order model alone when no CFD result is available."""
+    import json
+    from . import ROOT
+    car = car or load_car()
+    lo = {m: car_aero(car, m) for m in ("corner", "straight")}
+    out = {m: {k: lo[m][k] for k in ("ClA", "CdA", "balance_front")} for m in lo}
+    f = ROOT / "results" / f"cfd_{car.get('aero_anchor', '')}.json"
+    if not f.exists():
+        return out, None
+    c = json.loads(f.read_text())
+    t = c["components"]["total"]
+    cda = t["CdA"] + c.get("skin_friction_CdA", 0.0)
+    kl, kd, db = t["ClA"] / lo["corner"]["ClA"], cda / lo["corner"]["CdA"], t["balance_front"] - lo["corner"]["balance_front"]
+    for m in out:
+        out[m] = dict(ClA=lo[m]["ClA"] * kl, CdA=lo[m]["CdA"] * kd, balance_front=lo[m]["balance_front"] + db)
+    return out, dict(case=c["case"], ClA_scale=kl, CdA_scale=kd, balance_shift=db)
+
+
 def ride_height_map(car=None, fronts=(15, 25, 35, 45), rears=(35, 55, 75, 95)):
     car = car or load_car()
     return [(f, r, *(lambda a: (a["ClA"], a["balance_front"]))(car_aero(car, "corner", f, r))) for f in fronts for r in rears]

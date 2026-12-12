@@ -9,6 +9,7 @@ from .powertrain import Engine, Gearbox
 from .aero import car_aero, wing_inside_volume
 from .suspension import kc_report
 from .joints.cockpit_ballast import analyse as ballast
+from .engine_design import design as engine_design
 
 
 def build():
@@ -51,6 +52,20 @@ def build():
     T("Boost below 5.0 barA (C5.3.2)", max(s["boost_barA"] for s in pts) < regs["power_unit"]["max_intake_pressure_barA"]["value"], f"max {max(s['boost_barA'] for s in pts):.2f} barA")
     T("Turbocharger energy balance closes", all(s["turbine_er"] < 3.0 for s in pts), f"expansion ratio up to {max(s['turbine_er'] for s in pts):.2f}")
     T("Crank-pin bearing pressure below 120 MPa", ct["crankpin_pressure_MPa"] < 120, f"{ct['crankpin_pressure_MPa']:.0f} MPa")
+
+    # 3b engine components
+    ed, ed_checks = engine_design(car, regs)
+    add("\n## Engine component design\n")
+    add(f"Firing order {'-'.join(ed['firing_order'])}, intervals {ed['firing_intervals_deg']} degrees. "
+        f"Reciprocating forces cancel; the primary couple ({ed['balance_at_rev_limit']['primary_couple_Nm']:.0f} N m at the rev limit) is a rotating vector and is "
+        f"cancelled by the crank counterweights; the secondary couple of {ed['balance_at_rev_limit']['secondary_couple_Nm']:.0f} N m goes into the mounts.\n")
+    for sec in ("piston", "conrod", "crankshaft", "valvetrain", "turbocharger", "cooling"):
+        add(f"**{sec.capitalize()}**\n\n| Quantity | Value |\n|---|---|")
+        for k, v in ed[sec].items():
+            add(f"| {k.replace('_', ' ')} | {v:.4g} |" if isinstance(v, float) else f"| {k.replace('_', ' ')} | {v} |")
+        add("")
+    for n_, ok, d_ in ed_checks:
+        T("Engine: " + n_, ok, d_)
 
     # 4 gearbox
     g = gb.checks()
@@ -146,6 +161,22 @@ def build():
             add(f"| {r['constructorId']} | {r['median_gap_pct']:.2f} % | {r['equiv_ClA_deficit']:.2f} |")
         ours = next(r for r in b["teams"] if r["constructorId"].startswith("AURORA"))
         T("Concept within 2 % of the benchmark car", ours["median_gap_pct"] <= 2.0, f"{ours['median_gap_pct']:.2f} % off; needs about {ours['equiv_ClA_deficit']:.1f} more ClA")
+
+    cfile = ROOT / "results" / "cfd_baseline.json"
+    if cfile.exists():
+        c = json.loads(cfile.read_text())
+        lo = car_aero(car, "corner")
+        add("\n## CFD (OpenFOAM RANS, Corner Mode)\n")
+        add(f"{c['solver']}; {c['cells']:,} cells, half car, {c['speed_m_s'] * 3.6:.0f} km/h, moving ground and rotating wheels.\n")
+        add("| Component | ClA (CFD) | CdA (CFD) | ClA (low-order model) | CdA (low-order model) |\n|---|---|---|---|---|")
+        names = {"total": None, "frontWing": "front wing", "rearWing": "rear wing", "floor": "floor + diffuser"}
+        for k, v in c["components"].items():
+            m = names.get(k, "")
+            lo_cl = lo["ClA"] if k == "total" else (lo["parts"][m][1] if m else float("nan"))
+            lo_cd = lo["CdA"] if k == "total" else (lo["parts"][m][0] if m else float("nan"))
+            add(f"| {k} | {v['ClA']:.2f} | {v['CdA']:.2f} | {lo_cl:.2f} | {lo_cd:.2f} |")
+        t = c["components"]["total"]
+        add(f"\nCFD front balance {t['balance_front']:.3f}; force scatter over the last iterations +/-{t['ClA_std']:.3f} ClA.")
 
     head = ["\n## Sign-off sheet\n", "| Test | Result | Detail |", "|---|---|---|"]
     head += [f"| {n} | {'PASS' if ok else '**FAIL**'} | {d} |" for n, ok, d in tests]
