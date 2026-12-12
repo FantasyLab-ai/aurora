@@ -5,8 +5,8 @@ name: AURORA-27
 aero_anchor: v3            # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
-  XC: 1790         # rear of cockpit (XA + 1940; C2.3.5 allows 1830 .. 2030)
-  XPU: 2190        # ICE / survival cell mounting face (XC + 400 for the fuel cell; C2.3.6 minimum is 360)
+  XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
+  XPU: 2240        # ICE / survival cell mounting face (XC + 500: the race model needs a 105 litre fuel cell; C2.3.6 minimum is 360)
   XR: 3400         # rear axle
   XDIF: 3400       # final drive axis
   final_drive_z: 270
@@ -71,7 +71,9 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     le_z: 88                    # leading-edge height of the main element above Z = 0
     le_z_rise: 50               # the volume's floor rises from Z = 60 on the centreline to 115 at the tip
     le_x_inboard: -1236         # relative to XF; the leading edge follows RS-FW-SECTION outboard
-    corner:   [[240, 2.0, 0.06], [140, 9.0, 0.08], [100, 17.0, 0.08]]
+    corner:   [[240, 2.0, 0.06], [140, 16.0, 0.08], [100, 30.0, 0.08]]   # outboard flap angles
+    root_incidence_scale: 0.3   # flaps at 30 % angle on the centreline: CFD showed the wing's upwash costs the floor 0.24 ClA
+    root_blend: 0.6             # fraction of the half span over which the flaps reach full angle
     straight: [[240, 2.0, 0.06], [140, 1.0, 0.08], [100, 2.0, 0.08]]
     gap: 10                     # C3.10.1.k: 5 .. 15
     overlap: 12
@@ -145,6 +147,8 @@ brakes_thermal:
   disc_inner_dia_rear: 170
   disc_density: 1750           # carbon-carbon, kg/m3
   disc_cp: 1350                # J/kg K at operating temperature
+  duct_h_front: 125            # W/m2K at 180 km/h: front duct sized so discs stay under 1000 C at Budapest and Montreal
+  duct_h_rear: 95
   vent_fraction: 0.55          # share of disc volume removed by the radial cooling holes
 engine_parts:      # detail design values for f1car/engine_design.py
   intake_valve_dia: 33.5       # C5.4.13: 32.5 .. 34.5

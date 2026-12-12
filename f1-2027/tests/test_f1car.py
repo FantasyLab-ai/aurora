@@ -248,3 +248,22 @@ def test_fe_conrod_matches_hand_calc():
     for case in ("compression", "tension"):                           # equilibrium: mean shank stress = F / A
         assert r[case]["shank_axial_stress_MPa"] == pytest.approx(r[case]["hand_calc_MPa"], rel=0.02)
     assert r["compression"]["peak_von_mises_clear_of_bores_MPa"] > abs(r["compression"]["shank_axial_stress_MPa"])
+
+
+def test_race_model():
+    from f1car import ROOT
+    track = ROOT / "data" / "raw" / "tracks" / "Monza.csv"
+    if not track.exists():
+        pytest.skip("track maps not fetched")
+    from f1car.race import fuel, brakes
+    from f1car.dynamics import design_vehicle
+    from f1car.lapsim import load_track
+    from f1car.powertrain import Engine
+    car, regs = load_car(), load_regs()
+    t, veh, eng = load_track(track), design_vehicle(car, regs), Engine(car, regs)
+    f = fuel(t, veh, eng, car)
+    cap_kg_s = 3150 / 3600 / car["engine"]["fuel_lhv_MJ_kg"]
+    assert 0 < f["fuel_kg_lap"] <= cap_kg_s * f["lap_time"]               # cannot burn more than the flow cap allows
+    assert 0.5 < f["full_throttle_share"] < 0.9
+    b = brakes(t, veh, car, regs)
+    assert b["front"]["peak_C"] > b["rear"]["peak_C"] and b["front"]["peak_C"] < 1000

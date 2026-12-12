@@ -59,7 +59,13 @@ def wing_elements(w, mode, x0, nc=6, ns=14):
     z = w["le_z"] + w.get("le_z_rise", 0.0) * eta                       # follows the floor of the legal volume
     grids = []
     for chord, inc, camber in w[mode]:
-        twist = inc + (w.get("tip_incidence_scale", 1.0) - 1.0) * inc * eta if len(grids) else inc + 0 * eta
+        if len(grids):                                                   # flaps: spanwise loading distribution
+            root = w.get("root_incidence_scale", 1.0)                   # < 1 unloads the centre of the wing
+            t = np.clip(eta / w.get("root_blend", 0.6), 0, 1)
+            blend = root + (1 - root) * t * t * (3 - 2 * t)
+            twist = inc * blend * (1 + (w.get("tip_incidence_scale", 1.0) - 1.0) * eta)
+        else:
+            twist = inc + 0 * eta
         g = element_grid(le, z, chord, twist, camber, y, nc)
         grids.append(g)
         le = g[-1, :, 0] - w["overlap"]

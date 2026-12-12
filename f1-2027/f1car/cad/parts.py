@@ -157,7 +157,7 @@ def chassis_parts(car, rv):
             halo = halo.fuse(cyl(a, b, r)).fuse(cq.Solid.makeSphere(r, V(*b)))
     P["halo"] = (halo, C["ti"])
     P["roll_hoop_and_airbox"] = (loft([(XC + 5, 130, 660, 955), (XC + 300, 120, 640, 935)], p=2.5), C["carbon"])
-    P["fuel_cell"] = (loft([(XC + 30, 300, 110, 560), (XPU - 20, 290, 200, 560)], p=5.0), (0.3, 0.3, 0.1))
+    P["fuel_cell"] = (loft([(XC + 30, 300, 90, 570), (XC + 200, 300, 90, 570), (XPU - 20, 290, 190, 570)], p=5.0), (0.3, 0.3, 0.1))
     rad = box((0, 0, 0), (600, 38, 340)).rotate(V(0, 0, 0), V(0, 0, 1), 24).translate(V(1400, 330, 170))
     P["radiator_R"], P["radiator_L"] = (rad, C["alu"]), (mirror(rad), C["alu"])
     return P

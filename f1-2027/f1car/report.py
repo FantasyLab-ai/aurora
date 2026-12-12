@@ -171,6 +171,18 @@ def build():
         f"temperature rise per stop {bs['temp_rise_K']['front']:.0f} K front, {bs['temp_rise_K']['rear']:.0f} K rear.")
     T("Front disc temperature rise per stop below 500 K", bs["temp_rise_K"]["front"] < 500, f"{bs['temp_rise_K']['front']:.0f} K")
 
+    from . import race
+    rrows, fc = race.main()
+    add("\n## Race engineering (design-target car, 305 km)\n")
+    add("| Circuit | Lap s | Full throttle | Fuel kg/lap | Race fuel kg | Front disc C | Rear disc C | Radiator margin |\n|---|---|---|---|---|---|---|---|")
+    for r in rrows:
+        add(f"| {r['track']} | {r['lap_time']:.2f} | {100 * r['full_throttle_share']:.0f} % | {r['fuel_kg_lap']:.2f} | {r['race_fuel_kg']:.1f} | "
+            f"{r['front_disc_min_C']:.0f} to {r['front_disc_peak_C']:.0f} | {r['rear_disc_min_C']:.0f} to {r['rear_disc_peak_C']:.0f} | {r['cooling_margin']:.2f} |")
+    add(f"\nFuel is at qualifying pace with no lift-and-coast, so it is an upper bound. Largest load {fc['race_fuel_kg']:.1f} kg = {fc['litres']:.0f} litres; the fuel cell in the CAD holds {fc['cell_litres']:.0f} litres.")
+    T("Fuel cell holds a race distance of fuel", fc["cell_litres"] >= fc["litres"], f"{fc['cell_litres']:.0f} litres for {fc['litres']:.0f} needed")
+    T("Front discs stay below 1000 C through a lap", max(r["front_disc_peak_C"] for r in rrows) <= 1000, f"peak {max(r['front_disc_peak_C'] for r in rrows):.0f} C")
+    T("Radiators cover the lap-average heat rejection", min(r["cooling_margin"] for r in rrows) >= 1.0, f"lowest margin {min(r['cooling_margin'] for r in rrows):.2f}")
+
     # 10 straight line
     st = rigs.straight(car, regs)
     add("\n## Straight line\n")
