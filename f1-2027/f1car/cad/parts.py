@@ -304,6 +304,41 @@ def powertrain_parts(car, regs, with_block=True):
     return P
 
 
+def valvetrain_parts(car, regs):
+    """Valves, camshafts, injectors and spark plugs: four valves per cylinder at the regulated head
+    diameters (C5.4.13/14), stems of 5 mm (C5.4.12: >= 4.95), two camshafts per bank."""
+    P, g = {}, cranktrain(car, regs)[1]
+    ep = car["engine_parts"]
+    x0, sp, zc, deck, bore = g["x0"], g["spacing"], g["zc"], g["deck"], g["bore"]
+    s45 = math.sin(math.radians(45))
+    for bank, sgn in (("R", 1), ("L", -1)):
+        axis = np.array([0, sgn * s45, s45]); side = np.array([0, s45, -sgn * s45])     # side: towards the V (intake) for sgn..., see below
+        inward = -side * sgn                                                         # points into the V on both banks
+        for k in range(3):
+            xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
+            base = np.array([xc, 0, zc]) + axis * (deck + 2)
+            n = 2 * k + (1 if sgn > 0 else 2)
+            for kind, dia, sd, tilt in (("intake", ep["intake_valve_dia"], 1, 12), ("exhaust", ep["exhaust_valve_dia"], -1, -12)):
+                for j, dx in enumerate((-bore * 0.22, bore * 0.22)):
+                    t = math.radians(tilt)
+                    stem = axis * math.cos(t) + inward * math.sin(t)
+                    head = base + inward * sd * bore * 0.21 + np.array([dx, 0, 0])
+                    valve = cyl(head, head + stem * 3.0, dia / 2).fuse(cyl(head + stem * 3.0, head + stem * 78, 2.5))
+                    P[f"{kind}_valve_{n}{'ab'[j]}"] = (valve, C["ti"] if kind == "intake" else C["hot"])
+            plug = base + axis * 6
+            P[f"spark_plug_{n}"] = (cyl(plug, plug + axis * 70, 5.0), C["steel"])
+            inj = base + inward * bore * 0.42 + axis * 8
+            P[f"injector_{n}"] = (cyl(inj, inj + (axis * 0.8 + inward * 0.6) * 55, 6.0), C["copper"])
+        for kind, sd in (("intake", 1), ("exhaust", -1)):
+            c0 = np.array([0, 0, zc]) + axis * (deck + 92) + inward * sd * bore * 0.33
+            P[f"{kind}_camshaft_{bank}"] = (cyl((x0 - 5, c0[1], c0[2]), (x0 + 3 * sp + 5, c0[1], c0[2]), 11), C["steel"])
+    pump = np.array([x0 - 55, 75, zc - 30])
+    P["oil_pump_stack"] = (cyl(pump, pump + [0, 0, 0] + np.array([250, 0, 0]), 30), C["alu"])
+    P["water_pump"] = (cyl((x0 - 60, -80, zc - 20), (x0 + 20, -80, zc - 20), 34), C["alu"])
+    P["cam_drive_geartrain"] = (box((x0 - 40, -70, zc + 20), (x0 - 14, 70, zc + 260)), C["alu"])
+    return P
+
+
 def superellipse_x(x, half_w, z0, z1):
     return superellipse(x, half_w, z0, z1, p=4.0, n=24)
 
@@ -401,7 +436,7 @@ def all_parts(car=None, regs=None):
     rv = build_rv(car["datums"])
     G = {"aero": aero_parts(car, rv), "chassis": chassis_parts(car, rv),
          "suspension": {**corner_parts(car, regs, "front"), **corner_parts(car, regs, "rear")},
-         "powertrain": powertrain_parts(car, regs), "systems": systems_parts(car, regs),
+         "powertrain": {**powertrain_parts(car, regs), **valvetrain_parts(car, regs)}, "systems": systems_parts(car, regs),
          "fasteners": fastener_parts(car, regs)}
     return G
 
@@ -426,11 +461,12 @@ def main():
     render(flat("aero", "chassis", "suspension", "powertrain", "systems", "fasteners", skip=body + ("gearbox_case", "tyre_L", "rim_L", "front_tyre_R", "front_rim_R", "rear_tyre_R", "rear_rim_R")),
            img / "car_internals.png", views=(("bodywork and wheels removed", -62, 28),), title="AURORA-27 - what is under the bodywork")
     ct, _ = cranktrain(car, regs)
+    ct = {**ct, **valvetrain_parts(car, regs)}
     eng = powertrain_parts(car, regs, with_block=False)
     render([(s, c) for k, (s, c) in eng.items() if any(t in k for t in ("crank", "conrod", "piston", "gear", "shaft", "clutch", "turbo", "bevel", "final", "differential"))],
            img / "powertrain_rotating.png", views=(("cranktrain, turbo and gear stack", -70, 24), ("from above", -90, 80)), title="AURORA-27 - rotating assembly")
     render([(s, c) for k, (s, c) in ct.items()], img / "cranktrain.png", views=(("90-degree V6, three crank pins", -60, 25), ("end view", 0, 0)),
-           title="Cranktrain: 80 mm bore, 52.99 mm stroke, 120 mm rods")
+           title="Cranktrain and valvetrain: 80 mm bore, 52.99 mm stroke, 120 mm rods, four valves per cylinder")
     fr = [(s, c) for k, (s, c) in G["suspension"].items() if k.startswith("front") and k.endswith("_R") and "tyre" not in k]
     render(fr, img / "front_corner.png", views=(("front-right corner, tyre removed", -120, 18), ("from the front", 180, 4)), title="Front suspension, upright and brake")
     print(f"{n} parts -> out/aurora27_car.step; renders in docs/img/")
