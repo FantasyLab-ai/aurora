@@ -67,16 +67,30 @@ def write_stl(car, regs, path, parts=None, only=None):
     return n
 
 
-def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None):
+def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False):
     """only: tuple of component names to keep (component study), e.g. ("floor", "body").
     slab: (y0, y1) in metres - a thin slice between two symmetry planes (a 2-D-like section study
     with 50 mm base cells, so refinement levels reach 3 mm in the ground gap).
-    gap_level: refinement level of the under-floor box (default 5 for the car, 4 for a slab)."""
+    gap_level: refinement level of the under-floor box (default 5 for the car, 4 for a slab).
+    profile: closed [x, z] polygon in metres, ground frame - a clean 2-D section used instead of the CAD
+    (the CAD sliced thin leaves sealed pockets between floor and chassis that wreck the solve).
+    robust: first-order convection and low relaxation, for section studies with full-width blockage."""
     car, regs = car or load_car(), load_regs()
     case = ROOT / "cfd_runs" / name
     for d in ("system", "constant/triSurface", "0"):
         (case / d).mkdir(parents=True, exist_ok=True)
-    ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", only=only)
+    if profile:
+        P = np.array(profile, float)
+        with open(case / "constant/triSurface/car.stl", "w") as fh:
+            fh.write("solid body\n")
+            for (xa, za), (xb, zb) in zip(P, np.roll(P, -1, axis=0)):
+                q4 = [(xa, -0.2, za), (xb, -0.2, zb), (xb, 0.6, zb), (xa, 0.6, za)]
+                for tri in ((q4[0], q4[1], q4[2]), (q4[0], q4[2], q4[3])):
+                    fh.write("facet normal 0 0 0\n outer loop\n" + "".join(f"  vertex {v[0]:.6e} {v[1]:.6e} {v[2]:.6e}\n" for v in tri) + " endloop\nendfacet\n")
+            fh.write("endsolid body\n")
+        ntri, only = 2 * len(P), ("body",)
+    else:
+        ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", only=only)
     used = [r for r in REGIONS if not only or r in only]
     od, L = regs["assumptions"], car["datums"]["XR"] / 1e3
     rfw, rrw = od["tyre_od_front"]["value"] / 2e3, od["tyre_od_rear"]["value"] / 2e3
@@ -152,7 +166,7 @@ writeControl timeStep; writeInterval 100; purgeWrite 0; writeFormat binary; writ
     w("system/fvSchemes", "dictionary", "fvSchemes", """
 ddtSchemes { default steadyState; }
 gradSchemes { default Gauss linear; grad(U) cellLimited Gauss linear 1; }
-divSchemes { default none; div(phi,U) bounded Gauss linearUpwindV grad(U); div(phi,k) bounded Gauss upwind; div(phi,omega) bounded Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear; }
+divSchemes { default none; div(phi,U) bounded Gauss """ + ("upwind" if robust else "linearUpwindV grad(U)") + """; div(phi,k) bounded Gauss upwind; div(phi,omega) bounded Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear; }
 laplacianSchemes { default Gauss linear limited 0.5; }
 interpolationSchemes { default linear; }
 snGradSchemes { default limited 0.5; }
@@ -165,7 +179,7 @@ solvers
   "(U|k|omega)" { solver smoothSolver; smoother GaussSeidel; tolerance 1e-8; relTol 0.1; nSweeps 1; }
 }
 SIMPLE { nNonOrthogonalCorrectors 1; consistent no; }
-relaxationFactors { fields { p 0.3; } equations { U 0.7; k 0.5; omega 0.5; } }
+relaxationFactors { fields { p """ + ("0.2" if robust else "0.3") + """; } equations { U """ + ("0.5" if robust else "0.7") + """; k 0.4; omega 0.4; } }
 """)
     w("constant/transportProperties", "dictionary", "transportProperties", f"transportModel Newtonian; nu {NU};\n")
     w("constant/turbulenceProperties", "dictionary", "turbulenceProperties", "simulationType RAS; RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }\n")

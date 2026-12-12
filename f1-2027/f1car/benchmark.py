@@ -35,10 +35,11 @@ EXCLUDED = {
 }
 
 
-def qualifying_2026():
+def qualifying(season=2026):
+    """Best qualifying lap of each constructor at each circuit of a season, with gap to pole."""
     races = pd.read_csv(RAW / "f1db" / "f1db-races.csv")
     q = pd.read_csv(RAW / "f1db" / "f1db-races-qualifying-results.csv", low_memory=False)
-    races = races[races.year == 2026][["id", "circuitId", "courseLength"]]
+    races = races[races.year == season][["id", "circuitId", "courseLength"]]
     q = q.merge(races, left_on="raceId", right_on="id")
     q["best"] = q[["q1Millis", "q2Millis", "q3Millis"]].min(axis=1) / 1000.0
     team = q.groupby(["circuitId", "constructorId"], as_index=False)["best"].min()
@@ -72,8 +73,9 @@ def scaled_aero(base, ClA_c, CdA_c):
             "straight": dict(ClA=ClA_c * st["ClA"] / c["ClA"], CdA=CdA_c * st["CdA"] / c["CdA"], balance_front=st["balance_front"])}
 
 
-def calibrate(tracks, base_aero):
-    """Find the tyre grip and aero level with which the four-wheel model reproduces 2026 pole laps."""
+def calibrate(tracks, base_aero, RULES_2026=RULES_2026):
+    """Find the tyre grip and aero level with which the four-wheel model reproduces a season's pole laps
+    (the rules argument is that season's rule set)."""
     def veh(p, rules):
         return Vehicle(mu0=p[0], aero=scaled_aero(base_aero, p[1], p[2]), fuel_cap=rules.fuel_cap)
 
@@ -117,25 +119,36 @@ def concept_sensitivities(tracks, mu0, base_aero):
     return base, out
 
 
-def main():
-    q = qualifying_2026()
+SEASON_RULES = {2026: RULES_2026, 2027: RULES_2027}
+
+
+def main(season=2026):
+    """season: which year's qualifying to benchmark against.  The benchmark car is fitted under that
+    season's rules; our car always runs under 2027 rules.  Re-run tools/fetch_data.sh to pull new races."""
+    q = qualifying(season)
+    q = q[q.best.notna()]
+    if q.empty:
+        print(f"No {season} qualifying results in the results database yet - re-run tools/fetch_data.sh after the first race.")
+        return None
     tracks = usable_tracks(q)
+    season_rules = SEASON_RULES[season]
+    print(f"season {season}: {q.circuitId.nunique()} races with qualifying data, {len(tracks)} usable circuits")
     concept_aero = Vehicle().aero
-    p, veh, res = calibrate(tracks, REFERENCE_AERO)
-    print(f"benchmark (2026 pole) car in the four-wheel model: tyre mu0 = {p[0]:.3f}, ClA = {p[1]:.2f}, CdA = {p[2]:.2f} in Corner Mode")
+    p, veh, res = calibrate(tracks, REFERENCE_AERO, season_rules)
+    print(f"benchmark ({season} pole) car in the four-wheel model: tyre mu0 = {p[0]:.3f}, ClA = {p[1]:.2f}, CdA = {p[2]:.2f} in Corner Mode")
     print(f"AURORA-27 concept aero model:                      ClA = {concept_aero['corner']['ClA']:.2f}, "
           f"CdA = {concept_aero['corner']['CdA']:.2f}")
-    b26, b27 = veh(p, RULES_2026).limits(), veh(p, RULES_2027).limits()
+    b26, b27 = veh(p, season_rules).limits(), veh(p, RULES_2027).limits()
     ours = Vehicle(mu0=p[0], aero=concept_aero).limits()
     rows = []
     for name, (t, pole) in tracks.items():
-        a, b, c = lap(t, b26, RULES_2026), lap(t, b27, RULES_2027), lap(t, ours, RULES_2027)
+        a, b, c = lap(t, b26, season_rules), lap(t, b27, RULES_2027), lap(t, ours, RULES_2027)
         rows.append(dict(track=name, pole_2026=pole, sim_2026=a["time"], err_pct=res[name], bench_2027=b["time"],
                          aurora_2027=c["time"], gap_pct=100 * (c["time"] / b["time"] - 1),
                          vmax_bench=b["vmax_kph"], vmax_aurora=c["vmax_kph"]))
     df = pd.DataFrame(rows)
     print(df.round(2).to_string(index=False))
-    print(f"\nmodel error vs 2026 pole: mean |err| = {df.err_pct.abs().mean():.2f} %, worst {df.err_pct.abs().max():.2f} % "
+    print(f"\nmodel error vs {season} pole: mean |err| = {df.err_pct.abs().mean():.2f} %, worst {df.err_pct.abs().max():.2f} % "
           f"over {len(df)} circuits (excluded: {', '.join(EXCLUDED)})")
     our_gap = float(df.gap_pct.median())
 
@@ -153,10 +166,10 @@ def main():
     print("simulated gap to the benchmark car under 2027 rules (assumes the 2026 gaps carry over):")
     print(tbl.round(2).to_string())
 
-    out = ROOT / "results" / "benchmark_2026.json"
+    out = ROOT / "results" / f"benchmark_{season}.json"
     out.write_text(json.dumps(dict(
-        source="F1DB (CC BY 4.0) qualifying results 2026; TUMFTM racetrack-database (LGPL-3.0) track maps",
-        benchmark_car=dict(mu0=p[0], ClA_corner=p[1], CdA_corner=p[2]),
+        source=f"F1DB (CC BY 4.0) qualifying results {season}; TUMFTM racetrack-database (LGPL-3.0) track maps",
+        season=season, benchmark_car=dict(mu0=p[0], ClA_corner=p[1], CdA_corner=p[2]),
         concept_aero={m: {k: float(x) for k, x in a.items()} for m, a in concept_aero.items()},
         tracks=df.round(3).to_dict("records"), sensitivities_s={k: round(v, 4) for k, v in sens.items()},
         mean_lap_s=base, excluded=EXCLUDED, teams=tbl.round(3).reset_index().to_dict("records")), indent=1))
@@ -165,4 +178,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    main(int(sys.argv[1]) if len(sys.argv) > 1 else 2026)
