@@ -75,7 +75,7 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     root_incidence_scale: 0.3   # flaps at 30 % angle on the centreline: CFD showed the wing's upwash costs the floor 0.24 ClA
     root_blend: 0.6             # fraction of the half span over which the flaps reach full angle
     straight: [[240, 2.0, 0.06], [140, 1.0, 0.08], [100, 2.0, 0.08]]
-    gap: 10                     # C3.10.1.k: 5 .. 15
+    gap: 14                     # C3.10.1.k: 5 .. 15 (10 mm was only 2-3 CFD cells wide and made the solve diverge)
     overlap: 12
   rear:
     half_span: 570
@@ -85,7 +85,7 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     le_x: 180                   # relative to XR
     corner:   [[260, 5.0, 0.08], [160, 25.0, 0.10]]
     straight: [[260, 5.0, 0.08], [160, 3.0, 0.10]]
-    gap: 10                     # C3.11.1.g: 8 .. 12
+    gap: 11.5                   # C3.11.1.g: 8 .. 12
     overlap: 12
 floor:
   flat_start_x: 730             # relative to XF

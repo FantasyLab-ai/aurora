@@ -21,7 +21,7 @@ REGIONS = {"frontWing": ("front_wing",), "rearWing": ("rear_wing",), "floor": ("
            "frontWheel": ("front_tyre", "front_rim"), "rearWheel": ("rear_tyre", "rear_rim"),
            "body": ()}             # everything else that is wetted
 SKIP = ("fuel_cell", "radiator", "brake", "axle", "upright")   # inside bodywork or inside the wheel
-LEVELS = {"frontWing": (6, 6), "rearWing": (6, 6), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "body": (4, 5)}
+LEVELS = {"frontWing": (6, 7), "rearWing": (6, 7), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "body": (4, 5)}
 
 HEAD = """FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}
 """

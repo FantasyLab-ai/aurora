@@ -131,7 +131,7 @@ def aero_parts(car, rv):
     # sidepods: slim, with a top that rises gently to the radiator and then falls away (CFD showed the old
     # broad convex top carried most of the body lift)
     st = [(1310, 130, 190, 455), (1700, 142, 170, 545), (2050, 135, 150, 555), (2300, 115, 120, 465), (2900, 72, 90, 265), (3250, 40, 80, 170)]
-    yoff = [535, 528, 495, 428, 300, 220]
+    yoff = [505, 498, 468, 410, 300, 220]          # blended into the chassis side: a thin channel between the two meshed badly
     for sgn, tag in ((1, "R"), (-1, "L")):
         sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo) for (x, hw_, z0, z1), yo in zip(st, yoff)], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
