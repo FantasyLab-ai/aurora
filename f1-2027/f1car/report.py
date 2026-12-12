@@ -246,7 +246,8 @@ def build():
         comps = ["frontWing", "rearWing", "floor", "body", "frontWheel", "rearWheel", "total"]
         add("| Component | " + " | ".join(f"{r['case']}: ClA | {r['case']}: CdA" for r in runs) + " |\n|---|" + "---|---|" * len(runs))
         for cn in comps:
-            add(f"| {cn} | " + " | ".join(f"{r['components'][cn]['ClA']:.2f} | {r['components'][cn]['CdA']:.2f}" for r in runs) + " |")
+            cell = lambda r: f"{r['components'][cn]['ClA']:.2f} | {r['components'][cn]['CdA']:.2f}" if cn in r["components"] else "- | -"
+            add(f"| {cn} | " + " | ".join(cell(r) for r in runs) + " |")
         for r in runs:
             t = r["components"]["total"]
             add(f"\n**{r['case']}**: {r['cells']:,} cells, {r['iterations']} iterations, front balance {t['balance_front']:.2f}, "
