@@ -117,6 +117,8 @@ def aero_parts(car, rv):
     inner_board = prism_xy([(655, 800), (750, 800), (1350, 710), (1350, 716), (750, 806), (655, 806)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
     foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, 56).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
+        if nm in car["floor"].get("devices_off", ()):
+            continue
         P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
     # floor devices in their own legal volumes: leading-edge vane, diffuser fences, sidewall and corner
     led = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
