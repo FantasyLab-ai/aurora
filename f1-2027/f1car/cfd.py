@@ -67,13 +67,15 @@ def write_stl(car, regs, path, parts=None, only=None):
     return n
 
 
-def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False):
+def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False, hull_level=None):
     """only: tuple of component names to keep (component study), e.g. ("floor", "body").
     slab: (y0, y1) in metres - a thin slice between two symmetry planes (a 2-D-like section study
     with 50 mm base cells, so refinement levels reach 3 mm in the ground gap).
     gap_level: refinement level of the under-floor box (default 5 for the car, 4 for a slab).
     profile: closed [x, z] polygon in metres, ground frame - a clean 2-D section used instead of the CAD
     (the CAD sliced thin leaves sealed pockets between floor and chassis that wreck the solve).
+    hull_level: finer refinement level for the lowest 50 mm under the central hull (y < 0.45 m), where the
+    ground gap is only 25-40 mm; None leaves it at gap_level.
     robust: first-order convection and low relaxation, for section studies with full-width blockage."""
     car, regs = car or load_car(), load_regs()
     case = ROOT / "cfd_runs" / name
@@ -133,12 +135,13 @@ geometry
   nearBox  {{ type searchableBox; min (-1.6 0 0); max ({L + 1.1:.2f} 1.15 1.15); }}
   wakeBox  {{ type searchableBox; min ({L + 1.1:.2f} 0 0); max ({L + 5.0:.2f} 1.3 1.3); }}
   underBox {{ type searchableBox; min (0.55 0 0); max ({L + 0.45:.2f} 0.80 0.10); }}
+  hullBox  {{ type searchableBox; min (0.55 0 0); max ({L + 0.45:.2f} 0.45 0.05); }}
   fwBox    {{ type searchableBox; min (-1.35 0 0); max (-0.35 0.72 0.40); }}
   rwBox    {{ type searchableBox; min ({L + 0.05:.2f} 0 0.60); max ({L + 0.80:.2f} 0.62 1.05); }}
 }}
 castellatedMeshControls
 {{
-  maxLocalCells 1500000; maxGlobalCells 3500000; minRefinementCells 10; maxLoadUnbalance 0.10; nCellsBetweenLevels 3;
+  maxLocalCells 3000000; maxGlobalCells 7000000; minRefinementCells 10; maxLoadUnbalance 0.10; nCellsBetweenLevels 3;
   features (); resolveFeatureAngle 30; allowFreeStandingZoneFaces true;
   refinementSurfaces {{ car {{ level (4 5); patchInfo {{ type wall; }} regions {{
 {surf}
@@ -148,6 +151,7 @@ castellatedMeshControls
     nearBox  {{ mode inside; levels ((1E15 {lv["near"]})); }}
     wakeBox  {{ mode inside; levels ((1E15 {lv["wake"]})); }}
     underBox {{ mode inside; levels ((1E15 {lv["under"]})); }}
+    hullBox  {{ mode inside; levels ((1E15 {hull_level or lv["under"]})); }}
     fwBox    {{ mode inside; levels ((1E15 {lv["wing"]})); }}
     rwBox    {{ mode inside; levels ((1E15 {lv["wing"]})); }}
   }}
