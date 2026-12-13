@@ -115,9 +115,15 @@ def aero_parts(car, rv):
     # away from the floor inlet
     board = prism_xy([(660, 884), (825, 884), (1350, 744), (1350, 750), (825, 890), (660, 890)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
     inner_board = prism_xy([(655, 800), (750, 800), (1350, 710), (1350, 716), (750, 806), (655, 806)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
+    if "board_vanes" in car["floor"]:                 # optional: thin vanes [[x0, y0], [x1, y1]] replacing the two boards
+        vs = None
+        for (x0, y0), (x1, y1) in car["floor"]["board_vanes"]:
+            v = prism_xy([(x0, y0), (x1, y1), (x1, y1 + 6), (x0, y0 + 6)], 70, 450)
+            vs = v if vs is None else vs.fuse(v)
+        board, inner_board = vs.intersect(rv["RV-FLOOR-BOARD"]), None
     foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, 56).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
-        if nm in car["floor"].get("devices_off", ()):
+        if sh is None or nm in car["floor"].get("devices_off", ()):
             continue
         P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
     # floor devices in their own legal volumes: leading-edge vane, diffuser fences, sidewall and corner
