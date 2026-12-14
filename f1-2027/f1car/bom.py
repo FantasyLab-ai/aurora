@@ -35,7 +35,7 @@ RULES = [
     ("floor_sidewall", "CFRP", "solid", 1.0, "floor"), ("floor_corner", "CFRP", "solid", 1.0, "floor"), ("floor_foot", "CFRP", "solid", 1.0, "floor"), ("floor", "CFRP", "skin", 1.6, "floor"), ("diffuser_fence", "CFRP", "solid", 1.0, "floor"),
     ("sidepod", "CFRP", "skin", 1.1, "sidepods"), ("engine_cover", "CFRP", "skin", 1.1, "sidepods"), ("lower_engine_cover", "CFRP", "skin", 1.1, "sidepods"),
     ("nose", "CFRP", "skin", 3.2, "front impact"), ("survival_cell", "CFRP sandwich", "skin", 7.0, "survival cell"),
-    ("roll_hoop", "CFRP", "skin", 5.0, "survival cell"), ("halo", "Ti-6Al-4V", "fixed", 7.0, "halo"),
+    ("roll_hoop", "CFRP", "skin", 5.0, "survival cell"), ("headrest", "CFRP", "skin", 2.0, "survival cell"), ("halo", "Ti-6Al-4V", "fixed", 7.0, "halo"),
     ("fuel_cell", "aramid bladder", "skin", 1.2, "fuel cell"), ("radiator", "aluminium core", "solid", 0.22, "radiators"),
     ("wishbone", "CFRP", "tube", "wishbone_tube", "wishbones"), ("tie_rod", "CFRP", "tube", "rod_tube", "wishbones"), ("toe_link", "CFRP", "tube", "rod_tube", "wishbones"),
     ("pushrod", "CFRP", "tube", "rod_tube", "wishbones"), ("pullrod", "CFRP", "tube", "rod_tube", "wishbones"),

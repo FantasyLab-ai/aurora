@@ -33,8 +33,10 @@ def write_stl(car, regs, path, parts=None, only=None):
     rf, rr, L = car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"], car["datums"]["XR"]
     od = regs["assumptions"]
     groups = {k: [] for k in REGIONS}
-    for grp in ("aero", "chassis", "suspension"):
-        for name, (shape, _) in G[grp].items():
+    items = [kv for grp in ("aero", "chassis", "suspension") for kv in G[grp].items()]
+    items += [("driver", G["systems"]["driver"])]                        # the helmet sits in the airstream ahead of the airbox
+    if True:
+        for name, (shape, _) in items:
             if name.endswith("_L") or any(s in name for s in SKIP):
                 continue
             reg = next((r for r, keys in REGIONS.items() if any(name.startswith(k) for k in keys)), "body")
