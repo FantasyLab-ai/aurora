@@ -220,7 +220,7 @@ async function pollJobs() {
   drawLive();
   const running = jobs.filter(j => j.status === "running");
   const nrun = running.length + ACT.runs.filter(r => !running.some(j => j.title.endsWith(" " + r.name))).length;
-  $("#sidefoot").innerHTML = (nrun ? pill("run", `${nrun} job${nrun > 1 ? "s" : ""} running`) : "") + (STATIC ? `<p style="margin:10px 0 0">Snapshot of ${new Date(S.snapshot * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. Runs are started from the project session.</p>` : "");
+  $("#sidefoot").innerHTML = (nrun ? pill("run", `${nrun} job${nrun > 1 ? "s" : ""} running`) : "") + (STATIC ? `<p style="margin:10px 0 8px">Data as of ${new Date(ACT.at * 1000).toLocaleTimeString([], { timeStyle: "short" })} (${ago(ACT.at)}). Checks for new data every minute.</p><button class="btn ghost" id="refresh">Refresh now</button>` : "");
   const host = $("#jobs");
   if (host && jobs.length) {
     const open = new Set([...host.querySelectorAll("details[open]")].map(d => d.dataset.id));
@@ -228,18 +228,23 @@ async function pollJobs() {
       <span class="row">${pill(j.status === "running" ? "run" : j.status === "done" ? "good" : "critical", j.status === "running" ? "Running" : j.status === "done" ? "Done" : j.status === "stopped" ? "Stopped" : "Failed")}${j.status === "running" ? `<button class="btn ghost" data-stop="${j.id}">Stop</button>` : ""}</span></summary><pre class="log">${esc(j.tail) || "(no output yet)"}</pre></details>`).join("");
     host.querySelectorAll("details[open] pre").forEach(p => (p.scrollTop = p.scrollHeight));
   }
+  if (STATIC && lastAt && ACT.at !== lastAt) { await load(); if (view !== "car") render(); }      // a newer snapshot was published
+  lastAt = ACT.at;
   if (wasRunning && !running.length) { await load(); if (view !== "run" && view !== "car") render(); }
   wasRunning = running.length > 0;
   const live = running.length || ACT.runs.length;
   jobTimer = setTimeout(pollJobs, STATIC ? 60000 : live ? 3000 : 10000);
 }
 
+const ago = t => { const m = Math.round((Date.now() / 1000 - t) / 60); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : `${Math.round(m / 60)} h ago`; };
+let lastAt = 0;
+document.addEventListener("click", async e => { if (e.target.id === "refresh") { e.target.textContent = "Refreshing…"; const before = ACT.at; await load(); await pollJobs(); if (ACT.at === before) location.reload(); else if (view !== "car") render(); } });
 // Live CFD runs, however they were started
 const dur = s => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
 function drawLive() {
   document.querySelectorAll(".live").forEach(host => {
     if (!ACT.runs.length) { host.innerHTML = host.dataset.empty ? `<div class="card"><h2>Running now</h2><p class="muted" style="margin:0">No CFD case is running.</p></div>` : ""; return; }
-    host.innerHTML = `<div class="card"><div class="row sp"><h2>Running now</h2><span class="muted">${STATIC ? "as of " + new Date(ACT.at * 1000).toLocaleTimeString([], { timeStyle: "short" }) : "live"}</span></div>${ACT.runs.map(r => `
+    host.innerHTML = `<div class="card"><div class="row sp"><h2>Running now</h2><span class="muted">${STATIC ? "as of " + new Date(ACT.at * 1000).toLocaleTimeString([], { timeStyle: "short" }) + ", " + ago(ACT.at) : "live"}</span></div>${ACT.runs.map(r => `
       <div class="run"><div class="row sp"><span><b>CFD case ${esc(r.name)}</b> <span class="muted">${r.stage === "meshing" ? "meshing" : `iteration ${r.iteration} of ${r.total}`} · started ${new Date(r.started * 1000).toLocaleTimeString([], { timeStyle: "short" })}${r.eta_s ? ` · about ${dur(r.eta_s)} left` : ""}</span></span>${pill("run", Math.round(r.progress * 100) + " %")}</div>
       <div class="bar"><i style="width:${r.progress * 100}%"></i></div>
       ${Object.keys(r.history).length ? `<div class="muted" style="margin-top:6px">Total ClA so far: ${Object.entries(r.history).map(([k, v]) => `<span class="step">${k}: <b>${f(v, 3)}</b></span>`).join(" ")}</div>` : ""}</div>`).join("")}</div>`;
