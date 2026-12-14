@@ -309,9 +309,14 @@ def results(name="baseline"):
     """Force history at every saved iteration, and the final breakdown -> results/cfd_<name>.json"""
     case = ROOT / "cfd_runs" / name
     times = sorted(int(p.name) for p in (case / "processor0").iterdir() if p.name.isdigit() and int(p.name) > 0)
-    hist = {t: forces(case, t)["total"] for t in times}
-    final = forces(case, times[-1])
-    tail = [hist[t]["ClA"] for t in times[-3:]]
+    every = {t: forces(case, t) for t in times}
+    hist = {t: f["total"] for t, f in every.items()}
+    last = every[times[-1]]
+    # headline numbers are the mean over the samples of the last 200 iterations (one sample for runs saved every 100)
+    win = [t for t in times if t >= times[-1] - 200 and t >= 450] or times[-1:]
+    final = {k: {q: float(np.mean([every[t][k][q] for t in win])) for q in last[k]} for k in last}
+    final["total"]["balance_front"] = final["total"]["ClA_front_axle"] / final["total"]["ClA"]
+    tail = [hist[t]["ClA"] for t in (win if len(win) >= 3 else times[-3:])]
     cm = case / "log.checkMesh"
     cells = next((int(l.split()[-1]) for l in cm.read_text().splitlines() if l.strip().startswith("cells:")), None) if cm.exists() else None
     wet = sum(v["wetted_area_m2"] for k, v in final.items() if k != "total")
@@ -319,7 +324,8 @@ def results(name="baseline"):
                skin_friction_CdA=0.0030 * wet,      # flat-plate turbulent estimate; the wall-function mesh cannot resolve it
                solver="simpleFoam, k-omega SST, wall functions, no prism layers; pressure forces only (no skin friction)",
                history={str(t): dict(ClA=h["ClA"], CdA=h["CdA"]) for t, h in hist.items()},
-               ClA_spread_last3=float(max(tail) - min(tail)), components=final)
+               ClA_spread_last3=float(max(tail) - min(tail)), samples=len(win), ClA_std=float(np.std([hist[t]["ClA"] for t in win])),
+               last_step=last, components=final)
     (ROOT / "results" / f"cfd_{name}.json").write_text(json.dumps(res, indent=1))
     return res
 

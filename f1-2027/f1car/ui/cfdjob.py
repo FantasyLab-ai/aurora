@@ -16,7 +16,7 @@ def main(name, regions="all", rf=25, rr=42):
     subprocess.run(["bash", str(case / "Allrun2")], check=True)
     subprocess.run([sys.executable, "-m", "f1car.cfd", "results", name], check=True, cwd=ROOT)
     subprocess.run([sys.executable, "-m", "f1car.cfd_viz", name], check=True, cwd=ROOT)
-    subprocess.run(f"rm -rf {case}/processor*/[1-5]00", shell=True)
+    subprocess.run(f"rm -rf {case}/processor*/[1-5][0-9][0-9] {case}/processor*/6[0-4][0-9]", shell=True)   # keep 0 and the last step
 
 
 if __name__ == "__main__":
