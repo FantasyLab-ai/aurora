@@ -34,7 +34,7 @@ def write_stl(car, regs, path, parts=None, only=None):
     od = regs["assumptions"]
     groups = {k: [] for k in REGIONS}
     items = [kv for grp in ("aero", "chassis", "suspension") for kv in G[grp].items()]
-    items += [("driver", G["systems"]["driver"])]                        # the helmet sits in the airstream ahead of the airbox
+    items += [("driver", G["systems"]["driver"])] if "driver" in G.get("systems", {}) else []                        # the helmet sits in the airstream ahead of the airbox
     if True:
         for name, (shape, _) in items:
             if name.endswith("_L") or any(s in name for s in SKIP):
@@ -69,7 +69,7 @@ def write_stl(car, regs, path, parts=None, only=None):
     return n
 
 
-def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False, hull_level=None):
+def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False, hull_level=None, parts=None):
     """only: tuple of component names to keep (component study), e.g. ("floor", "body").
     slab: (y0, y1) in metres - a thin slice between two symmetry planes (a 2-D-like section study
     with 50 mm base cells, so refinement levels reach 3 mm in the ground gap).
@@ -94,7 +94,7 @@ def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, g
             fh.write("endsolid body\n")
         ntri, only = 2 * len(P), ("body",)
     else:
-        ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", only=only)
+        ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", parts=parts, only=only)
     used = [r for r in REGIONS if not only or r in only]
     od, L = regs["assumptions"], car["datums"]["XR"] / 1e3
     rfw, rrw = od["tyre_od_front"]["value"] / 2e3, od["tyre_od_rear"]["value"] / 2e3

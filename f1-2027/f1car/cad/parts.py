@@ -147,10 +147,9 @@ def aero_parts(car, rv):
     for sgn, tag in ((1, "R"), (-1, "L")):
         sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo) for (x, hw_, z0, z1), yo in zip(st, yoff)], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
-    # top follows the legal roof line (18.6 deg) just inside it: CFD showed the old 28 deg drop behind the airbox
-    # separated and left the rear wing in dead air
-    cover = loft([(XC + 20, 165, 420, 955), (XC + 320, 150, 380, 950), (XC + 700, 120, 300, 890), (XC + 1000, 100, 260, 790),
-                  (XR - 500, 90, 230, 735), (XR - 60, 50, 220, 590)])
+    # slim, low tail. A taller cover on the legal roof line (18.6 deg) fed the rear wing better behind the body alone
+    # (0.21 -> 0.32) but the full car lost 0.14 with it (CFD v17 against v9), so it was not adopted.
+    cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 150, 380, 900), (XC + 700, 125, 300, 690), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])
     P["engine_cover"] = (cover, C["body"])
     lower = loft([(XC + 20, 290, 76, 430), (XC + 700, 230, 76, 330), (XR - 500, 170, 76, 260), (XR - 60, 110, 150, 300)], p=4.0)
     P["lower_engine_cover"] = (lower, C["carbon"])
@@ -176,7 +175,7 @@ def chassis_parts(car, rv):
         for a, b in zip(pts, pts[1:]):
             halo = halo.fuse(cyl(a, b, r)).fuse(cq.Solid.makeSphere(r, V(*b)))
     P["halo"] = (halo, C["ti"])
-    P["roll_hoop_and_airbox"] = (loft([(XC + 5, 55, 770, 900), (XC + 70, 115, 690, 950), (XC + 300, 120, 640, 945)], p=2.5), C["carbon"])
+    P["roll_hoop_and_airbox"] = (loft([(XC + 5, 130, 660, 955), (XC + 300, 120, 640, 935)], p=2.5), C["carbon"])
     P["headrest"] = (loft([(XC - 120, 150, 560, 765), (XC + 10, 140, 600, 768)], p=2.5), C["carbon"])
     P["fuel_cell"] = (loft([(XC + 30, 300, 90, 570), (XC + 200, 300, 90, 570), (XPU - 20, 290, 190, 570)], p=5.0), (0.3, 0.3, 0.1))
     rad = box((0, 0, 0), (600, 38, 340)).rotate(V(0, 0, 0), V(0, 0, 1), 24).translate(V(1400, 330, 170))
