@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-14",
+  "weak": [
+    {"area": "Downforce", "level": "critical", "text": "The full car makes about 0.5 ClA in CFD against about 5.3 for the benchmark car. This one number is nearly all of the lap-time gap."},
+    {"area": "Floor on the car", "level": "critical", "text": "The floor makes 1.1 alone, 0.5 behind the front wheels and about 0.2 on the full car. Front wheel and front wing wakes are not being steered away from the floor inlet."},
+    {"area": "Rear wing installation", "level": "serious", "text": "0.75 alone, about 0.25 on the car. The body sends slow, rising air to the wing. The legal wing box (135 mm tall) leaves no room for more wing angle."},
+    {"area": "Wheels and body lift", "level": "serious", "text": "Exposed wheels and the upper body together carry about 0.9 of lift. No wheel bodywork, brake-duct winglets or sidepod undercut have been developed."},
+    {"area": "CFD fidelity", "level": "serious", "text": "Steady RANS with wall functions, no prism layers, 2 to 4 million cells, half car, scatter of about 0.07 ClA. A team runs 100 million cells or more with resolved boundary layers and checks against a wind tunnel."},
+    {"area": "Drag", "level": "warning", "text": "CdA about 1.2 against 1.06 for the benchmark, with a tenth of its downforce."},
+    {"area": "Structures", "level": "warning", "text": "Only the connecting rod has a finite-element model. Survival cell, uprights, wishbones, wings and gearbox case are sized by hand calculations."}
+  ],
+  "untested": [
+    {"area": "Aerodynamics", "items": ["Yaw, steer and roll sweeps (cornering condition)", "Ride-height and rake map from CFD rather than the low-order model", "Straight Mode (wings open) in CFD", "Tyre deformation and contact-patch squirt", "Cooling flow through radiators and brake ducts", "Transient (DES) runs and wake of a car ahead", "Mesh-convergence study and wind-tunnel correlation"]},
+    {"area": "Structures and safety", "items": ["FIA static load and impact tests on the survival cell, nose, side and rear structures", "Roll hoop and halo load cases", "Wing and floor deflection tests (C3.15)", "Composite laminate design: ply books, failure indices", "Fatigue of suspension and uprights over a duty cycle", "Harness anchors to FIA 8853-2016 (assumed load today)"]},
+    {"area": "Vehicle dynamics", "items": ["Tyre model fitted to real tyre data, with thermal and wear states", "Transient handling: step steer, lane change, kerb strikes", "Driver-in-the-loop and set-up optimisation per circuit", "Damper and heave-spring tuning against the aero map", "Differential, brake migration and energy-deployment maps"]},
+    {"area": "Power unit", "items": ["1D gas dynamics and combustion model against dyno data", "Thermal model of pistons, valves and turbocharger", "Crankshaft torsional vibration", "Valve-train dynamics at the rev limit", "Battery thermal and degradation model", "Gearbox casing stiffness and shift dynamics"]},
+    {"area": "Systems and reliability", "items": ["Hydraulic and electrical system sizing beyond mass and layout", "Thermal survey of the whole car in traffic and hot races", "Failure modes and effects analysis, part lifing", "Tolerance stack-ups and assembly checks", "Manufacturing drawings and inspection plans"]}
+  ]
+}

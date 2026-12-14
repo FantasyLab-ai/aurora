@@ -31,6 +31,21 @@ Each model also runs on its own: `f1car.compliance`, `.massbudget`, `.powertrain
 `.aero`, `.dynamics`, `.suspension`, `.loads`, `.rigs`, `.joints.register`, `.section`.
 CFD needs OpenFOAM v1912 or later on the path; everything else is Python.
 
+## Engineering console
+
+A local web app to view everything and to start tests, analyses and simulations:
+
+```
+tools/fetch_ui_vendor.sh      # once: fetches three.js for the 3D view (not committed)
+python -m f1car.ui.mesh       # once, and after geometry changes: builds the 3D model
+python -m f1car.ui            # then open http://localhost:8027
+```
+
+Pages: overview, benchmark against the grid, aerodynamics (every CFD case with pictures and convergence), 3D car
+(every CAD part, by system, with see-through and exploded views), sign-off tests, parts and bolted joints,
+weak points and untested areas, and a run page that starts jobs and shows their logs. The server listens on
+localhost only and can start only the jobs listed in `f1car/ui/__main__.py`.
+
 ## What is here
 
 | Path | What it is |

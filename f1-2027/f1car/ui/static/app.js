@@ -1,0 +1,296 @@
+// AURORA-27 engineering console. No build step: plain ES modules, SVG charts drawn by hand, three.js for the 3D view.
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const f = (x, d = 2) => (x == null || isNaN(x) ? "–" : Number(x).toFixed(d));
+const lapt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}`;
+const C = { s1: "var(--series-1)", s2: "var(--series-2)", n: "var(--neutral)" };
+let S = null, GAPS = null, view = location.hash.slice(1) || "overview", sel = {};
+
+const VIEWS = [["overview", "Overview"], ["benchmark", "Benchmark"], ["aero", "Aerodynamics"], ["car", "3D car"], ["tests", "Sign-off tests"], ["parts", "Parts and joints"], ["gaps", "Weak points"], ["run", "Run"]];
+
+// ---------------------------------------------------------------- tooltip
+const tip = $("#tip");
+function hover(el, html) {
+  el.addEventListener("mousemove", e => { tip.hidden = false; tip.innerHTML = html; tip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; tip.style.top = e.clientY + 14 + "px"; });
+  el.addEventListener("mouseleave", () => (tip.hidden = true));
+}
+const svgEl = (tag, attrs = {}, text) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; return e; };
+
+// ---------------------------------------------------------------- charts
+// Horizontal bars from a zero baseline; rows: {label, value, color, tip, text}
+function hbar(host, rows, { unit = "", digits = 2, labelW = 150, rowH = 26 } = {}) {
+  const W = Math.max(host.clientWidth || 600, 320), H = rows.length * rowH + 8;
+  const lo = Math.min(0, ...rows.map(r => r.value)), hi = Math.max(0, ...rows.map(r => r.value));
+  const x0 = labelW, x1 = W - 64, sx = v => x0 + (v - lo) / (hi - lo || 1) * (x1 - x0);
+  const svg = svgEl("svg", { width: W, height: H, role: "img" });
+  svg.append(svgEl("line", { x1: sx(0), x2: sx(0), y1: 0, y2: H, class: "grid-l" }));
+  rows.forEach((r, i) => {
+    const y = i * rowH + 5, h = rowH - 10, a = sx(Math.min(0, r.value)), b = sx(Math.max(0, r.value));
+    svg.append(svgEl("text", { x: x0 - 10, y: y + h / 2 + 4, "text-anchor": "end" }, r.label));
+    const bar = svgEl("rect", { x: a, y, width: Math.max(b - a, 1.5), height: h, rx: 4, fill: r.color || C.s1 });
+    const hit = svgEl("rect", { x: 0, y: y - 5, width: W, height: rowH, fill: "transparent" });
+    svg.append(bar, svgEl("text", { x: (r.value < 0 ? sx(0) : b) + 6, y: y + h / 2 + 4, class: "val", "text-anchor": "start" }, r.text ?? f(r.value, digits) + unit), hit);
+    hover(hit, r.tip || `<b>${esc(r.label)}</b>${f(r.value, digits)}${unit}`);
+  });
+  host.replaceChildren(svg);
+}
+// One line with markers; pts: {label, value, tip}
+function line(host, pts, { digits = 2, height = 220, color = C.s1, ref } = {}) {
+  const W = Math.max(host.clientWidth || 600, 320), H = height, m = { l: 44, r: 18, t: 12, b: 34 };
+  const vals = pts.map(p => p.value).concat(ref ? [ref.value] : []);
+  let lo = Math.min(...vals), hi = Math.max(...vals); const pad = (hi - lo || 1) * 0.15; lo -= pad; hi += pad;
+  const sx = i => m.l + (pts.length < 2 ? 0.5 : i / (pts.length - 1)) * (W - m.l - m.r), sy = v => H - m.b - (v - lo) / (hi - lo) * (H - m.t - m.b);
+  const svg = svgEl("svg", { width: W, height: H, role: "img" });
+  for (let k = 0; k <= 4; k++) { const v = lo + (hi - lo) * k / 4; svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(v), y2: sy(v), class: "grid-l" }), svgEl("text", { x: m.l - 8, y: sy(v) + 4, "text-anchor": "end" }, f(v, digits))); }
+  if (ref) svg.append(svgEl("line", { x1: m.l, x2: W - m.r, y1: sy(ref.value), y2: sy(ref.value), stroke: "var(--text-faint)", "stroke-dasharray": "4 4" }), svgEl("text", { x: W - m.r, y: sy(ref.value) - 6, "text-anchor": "end" }, ref.label));
+  svg.append(svgEl("polyline", { points: pts.map((p, i) => `${sx(i)},${sy(p.value)}`).join(" "), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round" }));
+  const every = Math.ceil(pts.length / 12);
+  pts.forEach((p, i) => {
+    svg.append(svgEl("circle", { cx: sx(i), cy: sy(p.value), r: 4, fill: color, stroke: "var(--surface-1)", "stroke-width": 2 }));
+    if (i % every === 0 || i === pts.length - 1) svg.append(svgEl("text", { x: sx(i), y: H - 12, "text-anchor": "middle" }, p.label));
+    const hit = svgEl("rect", { x: sx(i) - 14, y: 0, width: 28, height: H, fill: "transparent" });
+    svg.append(hit); hover(hit, p.tip || `<b>${esc(p.label)}</b>${f(p.value, digits)}`);
+  });
+  svg.append(svgEl("text", { x: sx(pts.length - 1) - 8, y: sy(pts.at(-1).value) - 10, class: "val", "text-anchor": "end" }, f(pts.at(-1).value, digits)));
+  host.replaceChildren(svg);
+}
+
+// ---------------------------------------------------------------- helpers on the data
+const aurora = () => S.benchmark.teams.find(t => t.constructorId.startsWith("AURORA"));
+const runNo = n => (n === "baseline" ? 1 : parseFloat((n.match(/^v(\d+)/) || [0, 999])[1]));
+const fullCars = () => S.cfd.filter(c => c.full_car).sort((a, b) => runNo(a.name) - runNo(b.name));
+const anchor = () => S.cfd.find(c => c.name === S.car.aero_anchor);
+const pill = (cls, text) => `<span class="pill ${cls}"><i></i>${esc(text)}</span>`;
+const teamName = id => id.startsWith("AURORA") ? "AURORA-27" : id.split("-").map(w => w[0].toUpperCase() + w.slice(1)).join(" ");
+
+// ---------------------------------------------------------------- views
+const V = {};
+
+V.overview = el => {
+  const a = aurora(), b = S.benchmark, n = S.counts, an = anchor(), last = fullCars().at(-1);
+  el.innerHTML = `
+  <h1>Where the car stands</h1>
+  <p class="sub">AURORA-27 is ${f(a.median_gap_pct, 1)} % slower than the benchmark car over ten circuits, and almost all of that is missing downforce. The mechanical design passes ${n.tests_pass} of ${n.tests} sign-off checks.</p>
+  <div class="grid g4">
+    <div class="card tile"><div class="k">Gap to the benchmark car</div><div class="v">${f(a.median_gap_pct, 1)} %</div><div class="d">target: within 2 %</div></div>
+    <div class="card tile"><div class="k">Downforce still to find (ClA)</div><div class="v">${f(a.equiv_ClA_deficit, 1)}</div><div class="d">car ${f(b.concept_aero.corner.ClA)} · benchmark ${f(b.benchmark_car.ClA_corner)}</div></div>
+    <div class="card tile"><div class="k">Sign-off checks passing</div><div class="v">${n.tests_pass} / ${n.tests}</div><div class="d">${n.tests - n.tests_pass} failing</div></div>
+    <div class="card tile"><div class="k">Bolted joints sized</div><div class="v">${n.joints}</div><div class="d">${n.fasteners} fasteners, ${f(n.fastener_mass_kg, 1)} kg</div></div>
+  </div>
+  <div class="grid g32 stack">
+    <div class="card"><h2>Median qualifying gap to the fastest car, 2026 field re-run under 2027 rules</h2><div id="ladder"></div></div>
+    <div class="card"><h2>Downforce by component, latest full-car CFD (${esc(last?.name ?? "none")})</h2>
+      <div class="legend"><span><i style="background:${C.s1}"></i>downforce</span><span><i style="background:${C.s2}"></i>lift</span></div><div id="comp"></div>
+      <p class="muted" style="margin:10px 0 0">Vehicle model anchored to case ${esc(S.car.aero_anchor)} (${f(an?.components.total.ClA)} ClA).</p></div>
+  </div>
+  <div class="card stack"><div class="row sp"><h2>Biggest weaknesses</h2><button class="btn ghost" data-go="gaps">All weak points and untested areas</button></div>
+    <div class="weak">${GAPS.weak.slice(0, 4).map(w => `<div>${pill(w.level, w.area)}</div><p>${esc(w.text)}</p>`).join("")}</div></div>`;
+  hbar($("#ladder"), b.teams.map(t => ({ label: teamName(t.constructorId), value: t.median_gap_pct, color: t.constructorId.startsWith("AURORA") ? C.s2 : C.s1, text: f(t.median_gap_pct, 2) + " %", tip: `<b>${esc(teamName(t.constructorId))}</b>${f(t.median_gap_pct, 2)} % off the fastest car<br>equal to ${f(t.equiv_ClA_deficit, 2)} ClA of downforce` })), { labelW: 110 });
+  if (last) compBars($("#comp"), last);
+};
+
+function compBars(host, c) {
+  const names = { frontWing: "Front wing", floor: "Floor", rearWing: "Rear wing", body: "Body", frontWheel: "Front wheels", rearWheel: "Rear wheels", total: "Total" };
+  hbar(host, Object.entries(c.components).map(([k, v]) => ({ label: names[k] || k, value: v.ClA, color: k === "total" ? C.n : v.ClA < 0 ? C.s2 : C.s1, tip: `<b>${names[k] || k}</b>ClA ${f(v.ClA, 3)}<br>CdA ${f(v.CdA, 3)}` })), { labelW: 100 });
+}
+
+V.benchmark = el => {
+  const b = S.benchmark, a = aurora();
+  const err = b.tracks.map(t => Math.abs(t.err_pct)), mean = err.reduce((x, y) => x + y, 0) / err.length;
+  el.innerHTML = `
+  <h1>Benchmark against the grid</h1>
+  <p class="sub">A benchmark car is fitted so the lap simulator reproduces every 2026 pole lap (mean error ${f(mean)} %, worst ${f(Math.max(...err))} %). Both cars are then run under 2027 rules. AURORA-27 is ${f(a.median_gap_pct, 1)} % slower. 2027 results are not used yet because that season has not been raced.</p>
+  <div class="grid g2">
+    <div class="card"><h2>AURORA-27 gap to the benchmark car by circuit</h2><div id="trk"></div></div>
+    <div class="card"><h2>The 2026 field, and where AURORA-27 would sit</h2><div id="ladder"></div></div>
+  </div>
+  <div class="grid stack">
+    <div class="card"><h2>Lap times</h2><div class="scroll"><table><thead><tr><th>Circuit</th><th class="num">2026 pole</th><th class="num">Simulated</th><th class="num">Error</th><th class="num">Benchmark 2027</th><th class="num">AURORA-27</th><th class="num">Gap</th><th class="num">Top speed, km/h</th></tr></thead><tbody>
+      ${b.tracks.map(t => `<tr><td>${esc(t.track)}</td><td class="num">${lapt(t.pole_2026)}</td><td class="num">${lapt(t.sim_2026)}</td><td class="num">${f(t.err_pct)} %</td><td class="num">${lapt(t.bench_2027)}</td><td class="num">${lapt(t.aurora_2027)}</td><td class="num">${f(t.gap_pct, 1)} %</td><td class="num">${f(t.vmax_aurora, 0)} vs ${f(t.vmax_bench, 0)}</td></tr>`).join("")}
+      </tbody></table></div>
+      <p class="muted" style="margin:10px 0 0">Left out: ${Object.entries(b.excluded).map(([k, v]) => `${esc(k)} (${esc(v)})`).join("; ")}.</p></div>
+    <div class="card"><h2>What a change is worth on an average lap</h2><div id="sens"></div><p class="muted" style="margin:8px 0 0">Seconds per lap on a ${f(b.mean_lap_s, 1)} s lap. Negative is faster.</p></div>
+  </div>`;
+  hbar($("#trk"), [...b.tracks].sort((x, y) => y.gap_pct - x.gap_pct).map(t => ({ label: t.track, value: t.gap_pct, color: C.s2, text: f(t.gap_pct, 1) + " %", tip: `<b>${esc(t.track)}</b>AURORA-27 ${lapt(t.aurora_2027)}<br>benchmark ${lapt(t.bench_2027)}` })), { labelW: 100 });
+  hbar($("#ladder"), b.teams.map(t => ({ label: teamName(t.constructorId), value: t.median_gap_pct, color: t.constructorId.startsWith("AURORA") ? C.s2 : C.s1, text: f(t.median_gap_pct, 2) + " %" })), { labelW: 110 });
+  hbar($("#sens"), Object.entries(b.sensitivities_s).map(([k, v]) => ({ label: k, value: v, color: C.n, text: (v > 0 ? "+" : "") + f(v, 2) + " s" })), { labelW: 170 });
+};
+
+V.aero = el => {
+  const cases = [...S.cfd].reverse(), fc = fullCars();
+  sel.cfd ??= cases[0]?.name;
+  const c = S.cfd.find(x => x.name === sel.cfd) || cases[0];
+  el.innerHTML = `
+  <h1>Aerodynamics</h1>
+  <p class="sub">${S.cfd.length} CFD cases, ${fc.length} of them the full car. Downforce and drag are areas times coefficients (ClA, CdA, in m²) at 180 km/h. The benchmark car needs about ${f(S.benchmark.benchmark_car.ClA_corner, 1)}.</p>
+  <div class="card"><h2>Full-car downforce, run by run</h2><div id="dev"></div></div>
+  <div class="grid g2 stack">
+    <div class="card"><div class="row sp"><h2>Cases</h2><div class="seg" id="cfdf"><button data-f="all">All</button><button data-f="full">Full car</button><button data-f="part">Component studies</button></div></div>
+      <div class="scroll"><table><thead><tr><th>Case</th><th>Scope</th><th class="num">ClA</th><th class="num">CdA</th><th class="num">Cells</th></tr></thead><tbody id="cfdrows"></tbody></table></div></div>
+    <div class="card"><div class="row sp"><h2>${esc(c.name)}</h2>${c.name === S.car.aero_anchor ? pill("good", "vehicle model anchor") : ""}</div>
+      <div id="comp"></div><h2 style="margin-top:16px">Convergence of total ClA</h2><div id="conv"></div>
+      <p class="muted">${(c.cells || 0).toLocaleString()} cells, ${c.iterations} iterations, last three saves vary by ${f(c.spread, 3)}.</p></div>
+  </div>
+  <div class="card stack"><h2>Pressure and flow pictures, ${esc(c.name)}</h2><div class="imgs">${c.images.length ? c.images.map(i => `<img src="/img/${esc(i)}" alt="${esc(i)}">`).join("") : '<p class="muted">No pictures saved for this case.</p>'}</div></div>`;
+  line($("#dev"), fc.map(x => ({ label: x.name.replace(/_.*/, ""), value: x.components.total.ClA, tip: `<b>${esc(x.name)}</b>ClA ${f(x.components.total.ClA, 3)}<br>CdA ${f(x.components.total.CdA, 3)}` })), { height: 200 });
+  compBars($("#comp"), c);
+  const h = Object.entries(c.history);
+  if (h.length > 1) line($("#conv"), h.map(([k, v]) => ({ label: k, value: v })), { height: 150, digits: 3, color: C.n }); else $("#conv").innerHTML = '<p class="muted">One saved step only.</p>';
+  const draw = () => {
+    const flt = sel.cfdf || "all";
+    document.querySelectorAll("#cfdf button").forEach(b => b.classList.toggle("on", b.dataset.f === flt));
+    $("#cfdrows").innerHTML = cases.filter(x => flt === "all" || (flt === "full") === x.full_car).map(x => `<tr class="click ${x.name === c.name ? "sel" : ""}" data-c="${esc(x.name)}"><td>${esc(x.name)}</td><td class="muted">${x.full_car ? "full car" : Object.keys(x.components).filter(k => k !== "total").join(", ")}</td><td class="num">${f(x.components.total.ClA, 3)}</td><td class="num">${f(x.components.total.CdA, 3)}</td><td class="num">${((x.cells || 0) / 1e6).toFixed(2)} M</td></tr>`).join("");
+  };
+  draw();
+  $("#cfdf").onclick = e => { if (e.target.dataset.f) { sel.cfdf = e.target.dataset.f; draw(); } };
+  $("#cfdrows").onclick = e => { const tr = e.target.closest("tr"); if (tr) { sel.cfd = tr.dataset.c; render(); } };
+  el.querySelectorAll(".imgs img").forEach(img => img.onclick = () => zoom(img.src));
+};
+
+function zoom(src) { const d = document.createElement("dialog"); d.innerHTML = `<img src="${src}">`; d.onclick = () => d.remove(); document.body.append(d); d.showModal(); }
+
+V.tests = el => {
+  const t = S.tests, bad = t.filter(x => !x.ok);
+  el.innerHTML = `<h1>Sign-off tests</h1><p class="sub">${t.length - bad.length} of ${t.length} checks pass. Each one is recomputed from the car definition and the regulations when the report is run.</p>
+  <div class="card"><div class="row" style="margin-bottom:10px"><input id="q" placeholder="Filter checks" size="34"><div class="seg" id="tf"><button data-f="all">All ${t.length}</button><button data-f="fail">Failing ${bad.length}</button></div></div>
+  <div class="scroll" style="max-height:70vh"><table><thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead><tbody id="trows"></tbody></table></div></div>`;
+  const draw = () => {
+    const q = $("#q").value.toLowerCase(), fl = sel.tf || "all";
+    document.querySelectorAll("#tf button").forEach(b => b.classList.toggle("on", b.dataset.f === fl));
+    $("#trows").innerHTML = t.filter(x => (fl === "all" || !x.ok) && (x.test + x.detail).toLowerCase().includes(q)).map(x => `<tr><td>${esc(x.test)}</td><td>${pill(x.ok ? "good" : "critical", x.ok ? "Pass" : "Fail")}</td><td class="muted">${esc(x.detail)}</td></tr>`).join("");
+  };
+  draw(); $("#q").oninput = draw; $("#tf").onclick = e => { if (e.target.dataset.f) { sel.tf = e.target.dataset.f; draw(); } };
+};
+
+V.parts = el => {
+  sel.pt ??= "joints";
+  const J = S.joints, B = S.bom, n = S.counts;
+  el.innerHTML = `<h1>Parts and joints</h1><p class="sub">${n.joints} bolted joints with ${n.fasteners} fasteners, each sized for a stated load. ${n.bom_parts} parts in the bill of materials, ${f(n.bom_mass_kg, 0)} kg drawn in CAD.</p>
+  <div class="card"><div class="row" style="margin-bottom:10px"><div class="seg" id="pt"><button data-f="joints">Bolted joints</button><button data-f="bom">Bill of materials</button></div><input id="q" placeholder="Filter" size="30"></div>
+  <div class="scroll" style="max-height:70vh"><table id="ptab"></table></div></div>`;
+  const draw = () => {
+    const q = $("#q").value.toLowerCase();
+    document.querySelectorAll("#pt button").forEach(b => b.classList.toggle("on", b.dataset.f === sel.pt));
+    if (sel.pt === "joints") $("#ptab").innerHTML = `<thead><tr><th>Joint</th><th>System</th><th>Fastener</th><th class="num">Qty</th><th class="num">Tension, kN</th><th class="num">Shear, kN</th><th class="num">Reserve</th><th class="num">Torque, Nm</th><th>Status</th><th>Load case</th></tr></thead><tbody>` +
+      J.filter(j => (j.joint + j.system + j.fastener + j.basis).toLowerCase().includes(q)).map(j => `<tr><td>${esc(j.joint)}</td><td class="muted">${esc(j.system)}</td><td>${esc(j.fastener)}</td><td class="num">${esc(j.fasteners)}</td><td class="num">${f(j.tension_kN, 1)}</td><td class="num">${f(j.shear_kN, 1)}</td><td class="num">${f(j.reserve)}</td><td class="num">${f(j.torque_Nm, 0)}</td><td>${pill(j.ok === "True" ? "good" : "critical", j.ok === "True" ? "Pass" : "Fail")}</td><td class="muted">${esc(j.basis)}</td></tr>`).join("") + "</tbody>";
+    else $("#ptab").innerHTML = `<thead><tr><th>Part</th><th>Group</th><th>Material</th><th>Mass from</th><th class="num">Mass, kg</th><th>Budget line</th></tr></thead><tbody>` +
+      B.filter(p => (p.part + p.group + p.material + p.line).toLowerCase().includes(q)).map(p => `<tr><td>${esc(p.part)}</td><td class="muted">${esc(p.group)}</td><td>${esc(p.material)}</td><td class="muted">${esc(p.method)}</td><td class="num">${f(p.mass_kg, 3)}</td><td class="muted">${esc(p.line)}</td></tr>`).join("") + "</tbody>";
+  };
+  draw(); $("#q").oninput = draw; $("#pt").onclick = e => { if (e.target.dataset.f) { sel.pt = e.target.dataset.f; draw(); } };
+};
+
+V.gaps = el => {
+  el.innerHTML = `<h1>Weak points and what has not been tested</h1><p class="sub">An honest list, kept by hand in <code>f1car/ui/static/gaps.json</code> and last updated ${esc(GAPS.updated)}.</p>
+  <div class="card"><h2>Where the car is weak</h2><div class="weak">${GAPS.weak.map(w => `<div>${pill(w.level, w.area)}</div><p>${esc(w.text)}</p>`).join("")}</div></div>
+  <h2 style="margin:22px 0 10px">Tests a Formula 1 team runs that this project has not done yet</h2>
+  <div class="grid g2">${GAPS.untested.map(u => `<div class="card"><h2>${esc(u.area)}</h2><ul class="plain">${u.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul></div>`).join("")}</div>`;
+};
+
+V.run = el => {
+  el.innerHTML = `<h1>Run tests, analyses and simulations</h1><p class="sub">Each button starts the same command an engineer would type. Results appear across the console when the job finishes.</p>
+  <div class="grid g2">
+    <div class="card"><h2>Analyses</h2>${Object.entries(S.jobs).map(([k, j]) => `<div class="job"><div><b>${esc(j.title)}</b><small>${esc(j.what)} About ${esc(j.time)}.</small></div><button class="btn ghost" data-job="${k}">Run</button></div>`).join("")}</div>
+    <div><div class="card"><h2>New CFD case</h2>
+      <p class="muted" style="margin-top:0">Meshes and solves the current car at 180 km/h. Floor and body alone take about 25 minutes; the full car about an hour. One case at a time.</p>
+      <div class="row"><label>Name <input id="cname" value="ui_case" size="12"></label><label>Ride height front <input id="rf" value="25" size="3"></label><label>rear <input id="rr" value="42" size="3"> mm</label></div>
+      <div class="row" style="margin:12px 0">${S.regions.map(r => `<label class="pill"><input type="checkbox" class="reg" value="${r}" checked style="margin:0"> ${r}</label>`).join("")}</div>
+      <button class="btn" id="cfdgo">Start CFD case</button> <span id="cfdmsg" class="muted"></span></div>
+    <div class="card stack"><h2>Jobs</h2><div id="jobs"><p class="muted">Nothing run from the console yet.</p></div></div></div>
+  </div>`;
+  el.onclick = async e => {
+    const j = e.target.dataset.job;
+    if (j) { e.target.disabled = true; await post("/api/run?job=" + j, {}); pollJobs(); setTimeout(() => (e.target.disabled = false), 1500); }
+    if (e.target.id === "cfdgo") {
+      const r = await post("/api/run?job=cfd", { name: $("#cname").value, rf: $("#rf").value, rr: $("#rr").value, regions: [...document.querySelectorAll(".reg:checked")].map(x => x.value) });
+      $("#cfdmsg").textContent = r.error || "Started."; pollJobs();
+    }
+    if (e.target.dataset.stop) { await post("/api/stop", { id: e.target.dataset.stop }); pollJobs(); }
+  };
+  pollJobs();
+};
+
+const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(r => r.json());
+let jobTimer = null, wasRunning = false;
+async function pollJobs() {
+  clearTimeout(jobTimer);
+  const jobs = await fetch("/api/jobs").then(r => r.json());
+  const running = jobs.filter(j => j.status === "running");
+  $("#sidefoot").innerHTML = running.length ? pill("run", `${running.length} job${running.length > 1 ? "s" : ""} running`) : "";
+  const host = $("#jobs");
+  if (host && jobs.length) {
+    const open = new Set([...host.querySelectorAll("details[open]")].map(d => d.dataset.id));
+    host.innerHTML = jobs.slice(0, 12).map(j => `<details data-id="${j.id}" ${open.has(j.id) || (j.status === "running" && !open.size) ? "open" : ""}><summary class="row sp" style="padding:8px 0;cursor:pointer"><span><b>${esc(j.title)}</b> <span class="muted">${new Date(j.started * 1000).toLocaleTimeString()}${j.progress ? " · " + esc(j.progress) : ""}</span></span>
+      <span class="row">${pill(j.status === "running" ? "run" : j.status === "done" ? "good" : "critical", j.status === "running" ? "Running" : j.status === "done" ? "Done" : j.status === "stopped" ? "Stopped" : "Failed")}${j.status === "running" ? `<button class="btn ghost" data-stop="${j.id}">Stop</button>` : ""}</span></summary><pre class="log">${esc(j.tail) || "(no output yet)"}</pre></details>`).join("");
+    host.querySelectorAll("details[open] pre").forEach(p => (p.scrollTop = p.scrollHeight));
+  }
+  if (wasRunning && !running.length) { await load(); if (view !== "run" && view !== "car") render(); }
+  wasRunning = running.length > 0;
+  if (running.length || view === "run") jobTimer = setTimeout(pollJobs, running.length ? 2500 : 8000);
+}
+
+// ---------------------------------------------------------------- 3D car
+V.car = async el => {
+  el.innerHTML = `<h1>3D car</h1><p class="sub">Every part in the CAD model, straight from the same geometry the CFD and the mass budget use. Drag to orbit, scroll to zoom, click a part for its details.</p><div id="view3d"><p class="muted pad" id="v3msg">Loading the model…</p></div>`;
+  const host = $("#view3d");
+  if (!S.vendor) return ($("#v3msg").innerHTML = "The 3D library is not installed. Run <code>tools/fetch_ui_vendor.sh</code> once, then reload.");
+  if (!S.mesh) return ($("#v3msg").innerHTML = "No 3D model yet. Use Run → Rebuild 3D model, then come back.");
+  const [THREE, { OrbitControls }, meta, buf] = await Promise.all([import("./vendor/three.module.js"), import("./vendor/OrbitControls.js"), fetch("/mesh/ui_mesh.json").then(r => r.json()), fetch("/mesh/ui_mesh.bin").then(r => r.arrayBuffer())]);
+  if (view !== "car") return;
+  const P = new Float32Array(buf, 0, meta.vertices * 3), I = new Uint32Array(buf, meta.vertices * 12, meta.indices);
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, host.clientWidth / host.clientHeight, 50, 60000);
+  const rnd = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  rnd.setPixelRatio(devicePixelRatio); rnd.setSize(host.clientWidth, host.clientHeight); host.replaceChildren(rnd.domElement);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 1.5));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-3000, 6000, 4000); scene.add(sun);
+  const fill = new THREE.DirectionalLight(0x9fc4ff, 0.8); fill.position.set(4000, 2000, -5000); scene.add(fill);
+  const grid = new THREE.GridHelper(9000, 36, 0x3a3d42, 0x24272b); grid.position.set(1400, -30, 0); scene.add(grid);
+  const groups = {}, meshes = [];
+  for (const p of meta.parts) {
+    const g = new THREE.BufferGeometry(), v = new Float32Array(p.nv * 3);
+    for (let i = 0; i < p.nv; i++) { const o = (p.v0 + i) * 3; v[i * 3] = P[o]; v[i * 3 + 1] = P[o + 2]; v[i * 3 + 2] = P[o + 1]; }       // car X, Z, Y -> scene x, y, z
+    g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(new THREE.BufferAttribute(I.slice(p.i0, p.i0 + p.ni), 1)); g.computeVertexNormals();
+    const metal = ["steel", "alu", "ti"].some(() => p.group === "fasteners" || p.group === "powertrain");
+    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(...p.colour), roughness: metal ? 0.45 : 0.55, metalness: metal ? 0.6 : 0.15, side: THREE.DoubleSide }));
+    m.userData = p; (groups[p.group] ??= new THREE.Group()).add(m); meshes.push(m);
+  }
+  Object.values(groups).forEach(g => scene.add(g));
+  cam.position.set(-5200, 2900, 5600);
+  const ctl = new OrbitControls(cam, rnd.domElement); ctl.target.set(1500, 350, 0); ctl.enableDamping = true; ctl.update();
+  const hud = document.createElement("div"); hud.className = "hud";
+  hud.innerHTML = `<div class="card"><b>Systems</b>${Object.keys(groups).map(g => `<label><input type="checkbox" data-g="${g}" checked> ${g} <span class="muted" style="margin-left:auto">${groups[g].children.length}</span></label>`).join("")}</div>
+    <div class="card"><label><input type="checkbox" id="xray"> See through the bodywork</label><label style="display:block">Explode <input type="range" id="expl" min="0" max="1" step="0.01" value="0" style="width:100%"></label></div>
+    <div class="card muted">${meta.parts.length} parts · ${(meta.indices / 3).toLocaleString()} triangles</div>`;
+  const info = document.createElement("div"); info.className = "info3d card"; info.hidden = true; host.append(hud, info);
+  const lift = { aero: [0, 1, 0], chassis: [0, 0.35, 0], suspension: [0, 0, 1], powertrain: [0.5, 0.75, 0], systems: [0, 0.55, 0], fasteners: [0, 0, 0] };
+  hud.oninput = e => {
+    if (e.target.dataset.g) groups[e.target.dataset.g].visible = e.target.checked;
+    if (e.target.id === "xray") meshes.forEach(m => { if (["aero", "chassis"].includes(m.userData.group)) { m.material.transparent = e.target.checked; m.material.opacity = e.target.checked ? 0.16 : 1; m.material.depthWrite = !e.target.checked; } });
+    if (e.target.id === "expl") for (const g in groups) { const k = e.target.value * 1500, d = lift[g] || [0, 0, 0]; groups[g].position.set(d[0] * k, d[1] * k, 0); if (g === "suspension") groups[g].scale.set(1, 1, 1 + 0.5 * e.target.value); }
+  };
+  const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(); let picked = null, down = null;
+  rnd.domElement.onpointerdown = e => (down = [e.clientX, e.clientY]);
+  rnd.domElement.onpointerup = e => {
+    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4) return;
+    const r = rnd.domElement.getBoundingClientRect(); mouse.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mouse, cam);
+    const hit = ray.intersectObjects(meshes.filter(m => m.parent.visible && !m.material.transparent))[0];
+    if (picked) picked.material.emissive.set(0);
+    picked = hit?.object; info.hidden = !picked;
+    if (picked) { picked.material.emissive.set(0x1f5fae); const p = picked.userData, row = S.bom.find(b => b.part === p.name);
+      info.innerHTML = `<b>${esc(p.name.replace(/_/g, " "))}</b><div class="muted">${esc(p.group)}</div><table style="margin-top:6px"><tr><td class="muted">Size</td><td class="num">${p.size.join(" × ")} mm</td></tr><tr><td class="muted">Volume</td><td class="num">${p.volume_cm3.toLocaleString()} cm³</td></tr>${row ? `<tr><td class="muted">Material</td><td class="num">${esc(row.material)}</td></tr><tr><td class="muted">Mass</td><td class="num">${f(row.mass_kg, 3)} kg</td></tr>` : ""}</table>`; }
+  };
+  const fit = () => { if (!host.isConnected) return; cam.aspect = host.clientWidth / host.clientHeight; cam.updateProjectionMatrix(); rnd.setSize(host.clientWidth, host.clientHeight); };
+  addEventListener("resize", fit);
+  (function tick() { if (!host.isConnected) { rnd.dispose(); removeEventListener("resize", fit); return; } ctl.update(); rnd.render(scene, cam); requestAnimationFrame(tick); })();
+};
+
+// ---------------------------------------------------------------- shell
+function render() {
+  $("#nav").innerHTML = VIEWS.map(([k, t]) => `<button data-v="${k}" class="${k === view ? "on" : ""}">${t}${k === "tests" ? `<span class="n">${S.counts.tests_pass}/${S.counts.tests}</span>` : k === "aero" ? `<span class="n">${S.cfd.length}</span>` : ""}</button>`).join("");
+  const main = $("#main"); main.scrollTop = 0; tip.hidden = true;
+  (V[view] || V.overview)(main);
+}
+async function load() { [S, GAPS] = await Promise.all([fetch("/api/state").then(r => r.json()), fetch("gaps.json").then(r => r.json())]); }
+$("#nav").onclick = e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; location.hash = view; render(); } };
+document.addEventListener("click", e => { if (e.target.dataset.go) { view = e.target.dataset.go; location.hash = view; render(); } });
+let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => view !== "car" && render(), 200); });
+load().then(() => { render(); pollJobs(); }).catch(e => ($("#main").innerHTML = `<p class="pad">Could not load the project data: ${esc(e.message)}</p>`));

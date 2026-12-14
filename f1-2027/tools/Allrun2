@@ -1,0 +1,16 @@
+#!/bin/bash
+cd "$(dirname "$0")"; export WM_PROJECT_DIR=/usr/share/openfoam
+set -e
+blockMesh > log.blockMesh 2>&1
+snappyHexMesh -overwrite > log.snappyHexMesh 2>&1
+checkMesh > log.checkMesh 2>&1 || true
+decomposePar -force > log.decomposePar 2>&1
+cp system/fvSchemes fvSchemes.final; cp system/fvSolution fvSolution.orig
+sed -i 's/div(phi,U) bounded Gauss linearUpwindV grad(U)/div(phi,U) bounded Gauss upwind/' system/fvSchemes
+sed -i 's/p 0\.[0-9]*;/p 0.25;/; s/U 0\.[0-9]*;/U 0.6;/' system/fvSolution
+sed -i 's/endTime [0-9]*;/endTime 150;/' system/controlDict
+mpirun --allow-run-as-root --oversubscribe -np 4 simpleFoam -parallel > log.simpleFoam.stage1 2>&1
+cp fvSchemes.final system/fvSchemes
+sed -i 's/endTime 150;/endTime 650;/' system/controlDict
+mpirun --allow-run-as-root --oversubscribe -np 4 simpleFoam -parallel > log.simpleFoam 2>&1
+touch done

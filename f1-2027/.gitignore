@@ -4,3 +4,6 @@ cfd_runs/
 fe_runs/
 __pycache__/
 .pytest_cache/
+f1car/ui/static/vendor/
+out/ui_mesh.*
+results/ui_jobs/
