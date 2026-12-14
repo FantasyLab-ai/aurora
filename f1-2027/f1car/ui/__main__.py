@@ -130,6 +130,49 @@ def jobs():
     return out
 
 
+_FORCE_CACHE = {}
+
+
+def activity():
+    """CFD cases being solved right now, however they were started (console, terminal or a script)."""
+    out = []
+    root = ROOT / "cfd_runs"
+    for case in (sorted(root.iterdir()) if root.exists() else []):
+        logs = [case / n for n in ("log.blockMesh", "log.snappyHexMesh", "log.simpleFoam.stage1", "log.simpleFoam")]
+        logs = [f for f in logs if f.exists()]
+        if (case / "done").exists() or not logs or time.time() - max(f.stat().st_mtime for f in logs) > 900:
+            continue
+        last, it, total = logs[-1], 0, 650
+        if last.name.startswith("log.simpleFoam"):
+            t = re.findall(r"^Time = (\d+)", last.read_text(errors="replace")[-20000:], re.M)
+            it = int(t[-1]) if t else (150 if last.name == "log.simpleFoam" else 0)
+            stage = "solving"
+        else:
+            stage = "meshing"
+        started = logs[0].stat().st_mtime
+        eta = None
+        if stage == "solving" and it > 20:
+            t0 = (case / "log.simpleFoam.stage1").stat().st_mtime if (case / "log.simpleFoam.stage1").exists() else started
+            # the stage-1 log is last written at iteration 150, so rate comes from whichever log is live
+            if last.name == "log.simpleFoam" and it > 160:
+                eta = (time.time() - t0) / (it - 150) * (total - it)
+        hist = {}
+        try:
+            from ..cfd import forces
+            p0 = case / "processor0"
+            for step in sorted(int(d.name) for d in p0.iterdir() if d.name.isdigit() and int(d.name) > 0) if p0.exists() else []:
+                key = (case.name, step, (p0 / str(step)).stat().st_mtime)
+                if key not in _FORCE_CACHE and time.time() - key[2] > 20:          # let the solver finish writing
+                    _FORCE_CACHE[key] = round(forces(case, step)["total"]["ClA"], 3)
+                if key in _FORCE_CACHE:
+                    hist[str(step)] = _FORCE_CACHE[key]
+        except Exception:                                   # noqa: BLE001  (progress still shows without forces)
+            pass
+        out.append(dict(name=case.name, stage=stage, iteration=it, total=total, started=started, eta_s=eta, history=hist,
+                        progress=round((0.08 if stage == "meshing" else 0.15 + 0.85 * it / total), 3)))
+    return out
+
+
 TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".png": "image/png", ".json": "application/json", ".bin": "application/octet-stream", ".svg": "image/svg+xml"}
 
 
@@ -157,6 +200,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, state())
             if u.path == "/api/jobs":
                 return self.send(200, jobs())
+            if u.path == "/api/activity":
+                return self.send(200, activity())
             if u.path.startswith("/img/"):
                 return self.file(ROOT / "docs" / "img", u.path[5:])
             if u.path.startswith("/mesh/"):

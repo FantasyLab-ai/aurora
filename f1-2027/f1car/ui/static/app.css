@@ -60,3 +60,6 @@ pre.log { background: #0b0b0c; border: 1px solid var(--line); border-radius: 8px
 ul.plain { margin: 0; padding-left: 18px; color: var(--text-secondary); } ul.plain li { margin: 2px 0; }
 .weak { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; align-items: start; } .weak p { margin: 0; color: var(--text-secondary); }
 dialog { background: #000; border: 1px solid var(--line); border-radius: 10px; padding: 8px; max-width: 96vw; } dialog img { max-width: 92vw; max-height: 88vh; background: #fff; border-radius: 6px; } dialog::backdrop { background: rgba(0,0,0,.7); }
+.run { padding: 8px 0 4px; } .run + .run { border-top: 1px solid #242526; margin-top: 8px; }
+.bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 8px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--series-1); border-radius: 3px; transition: width .6s; }
+.step { margin-right: 12px; white-space: nowrap; } .step b { color: var(--text-primary); font-weight: 500; }

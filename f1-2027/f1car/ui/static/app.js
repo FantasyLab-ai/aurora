@@ -71,6 +71,7 @@ V.overview = el => {
   el.innerHTML = `
   <h1>Where the car stands</h1>
   <p class="sub">AURORA-27 is ${f(a.median_gap_pct, 1)} % slower than the benchmark car over ten circuits, and almost all of that is missing downforce. The mechanical design passes ${n.tests_pass} of ${n.tests} sign-off checks.</p>
+  <div class="live stack" style="margin:0 0 14px"></div>
   <div class="grid g4">
     <div class="card tile"><div class="k">Gap to the benchmark car</div><div class="v">${f(a.median_gap_pct, 1)} %</div><div class="d">target: within 2 %</div></div>
     <div class="card tile"><div class="k">Downforce still to find (ClA)</div><div class="v">${f(a.equiv_ClA_deficit, 1)}</div><div class="d">car ${f(b.concept_aero.corner.ClA)} · benchmark ${f(b.benchmark_car.ClA_corner)}</div></div>
@@ -131,7 +132,7 @@ V.aero = el => {
       <div id="comp"></div><h2 style="margin-top:16px">Convergence of total ClA</h2><div id="conv"></div>
       <p class="muted">${(c.cells || 0).toLocaleString()} cells, ${c.iterations} iterations, last three saves vary by ${f(c.spread, 3)}.</p></div>
   </div>
-  <div class="card stack"><h2>Pressure and flow pictures, ${esc(c.name)}</h2><div class="imgs">${c.images.length ? c.images.map(i => `<img src="/img/${esc(i)}" alt="${esc(i)}">`).join("") : '<p class="muted">No pictures saved for this case.</p>'}</div></div>`;
+  <div class="card stack"><h2>Pressure and flow pictures, ${esc(c.name)}</h2><div class="imgs">${c.images.length ? c.images.map(i => `<img src="img/${esc(i)}" alt="${esc(i)}">`).join("") : '<p class="muted">No pictures saved for this case.</p>'}</div></div>`;
   line($("#dev"), fc.map(x => ({ label: x.name.replace(/_.*/, ""), value: x.components.total.ClA, tip: `<b>${esc(x.name)}</b>ClA ${f(x.components.total.ClA, 3)}<br>CdA ${f(x.components.total.CdA, 3)}` })), { height: 200 });
   compBars($("#comp"), c);
   const h = Object.entries(c.history);
@@ -195,17 +196,19 @@ V.run = el => {
       <div class="row"><label>Name <input id="cname" value="ui_case" size="12"></label><label>Ride height front <input id="rf" value="25" size="3"></label><label>rear <input id="rr" value="42" size="3"> mm</label></div>
       <div class="row" style="margin:12px 0">${S.regions.map(r => `<label class="pill"><input type="checkbox" class="reg" value="${r}" checked style="margin:0"> ${r}</label>`).join("")}</div>
       <button class="btn" id="cfdgo">Start CFD case</button> <span id="cfdmsg" class="muted"></span></div>
+    <div class="live stack" data-empty="1"></div>
     <div class="card stack"><h2>Jobs</h2><div id="jobs"><p class="muted">Nothing run from the console yet.</p></div></div></div>
   </div>`;
   el.onclick = async e => {
     const j = e.target.dataset.job;
-    if (j) { e.target.disabled = true; await post("/api/run?job=" + j, {}); pollJobs(); setTimeout(() => (e.target.disabled = false), 1500); }
+    if (j) { e.target.disabled = true; await post("api/run?job=" + j, {}); pollJobs(); setTimeout(() => (e.target.disabled = false), 1500); }
     if (e.target.id === "cfdgo") {
-      const r = await post("/api/run?job=cfd", { name: $("#cname").value, rf: $("#rf").value, rr: $("#rr").value, regions: [...document.querySelectorAll(".reg:checked")].map(x => x.value) });
+      const r = await post("api/run?job=cfd", { name: $("#cname").value, rf: $("#rf").value, rr: $("#rr").value, regions: [...document.querySelectorAll(".reg:checked")].map(x => x.value) });
       $("#cfdmsg").textContent = r.error || "Started."; pollJobs();
     }
-    if (e.target.dataset.stop) { await post("/api/stop", { id: e.target.dataset.stop }); pollJobs(); }
+    if (e.target.dataset.stop) { await post("api/stop", { id: e.target.dataset.stop }); pollJobs(); }
   };
+  if (STATIC) { el.querySelectorAll("[data-job], #cfdgo").forEach(b => (b.disabled = true)); $("#cfdmsg").textContent = "This is a snapshot: runs are started from the project session or the local console."; }
   pollJobs();
 };
 
@@ -213,9 +216,11 @@ const post = (url, body) => fetch(url, { method: "POST", headers: { "Content-Typ
 let jobTimer = null, wasRunning = false;
 async function pollJobs() {
   clearTimeout(jobTimer);
-  const jobs = await fetch("/api/jobs").then(r => r.json());
+  const jobs = await getJ("jobs"); let act = await getJ("activity"); ACT = Array.isArray(act) ? { at: Date.now() / 1000, runs: act } : act;
+  drawLive();
   const running = jobs.filter(j => j.status === "running");
-  $("#sidefoot").innerHTML = running.length ? pill("run", `${running.length} job${running.length > 1 ? "s" : ""} running`) : "";
+  const nrun = running.length + ACT.runs.filter(r => !running.some(j => j.title.endsWith(" " + r.name))).length;
+  $("#sidefoot").innerHTML = (nrun ? pill("run", `${nrun} job${nrun > 1 ? "s" : ""} running`) : "") + (STATIC ? `<p style="margin:10px 0 0">Snapshot of ${new Date(S.snapshot * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}. Runs are started from the project session.</p>` : "");
   const host = $("#jobs");
   if (host && jobs.length) {
     const open = new Set([...host.querySelectorAll("details[open]")].map(d => d.dataset.id));
@@ -225,7 +230,20 @@ async function pollJobs() {
   }
   if (wasRunning && !running.length) { await load(); if (view !== "run" && view !== "car") render(); }
   wasRunning = running.length > 0;
-  if (running.length || view === "run") jobTimer = setTimeout(pollJobs, running.length ? 2500 : 8000);
+  const live = running.length || ACT.runs.length;
+  jobTimer = setTimeout(pollJobs, STATIC ? 60000 : live ? 3000 : 10000);
+}
+
+// Live CFD runs, however they were started
+const dur = s => (s < 90 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`);
+function drawLive() {
+  document.querySelectorAll(".live").forEach(host => {
+    if (!ACT.runs.length) { host.innerHTML = host.dataset.empty ? `<div class="card"><h2>Running now</h2><p class="muted" style="margin:0">No CFD case is running.</p></div>` : ""; return; }
+    host.innerHTML = `<div class="card"><div class="row sp"><h2>Running now</h2><span class="muted">${STATIC ? "as of " + new Date(ACT.at * 1000).toLocaleTimeString([], { timeStyle: "short" }) : "live"}</span></div>${ACT.runs.map(r => `
+      <div class="run"><div class="row sp"><span><b>CFD case ${esc(r.name)}</b> <span class="muted">${r.stage === "meshing" ? "meshing" : `iteration ${r.iteration} of ${r.total}`} · started ${new Date(r.started * 1000).toLocaleTimeString([], { timeStyle: "short" })}${r.eta_s ? ` · about ${dur(r.eta_s)} left` : ""}</span></span>${pill("run", Math.round(r.progress * 100) + " %")}</div>
+      <div class="bar"><i style="width:${r.progress * 100}%"></i></div>
+      ${Object.keys(r.history).length ? `<div class="muted" style="margin-top:6px">Total ClA so far: ${Object.entries(r.history).map(([k, v]) => `<span class="step">${k}: <b>${f(v, 3)}</b></span>`).join(" ")}</div>` : ""}</div>`).join("")}</div>`;
+  });
 }
 
 // ---------------------------------------------------------------- 3D car
@@ -234,7 +252,8 @@ V.car = async el => {
   const host = $("#view3d");
   if (!S.vendor) return ($("#v3msg").innerHTML = "The 3D library is not installed. Run <code>tools/fetch_ui_vendor.sh</code> once, then reload.");
   if (!S.mesh) return ($("#v3msg").innerHTML = "No 3D model yet. Use Run → Rebuild 3D model, then come back.");
-  const [THREE, { OrbitControls }, meta, buf] = await Promise.all([import("./vendor/three.module.js"), import("./vendor/OrbitControls.js"), fetch("/mesh/ui_mesh.json").then(r => r.json()), fetch("/mesh/ui_mesh.bin").then(r => r.arrayBuffer())]);
+  const [THREE, { OrbitControls }, meta] = await Promise.all([import("./vendor/three.module.js"), import("./vendor/OrbitControls.js"), fetch("mesh/ui_mesh.json").then(r => r.json())]);
+  const buf = Uint8Array.from(atob(meta.data), c => c.charCodeAt(0)).buffer;
   if (view !== "car") return;
   const P = new Float32Array(buf, 0, meta.vertices * 3), I = new Uint32Array(buf, meta.vertices * 12, meta.indices);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, host.clientWidth / host.clientHeight, 50, 60000);
@@ -285,11 +304,14 @@ V.car = async el => {
 
 // ---------------------------------------------------------------- shell
 function render() {
+  setTimeout(drawLive, 0);
   $("#nav").innerHTML = VIEWS.map(([k, t]) => `<button data-v="${k}" class="${k === view ? "on" : ""}">${t}${k === "tests" ? `<span class="n">${S.counts.tests_pass}/${S.counts.tests}</span>` : k === "aero" ? `<span class="n">${S.cfd.length}</span>` : ""}</button>`).join("");
   const main = $("#main"); main.scrollTop = 0; tip.hidden = true;
   (V[view] || V.overview)(main);
 }
-async function load() { [S, GAPS] = await Promise.all([fetch("/api/state").then(r => r.json()), fetch("gaps.json").then(r => r.json())]); }
+let STATIC = false, ACT = { at: 0, runs: [] };
+const getJ = async name => { if (!STATIC) { try { const r = await fetch("api/" + name); if (r.ok && (r.headers.get("content-type") || "").includes("json")) return r.json(); } catch (e) { /* no server: snapshot */ } STATIC = true; } return fetch(`api/${name}.json`, { cache: "no-store" }).then(r => r.json()); };
+async function load() { [S, GAPS] = await Promise.all([getJ("state"), fetch("gaps.json").then(r => r.json())]); }
 $("#nav").onclick = e => { const b = e.target.closest("button"); if (b) { view = b.dataset.v; location.hash = view; render(); } };
 document.addEventListener("click", e => { if (e.target.dataset.go) { view = e.target.dataset.go; location.hash = view; render(); } });
 let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => view !== "car" && render(), 200); });

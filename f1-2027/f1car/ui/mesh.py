@@ -1,5 +1,5 @@
-"""Tessellate every CAD part into one binary buffer for the 3D viewer (out/ui_mesh.json + out/ui_mesh.bin)."""
-import json
+"""Tessellate every CAD part into one binary buffer for the 3D viewer (out/ui_mesh.json)."""
+import base64, json
 import numpy as np
 from .. import ROOT
 
@@ -23,10 +23,10 @@ def build():
             nv += len(v); ni += f.size
     P, I = np.concatenate(pos), np.concatenate(idx)
     (ROOT / "out").mkdir(exist_ok=True)
-    (ROOT / "out" / "ui_mesh.bin").write_bytes(P.tobytes() + I.tobytes())
-    (ROOT / "out" / "ui_mesh.json").write_text(json.dumps(dict(vertices=int(nv), indices=int(ni), parts=parts)))
+    data = base64.b64encode(P.tobytes() + I.tobytes()).decode()      # float32 xyz, then uint32 triangle indices
+    (ROOT / "out" / "ui_mesh.json").write_text(json.dumps(dict(vertices=int(nv), indices=int(ni), parts=parts, data=data)))
     return nv, ni // 3, len(parts)
 
 
 if __name__ == "__main__":
-    print("%d vertices, %d triangles, %d parts -> out/ui_mesh.bin" % build())
+    print("%d vertices, %d triangles, %d parts -> out/ui_mesh.json" % build())
