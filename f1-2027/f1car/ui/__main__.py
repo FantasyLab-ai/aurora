@@ -151,11 +151,13 @@ def activity():
             stage = "meshing"
         started = logs[0].stat().st_mtime
         eta = None
-        if stage == "solving" and it > 20:
-            t0 = (case / "log.simpleFoam.stage1").stat().st_mtime if (case / "log.simpleFoam.stage1").exists() else started
-            # the stage-1 log is last written at iteration 150, so rate comes from whichever log is live
-            if last.name == "log.simpleFoam" and it > 160:
-                eta = (time.time() - t0) / (it - 150) * (total - it)
+        if stage == "solving":                 # pace from the solver's own clock over the recent iterations
+            tail = last.read_text(errors="replace")[-20000:]
+            its = [int(x) for x in re.findall(r"^Time = (\d+)", tail, re.M)]
+            clk = [float(x) for x in re.findall(r"ClockTime = ([\d.]+) s", tail)]
+            if len(its) > 3 and len(clk) > 3 and its[-1] > its[0]:
+                n = min(len(its), len(clk))
+                eta = (clk[-1] - clk[-n]) / max(its[-1] - its[-n], 1) * (total - it)
         hist = {}
         try:
             from ..cfd import forces
