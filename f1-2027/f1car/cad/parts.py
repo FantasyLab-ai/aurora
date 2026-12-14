@@ -76,7 +76,9 @@ def aero_parts(car, rv):
     for which in ("front", "rear"):
         for i, s in enumerate(wing_solids(car, which)):
             P[f"{which}_wing_element_{i + 1}"] = (s, C["accent"] if i else C["carbon"])
-    ep = box((-1060, 668, 70), (-380, 678, 380)).intersect(rv["RV-FWEP-BODY"])
+    epl = car["wings"]["front"].get("endplate_line")     # optional [[x0, y0], [x1, y1]]: an angled endplate (outwash when y1 > y0)
+    ep = prism_xy([(epl[0][0], epl[0][1]), (epl[1][0], epl[1][1]), (epl[1][0], epl[1][1] + 8), (epl[0][0], epl[0][1] + 8)], 70, 380) if epl else box((-1060, 668, 70), (-380, 678, 380))
+    ep = ep.intersect(rv["RV-FWEP-BODY"])
     P["front_wing_endplate_R"], P["front_wing_endplate_L"] = (ep, C["carbon"]), (mirror(ep), C["carbon"])
     rep = box((XR + 150, 561, 250), (XR + 750, 573, 880)).intersect(rv["RV-RWEP-BODY"])
     P["rear_wing_endplate_R"], P["rear_wing_endplate_L"] = (rep, C["body"]), (mirror(rep), C["body"])
