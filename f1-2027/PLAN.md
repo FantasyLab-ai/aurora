@@ -92,3 +92,5 @@ Requested by the owner on 2026-12-12; all six are to be built, after the car's p
 6. **Straight to manufacture** - drawings, torque sheets and assembly order generated from the model that passed the checks.
 
 Commercial directions noted alongside: Formula Student and club-racing subscriptions first; rules-as-code for series organisers; audit trail for low-volume makers; physics licence for sim racing; team-performance data feed; pay-per-run compute.
+
+Also after parity (owner, 2026-12-15): carry the same system logic (rules as code, parametric CAD, queued simulation with predictions, sign-off checks) over to the design of other complex products. Not before the car is at par.
