@@ -68,6 +68,13 @@ def main():
                     r = json.loads((ROOT / "results" / f"cfd_{j['name']}.json").read_text())
                     j["result"] = {k: round(v["ClA"], 3) for k, v in r["components"].items()}
                     j["ClA_std"] = round(r.get("ClA_std", 0), 3)
+                    if j["regions"] == "all":               # full car: score it by lap time, not by downforce alone
+                        try:
+                            from .laptime import gaps
+                            g = gaps([j["name"]])[j["name"]]
+                            j["gap_pct"], j["balance_front"] = round(g["gap_pct"], 2), round(g["balance_front"], 2)
+                        except Exception:                   # noqa: BLE001  (the score is extra; never lose the run for it)
+                            traceback.print_exc()
         save(q)
 
 

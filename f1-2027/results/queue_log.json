@@ -1068,5 +1068,134 @@
    "total": 0.498
   },
   "ClA_std": 0.029
+ },
+ {
+  "name": "cv_ref",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {},
+  "coarse": true,
+  "why": "Coarse full-car reference. v19 on the standard mesh: total 0.51, rear axle -0.27.",
+  "status": "done",
+  "started": 1797311321.9545817,
+  "ended": 1797312333.324033,
+  "result": {
+   "frontWing": 1.05,
+   "body": -0.371,
+   "floor": 0.277,
+   "frontWheel": -0.29,
+   "rearWing": 0.162,
+   "rearWheel": -0.21,
+   "total": 0.617
+  },
+  "ClA_std": 0.026
+ },
+ {
+  "name": "cv_fw_lo",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.front.corner": [
+    [
+     240,
+     2.0,
+     0.06
+    ],
+    [
+     140,
+     10.0,
+     0.08
+    ],
+    [
+     100,
+     18.0,
+     0.08
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Front wing flaps at 10 and 18 deg (from 16 and 30). The energy maps show a dead wake behind the front wing reaching the floor and rear wing. Predict less front wing load, more floor and rear wing load, better balance.",
+  "status": "done",
+  "started": 1797312333.3244843,
+  "ended": 1797313344.479492,
+  "result": {
+   "frontWing": 0.761,
+   "body": -0.38,
+   "floor": 0.322,
+   "frontWheel": -0.316,
+   "rearWing": 0.185,
+   "rearWheel": -0.214,
+   "total": 0.358
+  },
+  "ClA_std": 0.025
+ },
+ {
+  "name": "cv_fw_min",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.front.corner": [
+    [
+     240,
+     1.0,
+     0.05
+    ],
+    [
+     140,
+     5.0,
+     0.06
+    ],
+    [
+     100,
+     9.0,
+     0.06
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Front wing flaps at 5 and 9 deg. Predict a cleaner wake still; total may fall but rear axle load should rise.",
+  "status": "done",
+  "started": 1797314382.3668094,
+  "ended": 1797315449.9579327,
+  "result": {
+   "frontWing": 0.465,
+   "body": -0.341,
+   "floor": 0.339,
+   "frontWheel": -0.322,
+   "rearWing": 0.224,
+   "rearWheel": -0.215,
+   "total": 0.149
+  },
+  "ClA_std": 0.045
+ },
+ {
+  "name": "cv_fw_off",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {},
+  "coarse": true,
+  "why": "No front wing at all: an upper bound on what the floor and rear wing can recover from a clean front end.",
+  "status": "done",
+  "started": 1797315449.9583566,
+  "ended": 1797316111.1253424,
+  "result": {
+   "floor": 0.578,
+   "frontWheel": -0.314,
+   "body": -0.251,
+   "rearWing": 0.258,
+   "rearWheel": -0.191,
+   "total": 0.079
+  },
+  "ClA_std": 0.033
  }
 ]
