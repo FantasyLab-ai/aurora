@@ -1324,5 +1324,72 @@
   "ClA_std": 0.053,
   "gap_pct": 18.43,
   "balance_front": 1.26
+ },
+ {
+  "name": "cv8_tun",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     150
+    ],
+    [
+     1400,
+     70
+    ],
+    [
+     1750,
+     12
+    ],
+    [
+     2000,
+     0
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Front wing wake is weaker now, so deeper front tunnels may work again: predict floor 0.36 -> 0.45",
+  "status": "done",
+  "started": 1797322723.5432663,
+  "ended": 1797323825.2963567,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.276,
+   "floor": 0.24,
+   "frontWheel": -0.318,
+   "rearWing": 0.224,
+   "rearWheel": -0.216,
+   "total": 0.12
+  },
+  "ClA_std": 0.035,
+  "gap_pct": 18.12,
+  "balance_front": 0.73
+ },
+ {
+  "name": "cv8_rake",
+  "regions": "all",
+  "rf": 25,
+  "rr": 60,
+  "overrides": {},
+  "coarse": true,
+  "why": "More rake with the light front wing: predict floor up 0.05, rear axle load up",
+  "status": "done",
+  "started": 1797323826.9541507,
+  "ended": 1797324888.971324,
+  "result": {
+   "frontWing": 0.497,
+   "body": -0.348,
+   "floor": 0.322,
+   "frontWheel": -0.319,
+   "rearWing": 0.266,
+   "rearWheel": -0.223,
+   "total": 0.195
+  },
+  "ClA_std": 0.02,
+  "gap_pct": 18.09,
+  "balance_front": 0.88
  }
 ]

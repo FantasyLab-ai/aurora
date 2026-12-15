@@ -87,6 +87,8 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     straight: [[260, 5.0, 0.08], [160, 3.0, 0.10]]
     gap: 11.5                   # C3.11.1.g: 8 .. 12
     overlap: 12
+body:
+  tall_cover: false             # true puts the engine cover on the legal roof line (screening switch)
 floor:
   flat_start_x: 730             # relative to XF
   diffuser_start_from_xr: -600
