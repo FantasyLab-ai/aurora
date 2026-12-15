@@ -1577,5 +1577,31 @@
   "ClA_std": 0.036,
   "gap_pct": 19.25,
   "balance_front": 0.16
+ },
+ {
+  "name": "v21",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "body.airbox_nose": true
+  },
+  "coarse": false,
+  "why": "Standard-mesh check of the pointed airbox nose with the low cover. Coarse screen gave rear wing +0.03 and energy 0.31 -> 0.41; predict rear wing 0.23 -> 0.27 and the reverse flow above the cover gone",
+  "status": "done",
+  "started": 1797353246.811246,
+  "ended": 1797357774.9871552,
+  "result": {
+   "frontWing": 0.461,
+   "body": -0.328,
+   "floor": 0.343,
+   "frontWheel": -0.345,
+   "rearWing": 0.24,
+   "rearWheel": -0.269,
+   "total": 0.102
+  },
+  "ClA_std": 0.049,
+  "gap_pct": 18.79,
+  "balance_front": 1.17
  }
 ]

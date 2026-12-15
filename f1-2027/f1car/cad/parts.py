@@ -153,6 +153,10 @@ def aero_parts(car, rv):
     if car.get("body", {}).get("tall_cover"):      # the roof-line cover, kept as a switch for screening
         cover = loft([(XC + 20, 165, 420, 955), (XC + 320, 150, 380, 950), (XC + 700, 120, 300, 890), (XC + 1000, 100, 260, 790),
                       (XR - 500, 90, 230, 735), (XR - 60, 50, 220, 590)])
+    if car.get("body", {}).get("pod_cover"):       # low deck with the airbox carried back as a boat-tailed pod that closes well ahead of the rear wing
+        deck = loft([(XC + 20, 165, 420, 640), (XC + 300, 150, 380, 640), (XC + 700, 125, 300, 560), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])
+        pod = loft([(XC + 20, 125, 600, 955), (XC + 300, 118, 600, 948), (XC + 650, 70, 560, 860), (XC + 1000, 12, 520, 770)], p=2.2)
+        cover = deck.fuse(pod).clean()
     P["engine_cover"] = (cover, C["body"])
     lower = loft([(XC + 20, 290, 76, 430), (XC + 700, 230, 76, 330), (XR - 500, 170, 76, 260), (XR - 60, 110, 150, 300)], p=4.0)
     P["lower_engine_cover"] = (lower, C["carbon"])
