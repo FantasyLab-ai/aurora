@@ -1391,5 +1391,57 @@
   "ClA_std": 0.02,
   "gap_pct": 18.09,
   "balance_front": 0.88
+ },
+ {
+  "name": "cv8_cover",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "body.tall_cover": true
+  },
+  "coarse": true,
+  "why": "With the light front wing the roof-line engine cover should now pay on the full car: predict rear wing 0.23 -> 0.30 and a smaller gap than cv_fw_min (17.7 %)",
+  "status": "done",
+  "started": 1797324907.371879,
+  "ended": 1797326071.0644944,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.351,
+   "floor": 0.359,
+   "frontWheel": -0.322,
+   "rearWing": 0.228,
+   "rearWheel": -0.211,
+   "total": 0.169
+  },
+  "ClA_std": 0.03,
+  "gap_pct": 17.9,
+  "balance_front": 0.77
+ },
+ {
+  "name": "cv8_cover_rake",
+  "regions": "all",
+  "rf": 25,
+  "rr": 60,
+  "overrides": {
+   "body.tall_cover": true
+  },
+  "coarse": true,
+  "why": "Cover and rake together: predict the two gains add",
+  "status": "done",
+  "started": 1797326072.7987494,
+  "ended": 1797327133.5412207,
+  "result": {
+   "frontWing": 0.497,
+   "body": -0.353,
+   "floor": 0.326,
+   "frontWheel": -0.32,
+   "rearWing": 0.283,
+   "rearWheel": -0.226,
+   "total": 0.207
+  },
+  "ClA_std": 0.027,
+  "gap_pct": 18.07,
+  "balance_front": 0.83
  }
 ]

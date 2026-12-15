@@ -123,7 +123,7 @@ def aero_parts(car, rv):
             v = prism_xy([(x0, y0), (x1, y1), (x1, y1 + 6), (x0, y0 + 6)], 70, 450)
             vs = v if vs is None else vs.fuse(v)
         board, inner_board = vs.intersect(rv["RV-FLOOR-BOARD"]), None
-    foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, 56).intersect(rv["RV-FLOOR-FOOT"])
+    foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, car["floor"].get("foot_top", 56)).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
         if sh is None or nm in car["floor"].get("devices_off", ()):
             continue
