@@ -16,7 +16,11 @@ def main(key):
     car = load_car()
     cfd.setup(name, car=car, iters=650, only=("floor", "body"), **CASES[key])
     case = ROOT / "cfd_runs" / name
-    shutil.copy(ROOT / "tools" / "Allrun2", case / "Allrun2")
+    run = (ROOT / "tools" / "Allrun2").read_text()
+    if key != "m5":         # the finer meshes diverged at the standard relaxation (12 highly skew faces): solve them more gently
+        run = run.replace("p 0.25;/", "p 0.15;/").replace("U 0.6;/", "U 0.4;/")
+        f = case / "system" / "fvSolution"; f.write_text(f.read_text().replace("nNonOrthogonalCorrectors 1", "nNonOrthogonalCorrectors 2"))
+    (case / "Allrun2").write_text(run)
     subprocess.run(["bash", str(case / "Allrun2")], check=True)
     subprocess.run([sys.executable, "-m", "f1car.cfd", "results", name], check=True, cwd=ROOT)
     subprocess.run([sys.executable, "-m", "f1car.cfd_viz", name], check=False, cwd=ROOT)
