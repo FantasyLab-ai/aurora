@@ -1496,5 +1496,86 @@
   "ClA_std": 0.04,
   "gap_pct": 18.04,
   "balance_front": 0.84
+ },
+ {
+  "name": "cv10_nose",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "body.airbox_nose": true,
+   "body.tall_cover": true
+  },
+  "coarse": true,
+  "why": "Pointed airbox nose with the roof-line cover: the blunt airbox separates the flow over the whole cover (reverse flow above it on v20). Predict energy at the rear wing 0.31 -> above 0.5 and rear wing 0.22 -> 0.30",
+  "status": "done",
+  "started": 1797349685.2191236,
+  "ended": 1797350915.1064143,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.348,
+   "floor": 0.357,
+   "frontWheel": -0.323,
+   "rearWing": 0.223,
+   "rearWheel": -0.214,
+   "total": 0.162
+  },
+  "ClA_std": 0.023,
+  "gap_pct": 17.94,
+  "balance_front": 0.81
+ },
+ {
+  "name": "cv10_nose_low",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "body.airbox_nose": true
+  },
+  "coarse": true,
+  "why": "Pointed airbox nose with the standard low cover: separates the effect of the nose from the cover",
+  "status": "done",
+  "started": 1797350920.6281576,
+  "ended": 1797352078.1113298,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.348,
+   "floor": 0.352,
+   "frontWheel": -0.323,
+   "rearWing": 0.254,
+   "rearWheel": -0.212,
+   "total": 0.188
+  },
+  "ClA_std": 0.014,
+  "gap_pct": 17.91,
+  "balance_front": 0.64
+ },
+ {
+  "name": "cv10_nofoot",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.devices_off": [
+    "floor_foot"
+   ]
+  },
+  "coarse": true,
+  "why": "Floor foot removed: it roofs over the tyre wake and leads it to the floor inlet. Predict floor 0.36 -> 0.42",
+  "status": "done",
+  "started": 1797352079.479776,
+  "ended": 1797353223.7663114,
+  "result": {
+   "frontWing": 0.464,
+   "body": -0.335,
+   "floor": 0.117,
+   "frontWheel": -0.335,
+   "rearWing": 0.214,
+   "rearWheel": -0.235,
+   "total": -0.11
+  },
+  "ClA_std": 0.036,
+  "gap_pct": 19.25,
+  "balance_front": 0.16
  }
 ]
