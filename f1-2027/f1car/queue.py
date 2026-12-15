@@ -68,6 +68,10 @@ def main():
                     r = json.loads((ROOT / "results" / f"cfd_{j['name']}.json").read_text())
                     j["result"] = {k: round(v["ClA"], 3) for k, v in r["components"].items()}
                     j["ClA_std"] = round(r.get("ClA_std", 0), 3)
+                    if abs(j["result"]["total"]) > 20 or j["ClA_std"] > 1:      # the solve blew up: numbers are meaningless
+                        j["status"] = "diverged"
+                        save(q)
+                        continue
                     if j["regions"] == "all":               # full car: score it by lap time, not by downforce alone
                         try:
                             from .laptime import gaps

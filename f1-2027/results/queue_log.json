@@ -1690,5 +1690,29 @@
   "ClA_std": 0.025,
   "gap_pct": 17.87,
   "balance_front": 0.54
+ },
+ {
+  "name": "cv13_links",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 3.0
+  },
+  "coarse": true,
+  "why": "Suspension links with streamlined 3:1 sections instead of round tubes. With the links removed the total rose 0.09 and the gap fell to 17.3 %; predict about two thirds of that: total 0.15 -> 0.21, gap about 17.5 %",
+  "status": "diverged",
+  "started": 1797361366.45932,
+  "ended": 1797362585.0808642,
+  "result": {
+   "frontWing": 1.027,
+   "body": 1447918.189,
+   "floor": 130236.278,
+   "frontWheel": -15.978,
+   "rearWing": 973.431,
+   "rearWheel": 2181.721,
+   "total": 1581294.669
+  },
+  "ClA_std": 4788960.263
  }
 ]
