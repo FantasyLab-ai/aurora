@@ -1197,5 +1197,132 @@
    "total": 0.079
   },
   "ClA_std": 0.033
+ },
+ {
+  "name": "cv_fw_3",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.front.corner": [
+    [
+     240,
+     1.0,
+     0.05
+    ],
+    [
+     140,
+     3.0,
+     0.06
+    ],
+    [
+     100,
+     5.0,
+     0.06
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Front wing flaps at 3 and 5 deg. Lap-time gap fell 19.3 -> 18.6 -> 17.7 % as the flaps came down, because balance improved faster than downforce fell. Predict the gap bottoms out near here or just past it.",
+  "status": "done",
+  "started": 1797316212.6517818,
+  "ended": 1797317294.6665866,
+  "result": {
+   "frontWing": 0.37,
+   "body": -0.331,
+   "floor": 0.379,
+   "frontWheel": -0.319,
+   "rearWing": 0.23,
+   "rearWheel": -0.211,
+   "total": 0.119
+  },
+  "ClA_std": 0.038,
+  "gap_pct": 17.94,
+  "balance_front": 0.24
+ },
+ {
+  "name": "cv_fw_min_rb",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.front.corner": [
+    [
+     240,
+     1.0,
+     0.05
+    ],
+    [
+     140,
+     5.0,
+     0.06
+    ],
+    [
+     100,
+     9.0,
+     0.06
+    ]
+   ],
+   "wings.rear.le_x": 220
+  },
+  "coarse": true,
+  "why": "Flaps at 5 and 9 deg plus the rear wing 40 mm rearward. Predict a small extra rear-axle gain and a slightly smaller gap than 17.7 %.",
+  "status": "done",
+  "started": 1797317296.4370124,
+  "ended": 1797318388.7687678,
+  "result": {
+   "frontWing": 0.465,
+   "body": -0.344,
+   "floor": 0.339,
+   "frontWheel": -0.322,
+   "rearWing": 0.237,
+   "rearWheel": -0.216,
+   "total": 0.158
+  },
+  "ClA_std": 0.037,
+  "gap_pct": 17.66,
+  "balance_front": 0.77
+ },
+ {
+  "name": "v20",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.front.corner": [
+    [
+     240,
+     1.0,
+     0.05
+    ],
+    [
+     140,
+     5.0,
+     0.06
+    ],
+    [
+     100,
+     9.0,
+     0.06
+    ]
+   ]
+  },
+  "coarse": false,
+  "why": "Standard-mesh confirmation of flaps at 5 and 9 deg against v19 (gap 19.95 %, front balance 1.53). Coarse mesh showed a 1.6-point smaller gap; predict the standard mesh shows at least 1 point.",
+  "status": "done",
+  "started": 1797318390.0797524,
+  "ended": 1797322549.302697,
+  "result": {
+   "frontWing": 0.461,
+   "body": -0.334,
+   "floor": 0.342,
+   "frontWheel": -0.345,
+   "rearWing": 0.231,
+   "rearWheel": -0.26,
+   "total": 0.095
+  },
+  "ClA_std": 0.053,
+  "gap_pct": 18.43,
+  "balance_front": 1.26
  }
 ]

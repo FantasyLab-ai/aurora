@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v19           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v19 is the full car with the driver, at the at-speed ride height, forces averaged over nine samples
+aero_anchor: v20           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v20 is v19 with the front wing flaps at 5 and 9 degrees
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -71,7 +71,7 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     le_z: 88                    # leading-edge height of the main element above Z = 0
     le_z_rise: 50               # the volume's floor rises from Z = 60 on the centreline to 115 at the tip
     le_x_inboard: -1236         # relative to XF; the leading edge follows RS-FW-SECTION outboard
-    corner:   [[240, 2.0, 0.06], [140, 16.0, 0.08], [100, 30.0, 0.08]]   # outboard flap angles
+    corner:   [[240, 1.0, 0.05], [140, 5.0, 0.06], [100, 9.0, 0.06]]   # outboard flap angles; unloaded from 16/30 deg after v20: less total downforce but a better balance and a 1.5 point smaller lap-time gap
     root_incidence_scale: 0.3   # flaps at 30 % angle on the centreline: CFD showed the wing's upwash costs the floor 0.24 ClA
     root_blend: 0.6             # fraction of the half span over which the flaps reach full angle
     straight: [[240, 2.0, 0.06], [140, 1.0, 0.08], [100, 2.0, 0.08]]
