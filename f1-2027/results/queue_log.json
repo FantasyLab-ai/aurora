@@ -1630,5 +1630,65 @@
   "ClA_std": 0.027,
   "gap_pct": 17.92,
   "balance_front": 0.73
+ },
+ {
+  "name": "cv12_nosusp",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "cfd.skip": [
+    "wishbone",
+    "pushrod",
+    "pullrod",
+    "tie_rod"
+   ]
+  },
+  "coarse": true,
+  "why": "Diagnostic: suspension links left out. They are round tubes and the dead air at the rear wing arrives from the front of the car outboard of the body. Predict energy at the rear wing 0.31 -> 0.45",
+  "status": "done",
+  "started": 1797359069.9374585,
+  "ended": 1797360208.1688542,
+  "result": {
+   "frontWing": 0.452,
+   "body": -0.3,
+   "floor": 0.399,
+   "frontWheel": -0.314,
+   "rearWing": 0.277,
+   "rearWheel": -0.271,
+   "total": 0.244
+  },
+  "ClA_std": 0.064,
+  "gap_pct": 17.3,
+  "balance_front": 0.82
+ },
+ {
+  "name": "cv12_nohalo",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "cfd.skip": [
+    "halo",
+    "driver"
+   ]
+  },
+  "coarse": true,
+  "why": "Diagnostic: halo and driver left out, to size the cockpit wake",
+  "status": "done",
+  "started": 1797360210.030961,
+  "ended": 1797361318.2533922,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.349,
+   "floor": 0.375,
+   "frontWheel": -0.323,
+   "rearWing": 0.287,
+   "rearWheel": -0.227,
+   "total": 0.23
+  },
+  "ClA_std": 0.025,
+  "gap_pct": 17.87,
+  "balance_front": 0.54
  }
 ]

@@ -122,6 +122,7 @@ chassis:
   wheel_rate_rear: 250000
   damping_ratio: 0.55
 suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, at Legality Setup
+  link_aspect: 1.0              # chord / thickness of the link sections (1 = round tube)
   front:
     wheel_centre: [0, 767, 317.5]
     camber_deg: -3.0
