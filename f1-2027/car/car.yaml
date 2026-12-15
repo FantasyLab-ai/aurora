@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v6_low        # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v6_low is the at-speed ride height
+aero_anchor: v19           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v19 is the full car with the driver, at the at-speed ride height, forces averaged over nine samples
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -98,8 +98,8 @@ floor:
   # v2 underfloor: venturi tunnels either side of the plank.  [x, z of the underside]; front points are
   # relative to XF, rear points to XR.  RV-FLOOR-BODY caps the roof at 175 (x=1100) falling to 75 by x=1775,
   # 75 back to XR-600, then 175 at XR-350 and 250 at XR+300.
-  tunnel_front: [[1105, 150], [1400, 70], [1750, 12], [2000, 0]]
-  tunnel_rear: [[-600, 60], [-350, 105], [295, 215]]     # 4 deg, then 10 deg: v2's 29 deg ramp separated completely
+  tunnel_front: [[1105, 60], [1400, 20], [1750, 0], [2000, 0]]     # almost no front tunnels: deeper ones swallowed front wheel wake (queues 2-4)
+  tunnel_rear: [[-600, 60], [-350, 140], [295, 240]]     # steepened in queue 3; the legal-roof ramp gained nothing more, v2's 29 deg ramp separated completely
   skin: 10
 tyres:             # load-sensitive friction model; mu0 is calibrated against 2026 pole laps
   mu0: 1.85
