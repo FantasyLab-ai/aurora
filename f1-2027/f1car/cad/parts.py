@@ -181,6 +181,8 @@ def chassis_parts(car, rv):
     P["roll_hoop_and_airbox"] = (loft([(XC + 5, 130, 660, 955), (XC + 300, 120, 640, 935)], p=2.5), C["carbon"])
     if car.get("body", {}).get("tall_cover"):
         P["roll_hoop_and_airbox"] = (loft([(XC + 5, 55, 770, 900), (XC + 70, 115, 690, 950), (XC + 300, 120, 640, 945)], p=2.5), C["carbon"])
+    if car.get("body", {}).get("airbox_nose"):     # long pointed fairing from above the headrest: the blunt face separated the flow over the whole cover
+        P["roll_hoop_and_airbox"] = (loft([(XC - 150, 18, 800, 832), (XC - 60, 65, 772, 895), (XC + 90, 108, 700, 945), (XC + 300, 120, 640, 948)], p=2.2), C["carbon"])
     P["headrest"] = (loft([(XC - 120, 150, 560, 765), (XC + 10, 140, 600, 768)], p=2.5), C["carbon"])
     P["fuel_cell"] = (loft([(XC + 30, 300, 90, 570), (XC + 200, 300, 90, 570), (XPU - 20, 290, 190, 570)], p=5.0), (0.3, 0.3, 0.1))
     rad = box((0, 0, 0), (600, 38, 340)).rotate(V(0, 0, 0), V(0, 0, 1), 24).translate(V(1400, 330, 170))
