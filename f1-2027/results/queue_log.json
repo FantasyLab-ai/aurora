@@ -672,5 +672,401 @@
    "total": 0.08
   },
   "ClA_std": 0.031
+ },
+ {
+  "name": "v19",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": false,
+  "why": "Full car with almost no front tunnels and the steeper diffuser. Component loop gained +0.16 floor, +0.13 total on the standard mesh. Predict full-car total 0.50 to 0.60 against v18's 0.45.",
+  "status": "done",
+  "started": 1797302657.8399475,
+  "ended": 1797306973.7572849,
+  "result": {
+   "frontWing": 1.041,
+   "body": -0.378,
+   "floor": 0.226,
+   "frontWheel": -0.328,
+   "rearWing": 0.186,
+   "rearWheel": -0.235,
+   "total": 0.512
+  },
+  "ClA_std": 0.049
+ },
+ {
+  "name": "c_tn_ds_nb",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ],
+   "floor.devices_off": [
+    "floor_board_outer",
+    "floor_board_inner",
+    "floor_foot"
+   ]
+  },
+  "coarse": true,
+  "why": "Screen on the new floor: boards and foot removed. Predict a loss of about 0.1 to 0.3 as before.",
+  "status": "done",
+  "started": 1797306973.7583132,
+  "ended": 1797307224.240314,
+  "result": {
+   "frontWheel": -0.334,
+   "body": -0.218,
+   "floor": 0.511,
+   "total": -0.041
+  },
+  "ClA_std": 0.024
+ },
+ {
+  "name": "c_tn_ds_rr32",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 32,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen on the new floor: rear ride height 32 mm (less rake). The old floor lost with more rake; predict a small gain.",
+  "status": "done",
+  "started": 1797307224.2409613,
+  "ended": 1797307822.9423556,
+  "result": {
+   "frontWheel": -0.329,
+   "body": -0.253,
+   "floor": 0.71,
+   "total": 0.129
+  },
+  "ClA_std": 0.012
+ },
+ {
+  "name": "c_tn_ds_rf20",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 20,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen on the new floor: front ride height 20 mm. Predict a gain; front 35 lost 0.06.",
+  "status": "done",
+  "started": 1797307822.9429362,
+  "ended": 1797308088.140811,
+  "result": {
+   "frontWheel": -0.327,
+   "body": -0.257,
+   "floor": 0.718,
+   "total": 0.135
+  },
+  "ClA_std": 0.016
+ },
+ {
+  "name": "c_rear_ref",
+  "regions": [
+   "floor",
+   "body",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {},
+  "coarse": true,
+  "why": "Rear-end loop reference on the coarse mesh (floor, body, rear wheels, rear wing). The full car has lift on the rear axle; this loop is for finding rear load.",
+  "status": "done",
+  "started": 1797308088.141338,
+  "ended": 1797308716.84499,
+  "result": {
+   "floor": 0.968,
+   "body": -0.338,
+   "rearWing": 0.239,
+   "rearWheel": -0.36,
+   "total": 0.51
+  },
+  "ClA_std": 0.029
+ },
+ {
+  "name": "c_rear_tip",
+  "regions": [
+   "floor",
+   "body",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.rear.tip_incidence_scale": 0.8
+  },
+  "coarse": true,
+  "why": "Rear wing flap held at full angle to the tip (tip_incidence_scale 0.8). Predict more wing load if legal; the gate rejects it otherwise.",
+  "status": "illegal",
+  "started": 1797308716.8456545,
+  "ended": 1797308728.0882554
+ },
+ {
+  "name": "c_rear_back",
+  "regions": [
+   "floor",
+   "body",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.rear.le_x": 220
+  },
+  "coarse": true,
+  "why": "Rear wing moved 40 mm rearward, further from the body wake. Predict a small wing gain.",
+  "status": "done",
+  "started": 1797308728.0901518,
+  "ended": 1797309387.758081,
+  "result": {
+   "floor": 0.968,
+   "body": -0.334,
+   "rearWing": 0.255,
+   "rearWheel": -0.36,
+   "total": 0.529
+  },
+  "ClA_std": 0.03
+ },
+ {
+  "name": "c_rear_gap8",
+  "regions": [
+   "floor",
+   "body",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.rear.gap": 8.0
+  },
+  "coarse": true,
+  "why": "Rear wing slot gap 8 mm (legal minimum). Predict a small change either way.",
+  "status": "done",
+  "started": 1797309867.1268427,
+  "ended": 1797310525.0102658,
+  "result": {
+   "floor": 0.964,
+   "body": -0.336,
+   "rearWing": 0.236,
+   "rearWheel": -0.36,
+   "total": 0.504
+  },
+  "ClA_std": 0.03
+ },
+ {
+  "name": "c_rear_camber",
+  "regions": [
+   "floor",
+   "body",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.rear.corner": [
+    [
+     260,
+     5.0,
+     0.11
+    ],
+    [
+     160,
+     25.0,
+     0.13
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Rear wing with more camber on both elements. Predict more load if it fits the legal box.",
+  "status": "illegal",
+  "started": 1797310525.0108204,
+  "ended": 1797310535.94992
+ },
+ {
+  "name": "c_rear_dm",
+  "regions": [
+   "floor",
+   "body",
+   "rearWheel",
+   "rearWing"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     160
+    ],
+    [
+     295,
+     250
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Diffuser at the legal roof with the rear wing present. It gained nothing without the wing; predict a gain if the wing helps it stay attached.",
+  "status": "done",
+  "started": 1797310535.9518497,
+  "ended": 1797311164.5389524,
+  "result": {
+   "floor": 0.961,
+   "body": -0.336,
+   "rearWing": 0.235,
+   "rearWheel": -0.362,
+   "total": 0.498
+  },
+  "ClA_std": 0.029
  }
 ]

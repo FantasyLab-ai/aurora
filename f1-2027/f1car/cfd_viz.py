@@ -40,6 +40,35 @@ def draw(name="baseline", time=None):
     fig.tight_layout(); fig.savefig(img / f"cfd_{name}_centre_plane.png", facecolor="white"); plt.close(fig)
     print(f"wrote docs/img/cfd_{name}_surface_cp.png and cfd_{name}_centre_plane.png")
 
+def energy(name="baseline", time=None, xs=(0.6, 1.4, 2.2, 3.0, 3.45)):
+    """Cross-sections of total-pressure coefficient along the car: where the air loses its energy, and what
+    reaches the floor and the rear wing. Written for every run so each one shows why, not only how much."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from .cfd import read_cells, onset
+    case = ROOT / "cfd_runs" / name
+    time = time or max(int(p.name) for p in (case / "processor0").iterdir() if p.name.isdigit())
+    c, u, p = read_cells(case, time)
+    cpt = (p + 0.5 * (u ** 2).sum(1)) / (0.5 * U * U)
+    fig, ax = plt.subplots(1, len(xs), figsize=(3.4 * len(xs), 4.2), sharey=True)
+    for a, x in zip(ax, xs):
+        m = (abs(c[:, 0] - x) < 0.02) & (c[:, 1] < 1.1) & (c[:, 2] < 1.25)
+        sc = a.scatter(c[m, 1], c[m, 2], c=np.clip(cpt[m], 0, 1), s=3, cmap="viridis", vmin=0, vmax=1, linewidths=0)
+        a.set_title(f"x = {x:.2f} m"); a.set_xlabel("y [m]"); a.set_aspect("equal"); a.set_xlim(0, 1.1); a.set_ylim(0, 1.25)
+        if x > 3.3:
+            a.add_patch(plt.Rectangle((0, 0.79), 0.57, 0.17, fill=False, ec="red", lw=1.5)); a.text(0.02, 0.98, "rear wing", color="red", fontsize=8)
+    ax[0].set_ylabel("z [m]")
+    fig.colorbar(sc, ax=ax, label="energy of the air (total pressure coefficient): 1 = undisturbed, 0 = dead", shrink=0.8)
+    fig.suptitle(f"AURORA-27 CFD ({name}): energy left in the air, in cross-sections along the car (front axle x = 0, rear axle 3.4)")
+    out = ROOT / "docs" / "img" / f"cfd_{name}_energy_slices.png"
+    fig.savefig(out, dpi=130, bbox_inches="tight"); plt.close(fig)
+    o = onset(case, time, ((3.38, 3.53), (0.0, 0.56), (0.78, 0.98)))["all"]       # the air arriving at the rear wing
+    print(f"wrote {out.relative_to(ROOT)}; air reaching the rear wing: speed {o['speed']:.2f} of car speed, energy {o['cp_total']:.2f}")
+    return o
+
 
 if __name__ == "__main__":
-    draw(sys.argv[1] if len(sys.argv) > 1 else "baseline")
+    nm = sys.argv[1] if len(sys.argv) > 1 else "baseline"
+    draw(nm)
+    energy(nm)

@@ -58,7 +58,7 @@ def cfd_cases():
         r = json.loads(p.read_text())
         name = r.get("case", p.stem[4:])
         comp = {k: dict(ClA=round(v["ClA"], 3), CdA=round(v["CdA"], 3)) for k, v in r["components"].items()}
-        imgs = [f"cfd_{name}_{k}.png" for k in ("surface_cp", "centre_plane") if (ROOT / "docs" / "img" / f"cfd_{name}_{k}.png").exists()]
+        imgs = [f"cfd_{name}_{k}.png" for k in ("surface_cp", "centre_plane", "energy_slices") if (ROOT / "docs" / "img" / f"cfd_{name}_{k}.png").exists()]
         out.append(dict(name=name, cells=r.get("cells"), iterations=r.get("iterations"), spread=r.get("ClA_spread_last3"),
                         components=comp, history={k: round(v["ClA"], 3) for k, v in r.get("history", {}).items()},
                         full_car=all(k in comp for k in REGIONS), images=imgs, note=r.get("note", "")))

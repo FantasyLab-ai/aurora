@@ -292,6 +292,47 @@ def read_boundary(case, time, want=None):
     return {k: {q: np.concatenate(v) for q, v in d.items()} for k, d in acc.items()}
 
 
+def read_cells(case, time):
+    """Cell centres (mean of the cell's face centres), velocity and kinematic pressure over all processors."""
+    C, Uo, Po = [], [], []
+    for proc in sorted(Path(case).glob("processor*")):
+        pm = proc / "constant/polyMesh"
+        pts, _ = _list((pm / "points").read_bytes(), 0, "<f8", 3)
+        fb = (pm / "faces").read_bytes()
+        off, pos = _list(fb, 0, "<i4")
+        lab, _ = _list(fb, pos, "<i4")
+        owner, _ = _list((pm / "owner").read_bytes(), 0, "<i4")
+        neigh, _ = _list((pm / "neighbour").read_bytes(), 0, "<i4")
+        pb = (proc / str(time) / "p").read_bytes()
+        pf, _ = _list(pb, pb.index(b"internalField"), "<f8")
+        ub = (proc / str(time) / "U").read_bytes()
+        uf, _ = _list(ub, ub.index(b"internalField"), "<f8", 3)
+        nf = len(off) - 1
+        csum = np.concatenate([[np.zeros(3)], np.cumsum(pts[lab], axis=0)])
+        fc = (csum[off[1:]] - csum[off[:-1]]) / (off[1:] - off[:-1])[:, None]          # face centres as vertex means
+        acc, cnt = np.zeros((len(pf), 3)), np.zeros(len(pf))
+        np.add.at(acc, owner[:nf], fc); np.add.at(cnt, owner[:nf], 1)
+        np.add.at(acc, neigh, fc[:len(neigh)]); np.add.at(cnt, neigh, 1)
+        C.append(acc / cnt[:, None]); Uo.append(uf); Po.append(pf)
+    return np.concatenate(C), np.concatenate(Uo), np.concatenate(Po)
+
+
+def onset(case, time, box):
+    """Flow arriving in a box ((x0, x1), (y0, y1), (z0, z1)) [m, ground frame]: mean speed ratio, flow angle
+    (positive = rising) and total-pressure coefficient, overall and in spanwise strips."""
+    c, u, p = read_cells(case, time)
+    (x0, x1), (y0, y1), (z0, z1) = box
+    m = (c[:, 0] > x0) & (c[:, 0] < x1) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+    def stat(sel):
+        v = u[sel]
+        return dict(speed=float(np.linalg.norm(v, axis=1).mean() / U), angle_deg=float(np.degrees(np.arctan2(v[:, 2].mean(), v[:, 0].mean()))),
+                    cp_total=float(((p[sel] + 0.5 * (v ** 2).sum(1)) / (0.5 * U * U)).mean()), cells=int(sel.sum()))
+    out = dict(all=stat(m))
+    edges = np.linspace(y0, y1, 5)
+    out["strips"] = [dict(y=[round(float(a), 3), round(float(b), 3)], **stat(m & (c[:, 1] >= a) & (c[:, 1] < b))) for a, b in zip(edges, edges[1:])]
+    return out
+
+
 def forces(case, time):
     """Pressure forces per car component as full-car ClA / CdA [m2] (half model doubled)."""
     L = load_car()["datums"]["XR"] / 1e3
