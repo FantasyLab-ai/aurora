@@ -308,5 +308,369 @@
    "total": -0.086
   },
   "ClA_std": 0.012
+ },
+ {
+  "name": "c_tnone",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: almost no front tunnels. Shallow tunnels gained 0.08; predict a further gain if the tunnels only swallow wheel wake, a loss if some inlet is needed.",
+  "status": "done",
+  "started": 1797298286.1084871,
+  "ended": 1797298568.2921362,
+  "result": {
+   "frontWheel": -0.323,
+   "body": -0.264,
+   "floor": 0.684,
+   "total": 0.096
+  },
+  "ClA_std": 0.019
+ },
+ {
+  "name": "c_ts_ds",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     100
+    ],
+    [
+     1400,
+     40
+    ],
+    [
+     1750,
+     5
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: shallow tunnels plus steeper diffuser. Predict the two gains add: floor about 0.57.",
+  "status": "done",
+  "started": 1797298568.2930722,
+  "ended": 1797298849.5728905,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.221,
+   "floor": 0.571,
+   "total": 0.026
+  },
+  "ClA_std": 0.015
+ },
+ {
+  "name": "c_ts_dm",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     100
+    ],
+    [
+     1400,
+     40
+    ],
+    [
+     1750,
+     5
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     160
+    ],
+    [
+     295,
+     250
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: shallow tunnels plus diffuser at the legal roof. Predict more than c_ts_ds unless it stalls.",
+  "status": "done",
+  "started": 1797298849.5737596,
+  "ended": 1797299131.974724,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.218,
+   "floor": 0.561,
+   "total": 0.019
+  },
+  "ClA_std": 0.016
+ },
+ {
+  "name": "c_tn_ds",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: no tunnels plus steeper diffuser.",
+  "status": "done",
+  "started": 1797299131.9756782,
+  "ended": 1797299406.1184447,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.247,
+   "floor": 0.695,
+   "total": 0.125
+  },
+  "ClA_std": 0.019
+ },
+ {
+  "name": "a_ts_ds",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     100
+    ],
+    [
+     1400,
+     40
+    ],
+    [
+     1750,
+     5
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": false,
+  "why": "Standard-mesh confirmation of shallow tunnels plus steeper diffuser against a_ref (floor 0.504, total -0.049). Predict floor +0.05 to +0.10.",
+  "status": "done",
+  "started": 1797299406.119332,
+  "ended": 1797300907.6340568,
+  "result": {
+   "floor": 0.56,
+   "frontWheel": -0.334,
+   "body": -0.216,
+   "total": 0.01
+  },
+  "ClA_std": 0.042
+ },
+ {
+  "name": "c_tflat",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     15
+    ],
+    [
+     1400,
+     0
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: front tunnels removed completely. Almost-none gained 0.22; predict a little more, or a loss if a small inlet lip matters.",
+  "status": "done",
+  "started": 1797300907.6354456,
+  "ended": 1797301174.298598,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.275,
+   "floor": 0.711,
+   "total": 0.112
+  },
+  "ClA_std": 0.022
+ },
+ {
+  "name": "a_tn_ds",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     60
+    ],
+    [
+     1400,
+     20
+    ],
+    [
+     1750,
+     0
+    ],
+    [
+     2000,
+     0
+    ]
+   ],
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": false,
+  "why": "Standard-mesh confirmation of almost no front tunnels plus steeper diffuser against a_ref (floor 0.504, total -0.049). Coarse mesh showed +0.22 from the tunnels alone; predict floor +0.10 to +0.20 on the standard mesh.",
+  "status": "done",
+  "started": 1797301174.2993226,
+  "ended": 1797302637.8962908,
+  "result": {
+   "floor": 0.664,
+   "frontWheel": -0.332,
+   "body": -0.252,
+   "total": 0.08
+  },
+  "ClA_std": 0.031
  }
 ]
