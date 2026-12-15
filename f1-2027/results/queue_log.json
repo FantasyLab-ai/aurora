@@ -1443,5 +1443,58 @@
   "ClA_std": 0.027,
   "gap_pct": 18.07,
   "balance_front": 0.83
+ },
+ {
+  "name": "cv9_nofwheel",
+  "regions": [
+   "frontWing",
+   "floor",
+   "body",
+   "rearWing",
+   "rearWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {},
+  "coarse": true,
+  "why": "Diagnostic: light front wing, no front wheels. If the floor recovers towards 0.9 and the rear wing air cleans up, front-tyre wake is the dominant loss and wheel-wake control is the priority",
+  "status": "done",
+  "started": 1797327226.4342763,
+  "ended": 1797328309.7311888,
+  "result": {
+   "frontWing": 0.646,
+   "body": -0.407,
+   "floor": 0.658,
+   "rearWing": 0.19,
+   "rearWheel": -0.402,
+   "total": 0.685
+  },
+  "ClA_std": 0.018
+ },
+ {
+  "name": "cv9_foot",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.foot_top": 100
+  },
+  "coarse": true,
+  "why": "Floor foot at its full legal thickness (50-100 mm) to shield the inlet from low tyre wake: predict floor 0.36 -> 0.42",
+  "status": "done",
+  "started": 1797328309.7320998,
+  "ended": 1797329417.8453658,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.352,
+   "floor": 0.373,
+   "frontWheel": -0.322,
+   "rearWing": 0.227,
+   "rearWheel": -0.224,
+   "total": 0.168
+  },
+  "ClA_std": 0.04,
+  "gap_pct": 18.04,
+  "balance_front": 0.84
  }
 ]
