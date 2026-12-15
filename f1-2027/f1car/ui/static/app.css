@@ -63,3 +63,26 @@ dialog { background: #000; border: 1px solid var(--line); border-radius: 10px; p
 .run { padding: 8px 0 4px; } .run + .run { border-top: 1px solid #242526; margin-top: 8px; }
 .bar { height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 8px; overflow: hidden; } .bar i { display: block; height: 100%; background: var(--series-1); border-radius: 3px; transition: width .6s; }
 .step { margin-right: 12px; white-space: nowrap; } .step b { color: var(--text-primary); font-weight: 500; }
+
+/* phones and narrow panes: sidebar becomes a top bar with a sideways-scrolling menu */
+@media (max-width: 760px) {
+  html, body { height: auto; }
+  body { display: block; }
+  aside { position: sticky; top: 0; z-index: 5; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 10px 12px 8px; }
+  .brand { padding: 0 2px 8px; }
+  nav { display: flex; gap: 4px; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  nav::-webkit-scrollbar { display: none; }
+  nav button { width: auto; flex: none; white-space: nowrap; padding: 7px 11px; }
+  nav button.on { box-shadow: inset 0 -2px 0 var(--series-1); }
+  nav button .n { margin-left: 6px; }
+  .side-foot { margin-top: 6px; padding: 4px 2px 0; display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: 11.5px; }
+  .side-foot p { margin: 0 !important; flex: 1 1 200px; }
+  main { padding: 16px 12px 48px; }
+  h1 { font-size: 19px; }
+  .g4, .g2, .g32 { grid-template-columns: 1fr; }
+  .g4 { grid-template-columns: 1fr 1fr; }
+  .card { padding: 12px 12px; overflow-x: auto; }
+  .tile .v { font-size: 24px; }
+  main img, main svg, main canvas { max-width: 100%; height: auto; }
+  main table { font-size: 12.5px; }
+}
