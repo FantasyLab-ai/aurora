@@ -7,3 +7,4 @@ __pycache__/
 f1car/ui/static/vendor/
 out/ui_mesh.*
 results/ui_jobs/
+results/queue.json
