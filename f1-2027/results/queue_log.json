@@ -102,5 +102,211 @@
    "total": -0.086
   },
   "ClA_std": 0.039
+ },
+ {
+  "name": "c_tbig",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     170
+    ],
+    [
+     1400,
+     110
+    ],
+    [
+     1750,
+     40
+    ],
+    [
+     2000,
+     0
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: taller, longer front tunnels. Predict more floor load if the wheel wake is not what limits the inlet.",
+  "status": "done",
+  "started": 1797296582.0901895,
+  "ended": 1797296869.7816277,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.227,
+   "floor": 0.296,
+   "total": -0.254
+  },
+  "ClA_std": 0.026
+ },
+ {
+  "name": "c_tsmall",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_front": [
+    [
+     1105,
+     100
+    ],
+    [
+     1400,
+     40
+    ],
+    [
+     1750,
+     5
+    ],
+    [
+     2000,
+     0
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: shallow front tunnels. Predict less floor load; if it rises, the tunnels are swallowing wheel wake.",
+  "status": "done",
+  "started": 1797296869.7821245,
+  "ended": 1797297145.102778,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.241,
+   "floor": 0.542,
+   "total": -0.023
+  },
+  "ClA_std": 0.016
+ },
+ {
+  "name": "c_dsteep",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_rear": [
+    [
+     -600,
+     60
+    ],
+    [
+     -350,
+     140
+    ],
+    [
+     295,
+     240
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: steeper diffuser toward the legal roof. Predict gain only if it stays attached.",
+  "status": "done",
+  "started": 1797297145.1033466,
+  "ended": 1797297422.0418637,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.201,
+   "floor": 0.488,
+   "total": -0.037
+  },
+  "ClA_std": 0.015
+ },
+ {
+  "name": "c_dgentle",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.tunnel_rear": [
+    [
+     -600,
+     40
+    ],
+    [
+     -350,
+     80
+    ],
+    [
+     295,
+     170
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Screen: gentler diffuser. Predict a small loss, or a gain if the current one is stalled behind the wheels.",
+  "status": "done",
+  "started": 1797297422.0427697,
+  "ended": 1797297706.95163,
+  "result": {
+   "frontWheel": -0.324,
+   "body": -0.242,
+   "floor": 0.463,
+   "total": -0.103
+  },
+  "ClA_std": 0.031
+ },
+ {
+  "name": "c_rr60",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 60,
+  "overrides": {},
+  "coarse": true,
+  "why": "Screen: rear ride height 60 mm (more rake). Earlier standard-mesh runs showed little effect.",
+  "status": "done",
+  "started": 1797297706.952356,
+  "ended": 1797297983.3270974,
+  "result": {
+   "frontWheel": -0.322,
+   "body": -0.234,
+   "floor": 0.428,
+   "total": -0.128
+  },
+  "ClA_std": 0.018
+ },
+ {
+  "name": "c_rf35",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 35,
+  "rr": 42,
+  "overrides": {},
+  "coarse": true,
+  "why": "Screen: front ride height 35 mm. Predict loss; checks the sensitivity sign.",
+  "status": "done",
+  "started": 1797297983.3276098,
+  "ended": 1797298259.7817245,
+  "result": {
+   "frontWheel": -0.329,
+   "body": -0.166,
+   "floor": 0.408,
+   "total": -0.086
+  },
+  "ClA_std": 0.012
  }
 ]
