@@ -220,7 +220,7 @@ async function pollJobs() {
   drawLive();
   const running = jobs.filter(j => j.status === "running");
   const nrun = running.length + ACT.runs.filter(r => !running.some(j => j.title.endsWith(" " + r.name))).length;
-  $("#sidefoot").innerHTML = (nrun ? pill("run", `${nrun} job${nrun > 1 ? "s" : ""} running`) : "") + (STATIC ? `<p style="margin:10px 0 8px">Data as of ${new Date(ACT.at * 1000).toLocaleTimeString([], { timeStyle: "short" })} (${ago(ACT.at)}). Checks for new data every minute.</p><button class="btn ghost" id="refresh">Refresh now</button>` : "");
+  $("#sidefoot").innerHTML = (nrun ? pill("run", `${nrun} job${nrun > 1 ? "s" : ""} running`) : "") + (STATIC ? `<p style="margin:10px 0 8px">Data as of ${new Date(ACT.at * 1000).toLocaleTimeString([], { timeStyle: "short" })} (${ago(ACT.at)}). This hosted page is a snapshot: it changes only when a new one is published, after each run finishes. Refresh loads the latest published snapshot.</p><button class="btn ghost" id="refresh">Refresh now</button>` : "");
   const host = $("#jobs");
   if (host && jobs.length) {
     const open = new Set([...host.querySelectorAll("details[open]")].map(d => d.dataset.id));
