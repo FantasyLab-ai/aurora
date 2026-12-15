@@ -26,6 +26,21 @@ def add(name, regions="all", why="", overrides=None, coarse=False, rf=25, rr=42)
     save(q)
 
 
+def illegal(overrides):
+    """Parts of the overridden car lying outside their legal reference volume, {part: cm3}; empty when legal."""
+    if not overrides:
+        return {}
+    from . import load_car
+    from .cad.parts import bodywork_legality
+    car = load_car()
+    for path, value in overrides.items():
+        node, keys = car, path.split(".")
+        for k in keys[:-1]:
+            node = node[k]
+        node[keys[-1]] = value
+    return {k: round(v, 1) for k, v in bodywork_legality(car).items() if v > 1.0}
+
+
 def main():
     from .ui.cfdjob import run
     while True:
@@ -35,9 +50,14 @@ def main():
             return print("queue empty")
         job["status"], job["started"] = "running", time.time(); save(q)
         try:
+            bad = illegal(job.get("overrides"))
+            if bad:                                         # gate: nothing outside its legal volume is ever run
+                raise ValueError(f"outside the legal volumes: {bad}")
             run(job["name"], ",".join(job["regions"]) if isinstance(job["regions"], list) else job["regions"], job.get("rf", 25), job.get("rr", 42),
                 job.get("overrides"), job.get("coarse", False))
             status = "done"
+        except ValueError as e:
+            print(e); status = "illegal"
         except Exception:                                   # noqa: BLE001  (one failed case must not stop the queue)
             traceback.print_exc(); status = "failed"
         q = load()
