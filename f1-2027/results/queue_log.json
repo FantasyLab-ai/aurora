@@ -1603,5 +1603,32 @@
   "ClA_std": 0.049,
   "gap_pct": 18.79,
   "balance_front": 1.17
+ },
+ {
+  "name": "cv11_pod",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "body.airbox_nose": true,
+   "body.pod_cover": true
+  },
+  "coarse": true,
+  "why": "Low engine deck with the airbox carried back as a boat-tailed pod closing 800 mm ahead of the rear wing, so side air can fill in behind it. Predict energy at the rear wing 0.31 -> 0.45 and rear wing 0.22 -> 0.28",
+  "status": "done",
+  "started": 1797357845.4259777,
+  "ended": 1797359036.1139333,
+  "result": {
+   "frontWing": 0.466,
+   "body": -0.351,
+   "floor": 0.373,
+   "frontWheel": -0.321,
+   "rearWing": 0.238,
+   "rearWheel": -0.224,
+   "total": 0.181
+  },
+  "ClA_std": 0.027,
+  "gap_pct": 17.92,
+  "balance_front": 0.73
  }
 ]

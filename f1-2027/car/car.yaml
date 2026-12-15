@@ -87,6 +87,8 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     straight: [[260, 5.0, 0.08], [160, 3.0, 0.10]]
     gap: 11.5                   # C3.11.1.g: 8 .. 12
     overlap: 12
+cfd:
+  skip: []                      # part-name fragments left out of the CFD model, for diagnostic runs only
 body:
   airbox_nose: false            # true gives the airbox a long pointed nose (screening switch)
   pod_cover: false              # true: low engine deck with a boat-tailed airbox pod (screening switch)

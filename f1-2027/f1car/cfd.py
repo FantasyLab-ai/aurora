@@ -37,7 +37,7 @@ def write_stl(car, regs, path, parts=None, only=None):
     items += [("driver", G["systems"]["driver"])] if "driver" in G.get("systems", {}) else []                        # the helmet sits in the airstream ahead of the airbox
     if True:
         for name, (shape, _) in items:
-            if name.endswith("_L") or any(s in name for s in SKIP):
+            if name.endswith("_L") or any(s in name for s in SKIP + tuple(car.get("cfd", {}).get("skip", ()))):
                 continue
             reg = next((r for r, keys in REGIONS.items() if any(name.startswith(k) for k in keys)), "body")
             if only and reg not in only:
