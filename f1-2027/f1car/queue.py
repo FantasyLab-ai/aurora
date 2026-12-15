@@ -1,0 +1,55 @@
+"""Unattended run queue: works through results/queue.json one CFD case at a time, so the machine never idles.
+
+    python -m f1car.queue            # run every case still marked "queued"
+
+Each entry: {"name", "regions" ("all" or a list), "rf", "rr", "overrides" {dotted.path: value}, "coarse" bool,
+"why" (the hypothesis and predicted effect, written before the run), "status"}.
+The queue file is re-read before each case, so cases can be added while it runs.
+"""
+import json, time, traceback
+from . import ROOT
+
+Q = ROOT / "results" / "queue.json"
+
+
+def load():
+    return json.loads(Q.read_text()) if Q.exists() else []
+
+
+def save(q):
+    Q.write_text(json.dumps(q, indent=1))
+
+
+def add(name, regions="all", why="", overrides=None, coarse=False, rf=25, rr=42):
+    q = load()
+    q.append(dict(name=name, regions=regions, rf=rf, rr=rr, overrides=overrides or {}, coarse=coarse, why=why, status="queued"))
+    save(q)
+
+
+def main():
+    from .ui.cfdjob import run
+    while True:
+        q = load()
+        job = next((j for j in q if j["status"] == "queued"), None)
+        if not job:
+            return print("queue empty")
+        job["status"], job["started"] = "running", time.time(); save(q)
+        try:
+            run(job["name"], ",".join(job["regions"]) if isinstance(job["regions"], list) else job["regions"], job.get("rf", 25), job.get("rr", 42),
+                job.get("overrides"), job.get("coarse", False))
+            status = "done"
+        except Exception:                                   # noqa: BLE001  (one failed case must not stop the queue)
+            traceback.print_exc(); status = "failed"
+        q = load()
+        for j in q:
+            if j["name"] == job["name"] and j["status"] == "running":
+                j["status"], j["ended"] = status, time.time()
+                if status == "done":
+                    r = json.loads((ROOT / "results" / f"cfd_{j['name']}.json").read_text())
+                    j["result"] = {k: round(v["ClA"], 3) for k, v in r["components"].items()}
+                    j["ClA_std"] = round(r.get("ClA_std", 0), 3)
+        save(q)
+
+
+if __name__ == "__main__":
+    main()

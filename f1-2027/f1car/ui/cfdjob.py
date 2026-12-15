@@ -1,22 +1,34 @@
 """Run one CFD case end to end: mesh, two-stage solve, forces, pictures.
 
     python -m f1car.ui.cfdjob NAME [regions,comma,separated|all] [front_ride_height rear_ride_height]
+
+run(...) also takes overrides, a dict of "dotted.path": value applied to the car definition in memory
+(for example {"floor.devices_off": ["floor_board_outer"]}), and coarse=True for the screening mesh.
 """
 import shutil, subprocess, sys
 from .. import ROOT, cfd, load_car
 
 
-def main(name, regions="all", rf=25, rr=42):
+def run(name, regions="all", rf=25, rr=42, overrides=None, coarse=False):
     car = load_car()
     car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"] = float(rf), float(rr)
-    only = None if regions == "all" else tuple(regions.split(","))
-    cfd.setup(name, car=car, iters=650, only=only)
+    for path, value in (overrides or {}).items():
+        node, keys = car, path.split(".")
+        for k in keys[:-1]:
+            node = node[k]
+        node[keys[-1]] = value
+    only = None if regions == "all" else tuple(regions.split(",")) if isinstance(regions, str) else tuple(regions)
+    cfd.setup(name, car=car, iters=650, only=only, coarse=coarse)
     case = ROOT / "cfd_runs" / name
     shutil.copy(ROOT / "tools" / "Allrun2", case / "Allrun2")
     subprocess.run(["bash", str(case / "Allrun2")], check=True)
     subprocess.run([sys.executable, "-m", "f1car.cfd", "results", name], check=True, cwd=ROOT)
     subprocess.run([sys.executable, "-m", "f1car.cfd_viz", name], check=True, cwd=ROOT)
     subprocess.run(f"rm -rf {case}/processor*/[1-5][0-9][0-9] {case}/processor*/6[0-4][0-9]", shell=True)   # keep 0 and the last step
+
+
+def main(name, regions="all", rf=25, rr=42):
+    run(name, regions, rf, rr)
 
 
 if __name__ == "__main__":

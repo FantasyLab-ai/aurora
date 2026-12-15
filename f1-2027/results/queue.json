@@ -1,0 +1,70 @@
+[
+ {
+  "name": "c_ref",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {},
+  "coarse": true,
+  "why": "Coarse-mesh check, reference. Standard mesh gave floor 0.52 with boards.",
+  "status": "queued"
+ },
+ {
+  "name": "c_noboards",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.devices_off": [
+    "floor_board_outer",
+    "floor_board_inner",
+    "floor_foot"
+   ]
+  },
+  "coarse": true,
+  "why": "Coarse-mesh check, boards and foot removed. Standard mesh gave floor 0.37; the coarse mesh must rank the two the same way to be usable for screening.",
+  "status": "queued"
+ },
+ {
+  "name": "a_ref",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {},
+  "coarse": false,
+  "why": "Standard mesh with force averaging, reference with the driver in the model. Predict floor near 0.5, sample scatter well under 0.07.",
+  "status": "queued"
+ },
+ {
+  "name": "a_noboards",
+  "regions": [
+   "floor",
+   "body",
+   "frontWheel"
+  ],
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "floor.devices_off": [
+    "floor_board_outer",
+    "floor_board_inner",
+    "floor_foot"
+   ]
+  },
+  "coarse": false,
+  "why": "Standard mesh with force averaging, boards and foot removed. Predict floor near 0.37.",
+  "status": "queued"
+ }
+]
