@@ -69,7 +69,7 @@ def write_stl(car, regs, path, parts=None, only=None):
     return n
 
 
-def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False, hull_level=None, parts=None, coarse=False):
+def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, gap_level=None, profile=None, robust=False, hull_level=None, parts=None, coarse=False, floor_level=None):
     """only: tuple of component names to keep (component study), e.g. ("floor", "body").
     slab: (y0, y1) in metres - a thin slice between two symmetry planes (a 2-D-like section study
     with 50 mm base cells, so refinement levels reach 3 mm in the ground gap).
@@ -111,6 +111,8 @@ def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, g
         lv = dict(near=3, wake=2, under=gap_level or 5, wing=4, surf=LEVELS)
         if coarse:      # screening mesh, one level coarser everywhere near the car: ranks shapes, does not give absolute numbers
             lv = dict(near=2, wake=1, under=gap_level or 4, wing=3, surf={r: (max(a - 1, 2), b - 1) for r, (a, b) in LEVELS.items()})
+        if floor_level:     # mesh-resolution studies: floor surface cells finer than the standard level 5 (7.8 mm)
+            lv["surf"] = dict(lv["surf"], floor=(floor_level, floor_level))
         loc = "(-3.0137 2.0171 2.0113)"
     x0, x1, ya, yb, z0, z1 = dom
     side_type = "symmetryPlane" if slab else "patch"
