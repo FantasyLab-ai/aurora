@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v20           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v20 is v19 with the front wing flaps at 5 and 9 degrees
+aero_anchor: v22           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v20 is v19 with the front wing flaps at 5 and 9 degrees
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -122,7 +122,7 @@ chassis:
   wheel_rate_rear: 250000
   damping_ratio: 0.55
 suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, at Legality Setup
-  link_aspect: 1.0              # chord / thickness of the link sections (1 = round tube)
+  link_aspect: 3.0              # chord / thickness of the link sections (1 = round tube)
   front:
     wheel_centre: [0, 767, 317.5]
     camber_deg: -3.0
