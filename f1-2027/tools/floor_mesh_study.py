@@ -28,6 +28,9 @@ FLOORS["t5"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]],
 FLOORS["t6"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(170))   # smooth roof, lower exit
 _smooth = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(240))
 FLOORS["t7"] = dict(_smooth, seal=[900, 2850, 400, 180])   # close the 50-100 mm open channel between the floor's upper face and the chassis above it
+# ride-height sanity sweep: a ground-effect floor must gain strongly as it gets closer to the ground; reference is 25 / 42 mm
+FLOORS["h_low"] = dict(_smooth, _ride=(12, 25))
+FLOORS["h_high"] = dict(_smooth, _ride=(45, 65))
 for _k in FLOORS:
     CASES[_k] = dict()
 
@@ -37,6 +40,8 @@ def main(key):
     car = load_car()
     fl = dict(FLOORS.get(key, {}))
     car.setdefault("cfd", {})["skip"] = list(car.get("cfd", {}).get("skip", [])) + fl.pop("_skip", [])
+    if "_ride" in fl:
+        car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"] = map(float, fl.pop("_ride"))
     car["floor"].update(fl)
     cfd.setup(name, car=car, iters=650, only=("floor", "body"), **CASES[key])
     case = ROOT / "cfd_runs" / name
