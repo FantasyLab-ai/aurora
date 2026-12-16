@@ -43,6 +43,8 @@ def write_stl(car, regs, path, parts=None, only=None):
             if only and reg not in only:
                 continue
             verts, faces = shape.tessellate(0.4 if "wing_element" in name else 1.2, 0.25)
+            if not verts:                                               # a part the legal volume clipped away completely
+                continue
             v = np.array([p.toTuple() for p in verts])
             z = v[:, 2] + rf + (rr - rf) * v[:, 0] / L                   # into the ground frame (ground = 0)
             if reg in ("frontWheel", "rearWheel"):
