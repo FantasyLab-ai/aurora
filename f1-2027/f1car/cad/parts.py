@@ -109,9 +109,11 @@ def aero_parts(car, rv):
         top = [(x, max(z + t, 78)) for x, z in prof]                       # 78: meets the underside of the survival cell
         poly = [V(x, -900, z) for x, z in prof] + [V(x, -900, z) for x, z in reversed(top)]
         block = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(poly, close=True)), V(0, 1800, 0))
-        keel = cq.Solid.makeLoft([superellipse(705, 30, 0, 24, p=2.0), superellipse(820, 110, 0, 120, p=2.2),
-                                  superellipse(XC - 855, 250, 0, 212, p=2.6)], True)   # faired keel under the front of the survival cell
-        P["floor"] = (block.fuse(keel).intersect(legal).clean(), C["carbon"])
+        ks = f.get("keel", [[705, 30, 24], [820, 110, 120], [XC - 855, 250, 212]])   # [x, half-width, height] stations; [] = no keel
+        if ks:
+            keel = cq.Solid.makeLoft([superellipse(x, hw, 0, h, p=2.0 + 0.3 * i) for i, (x, hw, h) in enumerate(ks)], True)   # faired keel under the front of the survival cell
+            block = block.fuse(keel)
+        P["floor"] = (block.intersect(legal).clean(), C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):                                     # tunnel side walls down to the reference plane
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]
             wall = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(p.x, sgn * 690, p.z) for p in wall_pts], close=True)), V(0, sgn * 8, 0))

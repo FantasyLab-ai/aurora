@@ -17,6 +17,8 @@ CASES = {"m5": dict(),                                   # standard: 7.8 mm cell
 FLOORS = {"t1": dict(tunnel_rear=[[-600, 15], [-350, 35], [295, 70]]),                       # low throat kept, exit lowered: area ratio about 3.5
           "t2": dict(tunnel_front=[[1105, 60], [1400, 50], [1750, 50], [2000, 50]],           # throat raised to 50 mm across the full width,
                      tunnel_rear=[[-600, 50], [-300, 105], [295, 240]])}                      # diffuser to the legal roof: area ratio about 3.4
+FLOORS["t3"] = dict(keel=[[705, 30, 24], [1150, 110, 120], [1600, 250, 212]])    # keel under the nose stretched from 180 mm to 900 mm long: the short one widens at about 50 deg and sheds a wake under the floor
+FLOORS["t4"] = dict(keel=[])                                                     # no keel
 for _k in FLOORS:
     CASES[_k] = dict()
 
