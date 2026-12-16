@@ -40,6 +40,10 @@ FLOORS["r140"] = dict(_smooth, _ride=(20, 140))
 FLOORS["i1"] = dict(_smooth, keel=[], tunnel_lead=[660, 80])                                                     # leading edge lifted only
 FLOORS["i2"] = dict(_smooth, keel=[], tunnel_lead=[660, 150], tunnel_front=[[1105, 120], [1400, 55], [1750, 0], [2000, 0]])   # tall mouth, steady contraction to the throat
 FLOORS["i3"] = dict(FLOORS["i2"], _ride=(20, 80))                                                                # tall mouth with rake
+# the tall mouth (i2) gave real suction at the throat (Cp about -1) but only over 0.6 m: shorten the mouth and lengthen the low section
+FLOORS["i4"] = dict(_smooth, keel=[], tunnel_lead=[660, 100], tunnel_front=[[900, 40], [1150, 0], [2000, 0]])          # throat from 1150 to 2000
+FLOORS["i5"] = dict(FLOORS["i4"], _ride=(15, 30))                                                                         # same, lower: does ride height matter now?
+FLOORS["i6"] = dict(FLOORS["i4"], tunnel_front=[[900, 40], [1150, 0], [2300, 0]], tunnel_rear=_parabola(240, x0=2300.0))  # throat to 2300, shorter steeper diffuser
 for _k in FLOORS:
     CASES[_k] = dict()
 
