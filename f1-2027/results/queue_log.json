@@ -1766,5 +1766,147 @@
   "ClA_std": 0.036,
   "gap_pct": 18.38,
   "balance_front": 0.27
+ },
+ {
+  "name": "cv14_ep_out",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "wings.front.endplate_line": [
+    [
+     -1060,
+     600
+    ],
+    [
+     -380,
+     668
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Front wing endplate angled 5.7 deg outwards to push the front-wheel wake outboard. Baseline cv13_links2: floor 0.42, total 0.165. Predict floor 0.42 -> 0.50, total -> 0.24.",
+  "status": "done",
+  "started": 1797382267.674333,
+  "ended": 1797383404.7693243,
+  "result": {
+   "frontWing": 0.463,
+   "body": -0.352,
+   "floor": 0.315,
+   "frontWheel": -0.319,
+   "rearWing": 0.239,
+   "rearWheel": -0.228,
+   "total": 0.119
+  },
+  "ClA_std": 0.047,
+  "gap_pct": 18.21,
+  "balance_front": 1.07
+ },
+ {
+  "name": "cv14_vanes",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "floor.board_vanes": [
+    [
+     [
+      660,
+      640
+     ],
+     [
+      950,
+      880
+     ]
+    ],
+    [
+     [
+      660,
+      560
+     ],
+     [
+      1050,
+      870
+     ]
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Two outward-turning vanes behind the front wheel instead of the two inward-running boards. Predict floor 0.42 -> 0.55, total -> 0.28.",
+  "status": "done",
+  "started": 1797383406.6499171,
+  "ended": 1797384517.4624126,
+  "result": {
+   "frontWing": 0.455,
+   "body": -0.273,
+   "floor": 0.412,
+   "frontWheel": -0.312,
+   "rearWing": 0.226,
+   "rearWheel": -0.221,
+   "total": 0.287
+  },
+  "ClA_std": 0.022,
+  "gap_pct": 16.97,
+  "balance_front": 0.63
+ },
+ {
+  "name": "cv14_both",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "wings.front.endplate_line": [
+    [
+     -1060,
+     600
+    ],
+    [
+     -380,
+     668
+    ]
+   ],
+   "floor.board_vanes": [
+    [
+     [
+      660,
+      640
+     ],
+     [
+      950,
+      880
+     ]
+    ],
+    [
+     [
+      660,
+      560
+     ],
+     [
+      1050,
+      870
+     ]
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Angled endplate and outwash vanes together. Predict floor -> 0.60, total -> 0.33, gap 17.75 -> about 17.2 %.",
+  "status": "done",
+  "started": 1797384518.7124023,
+  "ended": 1797385620.1358333,
+  "result": {
+   "frontWing": 0.471,
+   "body": -0.256,
+   "floor": 0.396,
+   "frontWheel": -0.298,
+   "rearWing": 0.257,
+   "rearWheel": -0.206,
+   "total": 0.364
+  },
+  "ClA_std": 0.062,
+  "gap_pct": 16.86,
+  "balance_front": 0.64
  }
 ]
