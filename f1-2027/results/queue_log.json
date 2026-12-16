@@ -1908,5 +1908,130 @@
   "ClA_std": 0.062,
   "gap_pct": 16.86,
   "balance_front": 0.64
+ },
+ {
+  "name": "v23",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "wings.front.endplate_line": [
+    [
+     -1060,
+     600
+    ],
+    [
+     -380,
+     668
+    ]
+   ],
+   "floor.board_vanes": [
+    [
+     [
+      660,
+      640
+     ],
+     [
+      950,
+      880
+     ]
+    ],
+    [
+     [
+      660,
+      560
+     ],
+     [
+      1050,
+      870
+     ]
+    ]
+   ]
+  },
+  "coarse": false,
+  "why": "Standard-mesh confirmation of cv14_both (angled endplate + outwash vanes), 3:1 links. v22: total 0.12, gap 18.38 %. Coarse screen gained 0.20 total and 0.9 points. Predict total 0.12 -> 0.30, gap -> about 17.5 %.",
+  "status": "done",
+  "started": 1797385664.7908723,
+  "ended": 1797390589.9992926,
+  "result": {
+   "frontWing": 0.453,
+   "body": -0.363,
+   "floor": 0.323,
+   "frontWheel": -0.336,
+   "rearWing": 0.358,
+   "rearWheel": -0.233,
+   "total": 0.202
+  },
+  "ClA_std": 0.051,
+  "gap_pct": 17.82,
+  "balance_front": 0.29
+ },
+ {
+  "name": "cv15_vanes3",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "wings.front.endplate_line": [
+    [
+     -1060,
+     600
+    ],
+    [
+     -380,
+     668
+    ]
+   ],
+   "floor.board_vanes": [
+    [
+     [
+      660,
+      640
+     ],
+     [
+      950,
+      880
+     ]
+    ],
+    [
+     [
+      660,
+      560
+     ],
+     [
+      1050,
+      870
+     ]
+    ],
+    [
+     [
+      660,
+      480
+     ],
+     [
+      1150,
+      860
+     ]
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Third outwash vane further inboard. Baseline cv14_both: total 0.36, gap 16.86 %. Predict total -> 0.42.",
+  "status": "done",
+  "started": 1797390591.6829782,
+  "ended": 1797391904.8146205,
+  "result": {
+   "frontWing": 0.471,
+   "body": -0.258,
+   "floor": 0.405,
+   "frontWheel": -0.297,
+   "rearWing": 0.268,
+   "rearWheel": -0.209,
+   "total": 0.379
+  },
+  "ClA_std": 0.064,
+  "gap_pct": 16.82,
+  "balance_front": 0.62
  }
 ]
