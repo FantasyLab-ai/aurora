@@ -1714,5 +1714,57 @@
    "total": 1581294.669
   },
   "ClA_std": 4788960.263
+ },
+ {
+  "name": "cv13_links2",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0
+  },
+  "coarse": true,
+  "why": "Streamlined links at 2:1 (the 3:1 screen diverged on the coarse mesh). Predict total 0.15 -> 0.19",
+  "status": "done",
+  "started": 1797362614.0587344,
+  "ended": 1797363788.0730593,
+  "result": {
+   "frontWing": 0.446,
+   "body": -0.387,
+   "floor": 0.421,
+   "frontWheel": -0.316,
+   "rearWing": 0.232,
+   "rearWheel": -0.23,
+   "total": 0.165
+  },
+  "ClA_std": 0.05,
+  "gap_pct": 17.75,
+  "balance_front": 0.77
+ },
+ {
+  "name": "v22",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 3.0
+  },
+  "coarse": false,
+  "why": "Streamlined 3:1 suspension links on the standard mesh, which resolves the thin sections. Predict total 0.10 -> 0.16 and gap 18.4 -> about 18.0 %",
+  "status": "done",
+  "started": 1797367920.8156445,
+  "ended": 1797372370.8270056,
+  "result": {
+   "frontWing": 0.436,
+   "body": -0.469,
+   "floor": 0.434,
+   "frontWheel": -0.337,
+   "rearWing": 0.312,
+   "rearWheel": -0.257,
+   "total": 0.119
+  },
+  "ClA_std": 0.036,
+  "gap_pct": 18.38,
+  "balance_front": 0.27
  }
 ]
