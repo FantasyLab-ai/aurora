@@ -26,7 +26,7 @@ def main(h):
     name = f"diffbody_{int(h)}"
     car = load_car()
     car["wheels"]["front_ride_height"] = car["wheels"]["rear_ride_height"] = float(h)
-    parts = dict(aero={}, chassis={"diffuser_body": (body(), None)}, suspension={})
+    parts = dict(aero={}, chassis={"bluff_body": (body(), None)}, suspension={})
     cfd.setup(name, car=car, iters=650, only=("body",), parts=parts)
     case = ROOT / "cfd_runs" / name
     shutil.copy(ROOT / "tools" / "Allrun2", case / "Allrun2")
