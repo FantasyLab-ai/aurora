@@ -12,9 +12,19 @@ CASES = {"m5": dict(),                                   # standard: 7.8 mm cell
          "clean": dict()}                                # standard mesh, current car, fields kept for strip-by-strip comparison with the full car        # 2.0 mm under the central hull
 
 
+# clean-air floor shape tests (standard mesh, fields kept): the strip diagnostic showed the diffuser stalled, with
+# the passage under the car opening out about 8 times in area from its narrowest point to the exit
+FLOORS = {"t1": dict(tunnel_rear=[[-600, 15], [-350, 35], [295, 70]]),                       # low throat kept, exit lowered: area ratio about 3.5
+          "t2": dict(tunnel_front=[[1105, 60], [1400, 50], [1750, 50], [2000, 50]],           # throat raised to 50 mm across the full width,
+                     tunnel_rear=[[-600, 50], [-300, 105], [295, 240]])}                      # diffuser to the legal roof: area ratio about 3.4
+for _k in FLOORS:
+    CASES[_k] = dict()
+
+
 def main(key):
     name = f"fms_{key}"
     car = load_car()
+    car["floor"].update(FLOORS.get(key, {}))
     cfd.setup(name, car=car, iters=650, only=("floor", "body"), **CASES[key])
     case = ROOT / "cfd_runs" / name
     run = (ROOT / "tools" / "Allrun2").read_text()
@@ -25,7 +35,7 @@ def main(key):
     subprocess.run(["bash", str(case / "Allrun2")], check=True)
     subprocess.run([sys.executable, "-m", "f1car.cfd", "results", name], check=True, cwd=ROOT)
     subprocess.run([sys.executable, "-m", "f1car.cfd_viz", name], check=False, cwd=ROOT)
-    if key != "clean":
+    if key != "clean" and key not in FLOORS:
         subprocess.run(f"rm -rf {case}/processor* {case}/constant/polyMesh", shell=True)
 
 
