@@ -21,7 +21,7 @@ FLOORS["t3"] = dict(keel=[[705, 30, 24], [1150, 110, 120], [1600, 250, 212]])   
 FLOORS["t4"] = dict(keel=[])                                                     # no keel
 def _parabola(z_exit, x0=2000.0, x1=3695.0, xr=3400.0):
     """Diffuser roof with no kinks: z rises as the square of the distance from x0, reaching z_exit at the exit."""
-    return [[round(x - xr), round(z_exit * ((x - x0) / (x1 - x0)) ** 2, 1)] for x in (2200, 2400, 2600, 2800, 2950, 3100, 3250, 3400, 3550, 3695)]
+    return [[round(x - xr), round(z_exit * ((x - x0) / (x1 - x0)) ** 2, 1)] for x in (2200, 2400, 2600, 2800, 2950, 3100, 3250, 3400, 3550, 3695) if x > x0 + 50]
 
 
 FLOORS["t5"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(240))   # smooth roof to the same exit height: the current roof has sharp 18 and 9 degree kinks where the flow reverses
@@ -44,6 +44,8 @@ FLOORS["i3"] = dict(FLOORS["i2"], _ride=(20, 80))                               
 FLOORS["i4"] = dict(_smooth, keel=[], tunnel_lead=[660, 100], tunnel_front=[[900, 40], [1150, 0], [2000, 0]])          # throat from 1150 to 2000
 FLOORS["i5"] = dict(FLOORS["i4"], _ride=(15, 30))                                                                         # same, lower: does ride height matter now?
 FLOORS["i6"] = dict(FLOORS["i4"], tunnel_front=[[900, 40], [1150, 0], [2300, 0]], tunnel_rear=_parabola(240, x0=2300.0))  # throat to 2300, shorter steeper diffuser
+FLOORS["i7"] = dict(FLOORS["i4"], _ride=(20, 35))                 # lowest ride height that still leaves the plank 10 mm clear at the front
+FLOORS["i8"] = dict(FLOORS["i4"], seal=[900, 2850, 400, 180])     # long throat plus the closed channel above the floor
 for _k in FLOORS:
     CASES[_k] = dict()
 
