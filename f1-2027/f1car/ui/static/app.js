@@ -6,7 +6,7 @@ const lapt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}
 const C = { s1: "var(--series-1)", s2: "var(--series-2)", n: "var(--neutral)" };
 let S = null, GAPS = null, view = location.hash.slice(1) || "overview", sel = {};
 
-const VIEWS = [["overview", "Overview"], ["benchmark", "Benchmark"], ["aero", "Aerodynamics"], ["car", "3D car"], ["tests", "Sign-off tests"], ["parts", "Parts and joints"], ["gaps", "Weak points"], ["run", "Run"]];
+const VIEWS = [["overview", "Overview"], ["benchmark", "Benchmark"], ["aero", "Aerodynamics"], ["car", "3D car"], ["tests", "Sign-off tests"], ["parts", "Parts and joints"], ["gaps", "Weak points"], ["run", "Run"], ["glossary", "Glossary"]];
 
 // ---------------------------------------------------------------- tooltip
 const tip = $("#tip");
@@ -309,6 +309,79 @@ V.car = async el => {
 };
 
 // ---------------------------------------------------------------- shell
+// Plain-English glossary: every term below is underlined wherever it appears; tap or hover for the meaning.
+const GLOSS = {
+  "CFD": ["Computational fluid dynamics", "Simulating the airflow around the car on a computer instead of in a wind tunnel."],
+  "ClA": ["Downforce figure (lift coefficient × frontal area, m²)", "How much the air presses the car onto the track. Bigger is better. A front-running car has about 5.3."],
+  "CdA": ["Drag figure (drag coefficient × frontal area, m²)", "How hard the air holds the car back. Smaller is better."],
+  "downforce": ["Downforce", "Air pressure pushing the car down onto the track, which lets the tyres grip harder in corners."],
+  "drag": ["Drag", "Air resistance holding the car back on the straights."],
+  "lift": ["Lift", "The opposite of downforce: air pulling a part upwards, which costs grip."],
+  "benchmark car": ["Benchmark car", "An imaginary front-running car, tuned so our lap simulator reproduces the real 2026 pole laps. It is the target we measure against."],
+  "mesh": ["Mesh", "The millions of small cells the air around the car is divided into for a simulation. A finer mesh is more accurate and slower."],
+  "iteration": ["Iteration", "One step of the simulation. The answer settles gradually; our runs take 650 steps."],
+  "converge": ["Converged", "The simulation's answer has stopped changing from step to step, so it can be trusted."],
+  "diverged": ["Diverged", "The simulation became unstable and produced nonsense. Its numbers are thrown away."],
+  "ride height": ["Ride height", "The gap between the underside of the car and the track."],
+  "rake": ["Rake", "The car sitting nose-down, with the rear higher than the front."],
+  "balance": ["Aero balance", "The share of downforce carried by the front wheels. Too much at the front or rear makes the car hard to drive."],
+  "floor": ["Floor", "The shaped underside of the car. On a modern F1 car it makes most of the downforce."],
+  "diffuser": ["Diffuser", "The upswept rear of the floor. It lets the fast air under the car slow down smoothly, which is what creates suction under the floor."],
+  "ground effect": ["Ground effect", "Suction created by squeezing air through the narrow gap between the floor and the track."],
+  "wake": ["Wake", "The slow, messy air left behind a part, especially the wheels. It hurts anything downstream of it."],
+  "vortex": ["Vortex", "A spinning tube of air, like a small tornado. Teams create them on purpose to steer and seal the airflow."],
+  "outwash": ["Outwash", "Shaping the front of the car to push the dirty air from the front wheels outwards, away from the floor."],
+  "endplate": ["Endplate", "The vertical plate at each tip of a wing."],
+  "anchor": ["Aero anchor", "The simulation run whose numbers the lap-time model currently uses for our car."],
+  "screen": ["Screening run", "A quick, coarse simulation used to rank ideas before spending an hour on a full run."],
+  "sign-off": ["Sign-off check", "A pass/fail test the design must meet: a regulation limit, a strength margin, a mass target and so on."],
+  "bolted joint": ["Bolted joint", "Two parts clamped together by bolts, each sized for the load it has to carry."],
+  "fastener": ["Fastener", "A bolt, screw, nut or stud."],
+  "preload": ["Preload", "The clamping force a tightened bolt holds, which keeps a joint from opening or slipping."],
+  "fatigue": ["Fatigue", "Metal cracking after many repeated load cycles, even at loads far below its breaking strength."],
+  "BOM": ["Bill of materials", "The full list of parts in the car, with material and mass."],
+  "CAD": ["Computer-aided design", "The 3D computer model of every part."],
+  "FIA": ["Fédération Internationale de l'Automobile", "The governing body that writes the Formula 1 rules."],
+  "ERS": ["Energy recovery system", "The hybrid part of the power unit: a battery and electric motor that harvest energy under braking and deploy it for extra power."],
+  "MGU-K": ["Motor generator unit, kinetic", "The electric motor-generator connected to the engine. It recovers braking energy and adds up to 350 kW."],
+  "PU": ["Power unit", "The engine together with its hybrid system."],
+  "ICE": ["Internal combustion engine", "The petrol engine part of the power unit."],
+  "pole": ["Pole lap", "The fastest qualifying lap at a race weekend."],
+  "gap": ["Gap to benchmark", "How much slower our car is than the benchmark car, as a percentage of lap time."],
+  "wall functions": ["Wall functions", "A shortcut that estimates the thin layer of slow air right at a surface instead of resolving it with very fine cells."],
+  "k-omega SST": ["k-omega SST", "The standard mathematical model of turbulence used in car aerodynamics simulations."],
+  "RANS": ["Reynolds-averaged Navier-Stokes", "The usual type of airflow simulation: it solves for the time-averaged flow rather than every swirl."],
+  "wishbone": ["Wishbone", "A V-shaped suspension arm linking the wheel to the chassis."],
+  "pushrod": ["Pushrod", "A suspension link that transmits wheel movement to the springs and dampers inside the chassis."],
+  "pullrod": ["Pullrod", "As a pushrod, but mounted so it works in tension."],
+  "halo": ["Halo", "The titanium hoop over the cockpit that protects the driver's head."],
+  "monocoque": ["Monocoque", "The carbon-fibre survival cell the driver sits in; the car's main structure."],
+};
+const GKEYS = Object.keys(GLOSS).sort((a, b) => b.length - a.length);
+const GRE = new RegExp("(^|[^A-Za-z0-9-])(" + GKEYS.map(k => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + (/^[a-z]/.test(k) ? "(?:s|es|ed)?" : "")).join("|") + ")(?![A-Za-z0-9])", "gi");
+const gkey = t => { const l = t.toLowerCase(); return GKEYS.find(k => /^[a-z]/.test(k) ? l === k || l === k + "s" || l === k + "es" || l === k + "ed" : t === k); };
+function annotate(root) {
+  const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest("svg, abbr, script, style, button, input, select, textarea, code, pre, .tip, #view3d") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
+  const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
+  for (const n of nodes) {
+    GRE.lastIndex = 0; if (!GRE.test(n.nodeValue)) continue;
+    const frag = document.createDocumentFragment(); let last = 0, m; GRE.lastIndex = 0;
+    while ((m = GRE.exec(n.nodeValue))) {
+      const k = gkey(m[2]); if (!k) continue;
+      const st = m.index + m[1].length;
+      frag.append(n.nodeValue.slice(last, st)); const a = document.createElement("abbr"); a.className = "term"; a.dataset.term = k; a.textContent = m[2]; a.tabIndex = 0; frag.append(a); last = st + m[2].length;
+    }
+    if (last) { frag.append(n.nodeValue.slice(last)); n.replaceWith(frag); }
+  }
+}
+let annT = 0;
+new MutationObserver(() => { clearTimeout(annT); annT = setTimeout(() => annotate($("#main")), 80); }).observe($("#main"), { childList: true, subtree: true });
+const showTerm = a => { const [name, text] = GLOSS[a.dataset.term]; const r = a.getBoundingClientRect(); tip.innerHTML = `<b>${esc(name)}</b>${esc(text)}`; tip.hidden = false; const tw = Math.min(280, innerWidth - 16); tip.style.left = Math.max(8, Math.min(r.left, innerWidth - tw - 8)) + "px"; tip.style.top = (r.bottom + 6 + tip.offsetHeight > innerHeight ? r.top - tip.offsetHeight - 6 : r.bottom + 6) + "px"; };
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("abbr.term"); if (a) showTerm(a); else if (!tip.hidden && !e.target.closest("svg")) tip.hidden = true; });
+document.addEventListener("mouseover", e => { const a = e.target.closest && e.target.closest("abbr.term"); if (a) showTerm(a); });
+document.addEventListener("mouseout", e => { if (e.target.closest && e.target.closest("abbr.term")) tip.hidden = true; });
+V.glossary = el => { el.innerHTML = `<h1>Glossary</h1><p class="sub">Every engineering term and acronym used in this console, in plain English. Anywhere else in the console, underlined words can be tapped for the same explanation.</p><div class="card"><table class="gl">${Object.entries(GLOSS).sort((a, b) => a[0].localeCompare(b[0], "en", { sensitivity: "base" })).map(([k, [n, t]]) => `<tr><td><b>${esc(k)}</b></td><td><span>${esc(n)}</span><br><span class="muted">${esc(t)}</span></td></tr>`).join("")}</table></div>`; };
+
 function render() {
   setTimeout(drawLive, 0);
   $("#nav").innerHTML = VIEWS.map(([k, t]) => `<button data-v="${k}" class="${k === view ? "on" : ""}">${t}${k === "tests" ? `<span class="n">${S.counts.tests_pass}/${S.counts.tests}</span>` : k === "aero" ? `<span class="n">${S.cfd.length}</span>` : ""}</button>`).join("");

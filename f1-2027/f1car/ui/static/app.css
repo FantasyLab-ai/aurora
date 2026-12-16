@@ -86,3 +86,6 @@ dialog { background: #000; border: 1px solid var(--line); border-radius: 10px; p
   main img, main svg, main canvas { max-width: 100%; height: auto; }
   main table { font-size: 12.5px; }
 }
+
+abbr.term { text-decoration: underline dotted var(--text-faint); text-underline-offset: 3px; cursor: help; }
+table.gl { width: 100%; border-collapse: collapse; } table.gl td { padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; } table.gl td:first-child { white-space: nowrap; width: 1%; }
