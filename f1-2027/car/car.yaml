@@ -99,7 +99,7 @@ floor:
   diffuser_start_from_xr: -600
   diffuser_exit_from_xr: 300
   diffuser_exit_height: 160     # roof above Z = 0 at the exit (RV-FLOOR-BODY allows up to 250)
-  inlet_height: 55              # floor leading-edge height above Z = 0
+  inlet_height: 55              # used only by the early analytic floor model (f1car/aero.py), NOT by the CAD or CFD geometry
   width_flat: 1.45              # m, mean underfloor width
   width_diffuser: 0.98          # m, between the rear tyres
   # v2 underfloor: venturi tunnels either side of the plank.  [x, z of the underside]; front points are

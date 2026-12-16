@@ -2033,5 +2033,97 @@
   "ClA_std": 0.064,
   "gap_pct": 16.82,
   "balance_front": 0.62
+ },
+ {
+  "name": "cv15_ep12",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "wings.front.endplate_line": [
+    [
+     -1060,
+     540
+    ],
+    [
+     -380,
+     668
+    ]
+   ],
+   "floor.board_vanes": [
+    [
+     [
+      660,
+      640
+     ],
+     [
+      950,
+      880
+     ]
+    ],
+    [
+     [
+      660,
+      560
+     ],
+     [
+      1050,
+      870
+     ]
+    ]
+   ]
+  },
+  "coarse": true,
+  "why": "Endplate angle doubled to about 11 deg, with the two vanes. Predict total 0.36 -> 0.40; risk: the endplate alone lost floor load in cv14_ep_out.",
+  "status": "done",
+  "started": 1797392810.327553,
+  "ended": 1797393940.3960834,
+  "result": {
+   "frontWing": 0.468,
+   "body": -0.263,
+   "floor": 0.379,
+   "frontWheel": -0.294,
+   "rearWing": 0.281,
+   "rearWheel": -0.212,
+   "total": 0.359
+  },
+  "ClA_std": 0.044,
+  "gap_pct": 16.91,
+  "balance_front": 0.6
+ },
+ {
+  "name": "cv16_inlet80",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "floor.inlet_height": 80
+  },
+  "coarse": true,
+  "why": "Floor leading edge raised from 55 to 80 mm so more air enters under the floor. Baseline cv14_both: floor 0.40, total 0.36. Predict floor -> 0.48, total -> 0.44.",
+  "status": "void",
+  "started": 1797393942.2546985,
+  "ended": 1797395130.7816854,
+  "ClA_std": 0.062,
+  "balance_front": 0.64,
+  "note": "floor.inlet_height is not used by the CAD model, so this run was identical to its baseline; discarded"
+ },
+ {
+  "name": "cv16_inlet40",
+  "regions": "all",
+  "rf": 25,
+  "rr": 42,
+  "overrides": {
+   "suspension.link_aspect": 2.0,
+   "floor.inlet_height": 40
+  },
+  "coarse": true,
+  "why": "Bracket for the inlet study: leading edge lowered to 40 mm. Predict floor 0.40 -> 0.34 (less air in).",
+  "status": "void",
+  "started": 1797395132.1066961,
+  "ended": 1797395672.2260673,
+  "note": "floor.inlet_height is not used by the CAD model, so this run was identical to its baseline; discarded"
  }
 ]
