@@ -35,6 +35,11 @@ FLOORS["h_high"] = dict(_smooth, _ride=(45, 65))
 FLOORS["r80"] = dict(_smooth, _ride=(20, 80))
 FLOORS["r110"] = dict(_smooth, _ride=(20, 110))
 FLOORS["r140"] = dict(_smooth, _ride=(20, 140))
+# inlet: the roof has started at ground level (a 20 mm slit) and then opened up, so the narrowest point was the leading edge.
+# A venturi wants the opposite: a tall mouth narrowing to a throat further back.
+FLOORS["i1"] = dict(_smooth, keel=[], tunnel_lead=[660, 80])                                                     # leading edge lifted only
+FLOORS["i2"] = dict(_smooth, keel=[], tunnel_lead=[660, 150], tunnel_front=[[1105, 120], [1400, 55], [1750, 0], [2000, 0]])   # tall mouth, steady contraction to the throat
+FLOORS["i3"] = dict(FLOORS["i2"], _ride=(20, 80))                                                                # tall mouth with rake
 for _k in FLOORS:
     CASES[_k] = dict()
 

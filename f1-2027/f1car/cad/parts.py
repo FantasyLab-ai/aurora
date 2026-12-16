@@ -104,7 +104,7 @@ def aero_parts(car, rv):
         # The legal volume is stepped: a central hull that may reach Z = 0 (half-width up to 390 mm) and
         # an outer floor that must stay above Z = 50.  We sweep a thick block whose underside is the
         # tunnel profile and let the legal volume cut it, so the floor sits as low as the rules allow.
-        prof = [(660, 0)] + [(x, z) for x, z in f["tunnel_front"]] + [(XR + x, z) for x, z in f["tunnel_rear"]]
+        prof = [tuple(f.get("tunnel_lead", (660, 0)))] + [(x, z) for x, z in f["tunnel_front"]] + [(XR + x, z) for x, z in f["tunnel_rear"]]
         t = f["skin"]
         top = [(x, max(z + t, 78)) for x, z in prof]                       # 78: meets the underside of the survival cell
         poly = [V(x, -900, z) for x, z in prof] + [V(x, -900, z) for x, z in reversed(top)]
