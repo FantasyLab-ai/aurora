@@ -92,6 +92,7 @@ cfd:
   skip: []                      # part-name fragments left out of the CFD model, for diagnostic runs only
 body:
   airbox_nose: false            # true gives the airbox a long pointed nose (screening switch)
+  helmet_fairing: false         # true fills the gap between the helmet and the airbox (screening switch)
   pod_cover: false              # true: low engine deck with a boat-tailed airbox pod (screening switch)
   tall_cover: false             # true puts the engine cover on the legal roof line (screening switch)
 floor:
