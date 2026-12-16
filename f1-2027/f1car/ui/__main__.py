@@ -172,6 +172,12 @@ def activity():
             pass
         out.append(dict(name=case.name, stage=stage, iteration=it, total=total, started=started, eta_s=eta, history=hist,
                         progress=round((0.08 if stage == "meshing" else 0.15 + 0.85 * it / total), 3)))
+    try:                                                    # runs waiting in the queue, so a planned run is visible before it starts
+        for j in json.loads((ROOT / "results" / "queue.json").read_text()):
+            if j.get("status") in ("queued", "held"):
+                out.append(dict(name=j["name"], stage="queued", iteration=0, total=650, started=None, eta_s=None, history={}, progress=0.0, why=j.get("why", "")))
+    except Exception:                                       # noqa: BLE001
+        pass
     return out
 
 
