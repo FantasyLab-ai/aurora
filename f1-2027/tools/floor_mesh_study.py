@@ -19,6 +19,13 @@ FLOORS = {"t1": dict(tunnel_rear=[[-600, 15], [-350, 35], [295, 70]]),          
                      tunnel_rear=[[-600, 50], [-300, 105], [295, 240]])}                      # diffuser to the legal roof: area ratio about 3.4
 FLOORS["t3"] = dict(keel=[[705, 30, 24], [1150, 110, 120], [1600, 250, 212]])    # keel under the nose stretched from 180 mm to 900 mm long: the short one widens at about 50 deg and sheds a wake under the floor
 FLOORS["t4"] = dict(keel=[])                                                     # no keel
+def _parabola(z_exit, x0=2000.0, x1=3695.0, xr=3400.0):
+    """Diffuser roof with no kinks: z rises as the square of the distance from x0, reaching z_exit at the exit."""
+    return [[round(x - xr), round(z_exit * ((x - x0) / (x1 - x0)) ** 2, 1)] for x in (2200, 2400, 2600, 2800, 2950, 3100, 3250, 3400, 3550, 3695)]
+
+
+FLOORS["t5"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(240))   # smooth roof to the same exit height: the current roof has sharp 18 and 9 degree kinks where the flow reverses
+FLOORS["t6"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(170))   # smooth roof, lower exit
 for _k in FLOORS:
     CASES[_k] = dict()
 
