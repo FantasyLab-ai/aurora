@@ -31,6 +31,10 @@ FLOORS["t7"] = dict(_smooth, seal=[900, 2850, 400, 180])   # close the 50-100 mm
 # ride-height sanity sweep: a ground-effect floor must gain strongly as it gets closer to the ground; reference is 25 / 42 mm
 FLOORS["h_low"] = dict(_smooth, _ride=(12, 25))
 FLOORS["h_high"] = dict(_smooth, _ride=(45, 65))
+# high rake: the whole flat floor becomes a diffuser, as on the flat-floor cars before 2022 (rear ride height 110-150 mm)
+FLOORS["r80"] = dict(_smooth, _ride=(20, 80))
+FLOORS["r110"] = dict(_smooth, _ride=(20, 110))
+FLOORS["r140"] = dict(_smooth, _ride=(20, 140))
 for _k in FLOORS:
     CASES[_k] = dict()
 
