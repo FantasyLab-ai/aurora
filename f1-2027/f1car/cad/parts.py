@@ -113,6 +113,9 @@ def aero_parts(car, rv):
         if ks:
             keel = cq.Solid.makeLoft([superellipse(x, hw, 0, h, p=2.0 + 0.3 * i) for i, (x, hw, h) in enumerate(ks)], True)   # faired keel under the front of the survival cell
             block = block.fuse(keel)
+        if f.get("seal"):      # close the open channel between the floor's upper face and the chassis / engine above it
+            x0, x1, hw, zt = f["seal"]
+            P["underbody_seal"] = (box((x0, -hw, 70), (x1, hw, zt)), C["carbon"])
         P["floor"] = (block.intersect(legal).clean(), C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):                                     # tunnel side walls down to the reference plane
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]

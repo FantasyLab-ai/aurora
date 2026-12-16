@@ -26,6 +26,8 @@ def _parabola(z_exit, x0=2000.0, x1=3695.0, xr=3400.0):
 
 FLOORS["t5"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(240))   # smooth roof to the same exit height: the current roof has sharp 18 and 9 degree kinks where the flow reverses
 FLOORS["t6"] = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(170))   # smooth roof, lower exit
+_smooth = dict(tunnel_front=[[1105, 60], [1400, 20], [1750, 0], [2000, 0]], tunnel_rear=_parabola(240))
+FLOORS["t7"] = dict(_smooth, seal=[900, 2850, 400, 180])   # close the 50-100 mm open channel between the floor's upper face and the chassis above it
 for _k in FLOORS:
     CASES[_k] = dict()
 
@@ -33,7 +35,9 @@ for _k in FLOORS:
 def main(key):
     name = f"fms_{key}"
     car = load_car()
-    car["floor"].update(FLOORS.get(key, {}))
+    fl = dict(FLOORS.get(key, {}))
+    car.setdefault("cfd", {})["skip"] = list(car.get("cfd", {}).get("skip", [])) + fl.pop("_skip", [])
+    car["floor"].update(fl)
     cfd.setup(name, car=car, iters=650, only=("floor", "body"), **CASES[key])
     case = ROOT / "cfd_runs" / name
     run = (ROOT / "tools" / "Allrun2").read_text()
