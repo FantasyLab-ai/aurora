@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v23           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v20 is v19 with the front wing flaps at 5 and 9 degrees
+aero_anchor: v24           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v24 = long-throat floor, run at 20 / 35 mm ride height
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -105,8 +105,10 @@ floor:
   # v2 underfloor: venturi tunnels either side of the plank.  [x, z of the underside]; front points are
   # relative to XF, rear points to XR.  RV-FLOOR-BODY caps the roof at 175 (x=1100) falling to 75 by x=1775,
   # 75 back to XR-600, then 175 at XR-350 and 250 at XR+300.
-  tunnel_front: [[1105, 60], [1400, 20], [1750, 0], [2000, 0]]     # almost no front tunnels: deeper ones swallowed front wheel wake (queues 2-4)
-  tunnel_rear: [[-600, 60], [-350, 140], [295, 240]]     # steepened in queue 3; the legal-roof ramp gained nothing more, v2's 29 deg ramp separated completely
+  tunnel_lead: [660, 100]      # leading edge lifted: a short mouth instead of a slit at ground level
+  tunnel_front: [[900, 40], [1150, 0], [2000, 0]]     # short mouth, then a long low throat from 1150 to 2000 (clean-air tests i4-i7, adopted with v24)
+  keel: []                       # no keel under the nose: it made no difference and would hang into the mouth
+  tunnel_rear: [[-1200, 3.3], [-1000, 13.4], [-800, 30.1], [-600, 53.5], [-450, 75.4], [-300, 101.1], [-150, 130.5], [0, 163.7], [150, 200.7], [295, 240.0]]     # diffuser roof rising as a parabola, no kinks (test t5)
   skin: 10
   board_vanes: [[[660, 640], [950, 880]], [[660, 560], [1050, 870]]]   # two outward-turning vanes behind the front wheel, replacing the inward-running boards (v23)
 tyres:             # load-sensitive friction model; mu0 is calibrated against 2026 pole laps
