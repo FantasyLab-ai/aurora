@@ -75,7 +75,8 @@ def main():
                     r = json.loads((ROOT / "results" / f"cfd_{j['name']}.json").read_text())
                     j["result"] = {k: round(v["ClA"], 3) for k, v in r["components"].items()}
                     j["ClA_std"] = round(r.get("ClA_std", 0), 3)
-                    if abs(j["result"]["total"]) > 20 or j["ClA_std"] > 1:      # the solve blew up: numbers are meaningless
+                    blew = any(abs(v["ClA"]) > 20 for k, v in r.get("history", {}).items() if int(k) >= 200)   # blew up mid-run and "recovered": still not a result to trust
+                    if abs(j["result"]["total"]) > 20 or j["ClA_std"] > 0.3 or blew:   # the solve blew up: numbers are meaningless
                         j["status"] = "diverged"
                         save(q)
                         continue
