@@ -38,7 +38,14 @@ def illegal(overrides):
         for k in keys[:-1]:
             node = node[k]
         node[keys[-1]] = value
-    return {k: round(v, 1) for k, v in bodywork_legality(car).items() if v > 1.0}
+    bad = {k: round(v, 1) for k, v in bodywork_legality(car).items() if v > 1.0}
+    from .aero import wing_inside_volume                    # the sign-off report's stricter check (surface points with a thickness margin):
+    for w in ("front", "rear"):                             # the solid-overlap test above passed a 28 deg rear flap that this one fails
+        for m in ("corner", "straight"):
+            frac = wing_inside_volume(car, w, m)
+            if frac < 1.0:
+                bad[f"{w}_wing_profiles_{m}"] = f"{100 * (1 - frac):.0f} % of surface points outside"
+    return bad
 
 
 def main():
