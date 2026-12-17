@@ -151,6 +151,9 @@ def aero_parts(car, rv):
         [V(1078, 315, 146), V(1150, 315, 96), V(1222, 315, 58), V(1222, 315, 53), V(1150, 315, 90), V(1078, 315, 141)], close=True)), V(0, 163, 0)).intersect(rv["RV-FLOOR-LED"])
     fences = box((XR - 315, 236, 25), (XR + 135, 242, 225)).fuse(box((XR - 315, 300, 25), (XR + 135, 306, 225))).intersect(rv["RV-FLOOR-FENCE"])
     sidewall = rv["RV-FLOOR-SIDEWALL"].intersect(box((XR - 340, 345, 0), (XR + 360, 353, 300)))
+    if car["floor"].get("sidewall_hole"):          # opening in the diffuser side wall [x0, x1, z0, z1] (x from XR): lets air from outside the floor into the diffuser, as several 2026 cars do
+        hx0, hx1, hz0, hz1 = car["floor"]["sidewall_hole"]
+        sidewall = sidewall.cut(box((XR + hx0, 340, hz0), (XR + hx1, 360, hz1)))
     corner = rv["RV-FLOOR-CORNER"].intersect(box((XR - 900, 0, 50), (XR, 900, 56)))
     for nm, sh in (("floor_leading_edge_vane", led), ("floor_diffuser_fences", fences), ("floor_sidewall", sidewall), ("floor_corner", corner)):
         if nm in car["floor"].get("devices_off", ()):      # for CFD ablation studies
