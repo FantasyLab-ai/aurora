@@ -24,6 +24,15 @@ def run(name, regions="all", rf=25, rr=42, overrides=None, coarse=False):
     subprocess.run(["bash", str(case / "Allrun2")], check=True)
     subprocess.run([sys.executable, "-m", "f1car.cfd", "results", name], check=True, cwd=ROOT)
     subprocess.run([sys.executable, "-m", "f1car.cfd_viz", name], check=True, cwd=ROOT)
+    try:                                                    # strip-by-strip loads of the floor and the body, kept with the results because screening runs delete their fields
+        import json
+        sys.path.insert(0, str(ROOT / "tools"))
+        import floor_strips, body_strips
+        out = {"floor": {k: [round(float(x), 4) for x in v] for k, v in floor_strips.strips(name).items()},
+               "body": {k: [round(float(x), 4) for x in v] for k, v in body_strips.strips(name).items()}}
+        (ROOT / "results" / f"strips_{name}.json").write_text(json.dumps(out))
+    except Exception as e:                                  # noqa: BLE001  (a diagnostic must never lose the run)
+        print("strips not written:", e)
     subprocess.run(f"rm -rf {case}/processor*/[1-5][0-9][0-9] {case}/processor*/6[0-4][0-9]", shell=True)   # keep 0 and the last step
     if coarse:                                              # screening runs keep only their results and pictures: the disk filled up once
         subprocess.run(f"rm -rf {case}/processor* {case}/constant/polyMesh", shell=True)

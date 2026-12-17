@@ -88,3 +88,34 @@ none of this changes the benchmark, which stays fitted to 2026 pole laps.
    https://www.planetf1.com/features/ferrari-sf-26-downforce-level
 8. Gary Anderson, "The importance of an overlooked F1 design area", The Race.
    https://the-race.com/formula-1/gary-anderson-overlooked-f1-development-area-explained
+
+## Second reading (17 December): ten more articles
+
+- **Pressure on top of the floor.** Top teams use heavily undercut sidepods "to make best use of the pressure-side
+  surface", with the rear of the pod slanting inwards around the rear wheel "to push the flow through and generate
+  consistent pressure atop the diffuser"; floor boards tuck flow into the undercut, which "is helpful in generating
+  top-surface pressure along the floor" (Autosport, tech battles so far). Our surface-pressure maps show the opposite:
+  the whole upper face of our floor sits at about Cp -0.3, nearly the same as the underside behind the throat, so the
+  two cancel. To test: sidepod shapes (pod sealed to the floor; downwash ramp; wide-top undercut).
+- **The front of the floor does most of the work.** "Aerodynamicists are relying on the front of the floor to do
+  most of that work, and on the diffuser to produce that rear-end expansion" (same article). That matches our
+  long-throat floor, whose suction sits 1.1 to 1.5 m behind the front axle.
+- **Ride height.** The FIA shaped the rules so cars would not want ultra-low ride heights, expecting them "roughly
+  between the current low-slung cars and the higher-rake machines of the previous era" (The Race); rear ride heights
+  were expected to rise "to maximise the working volume of the diffuser" (Autosport). Our v27 test at 65 mm rear
+  tied with 35 mm on the standard mesh: the rear wing gained and the floor lost the same amount.
+- **Front wing as a wake tool.** Most teams use footplates with outwashing "vortex tunnels", small tabs on top and
+  wheel-width dive planes to throw air around the front tyre (Autosport). We have only an angled endplate.
+- **Suspension as an aerodynamic device.** Layouts are "largely aerodynamic" this year; members are placed to send
+  a down-washing wake onto the front of the floor (Autosport; f1technical via search summary). Our rule check:
+  C3.17.3 e allows link sections up to 10 degrees nose down, front and rear.
+- **Nose.** A drooping nose with a curved underside "to mitigate any front-end lift" (Williams, in Autosport). Our
+  body-lift breakdown shows about 0.03 of lift under the chassis just ahead of the floor.
+- **Following another car** (not a design input, but a benchmark of the rules): the FIA's 2026 baseline keeps 80 %
+  of downforce one car length behind and 90 % at two (The Race).
+
+Additional sources:
+9. "The tech battlegrounds of F1's new age", Autosport. https://www.autosport.com/f1/news/the-tech-battlegrounds-of-f1s-new-age/10802092/
+10. "The tech battles of F1 2026 so far and what comes next", Autosport. https://www.autosport.com/f1/news/the-tech-battles-of-f1-2026-so-far-and-what-comes-next/10850372/
+11. "Revealed: The data on F1's worsening dirty air problem", The Race. https://www.the-race.com/formula-1/exclusive-new-data-f1-aero-losses-ruining-close-racing
+12. Also read, less directly useful: Autosport on McLaren's suspension layout and on Audi's sidepods; The Race on Red Bull's floor-corner concept, Audi's upgrades and the Aston Martin AMR26; PlanetF1 on Audi / Red Bull sidepods and McLaren's Azerbaijan upgrade.

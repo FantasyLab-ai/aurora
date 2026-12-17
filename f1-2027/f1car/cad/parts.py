@@ -169,6 +169,8 @@ def aero_parts(car, rv):
     # broad convex top carried most of the body lift)
     st = [(1310, 130, 190, 455), (1700, 142, 170, 545), (2050, 135, 150, 555), (2300, 115, 120, 465), (2900, 72, 90, 265), (3250, 40, 80, 170)]
     yoff = [505, 498, 468, 410, 300, 220]          # blended into the chassis side: a thin channel between the two meshed badly
+    st = car.get("body", {}).get("pod_stations") or st      # screening: [x, half-width, z bottom, z top] stations
+    yoff = car.get("body", {}).get("pod_yoff") or yoff      # and the lateral centre of each station
     for sgn, tag in ((1, "R"), (-1, "L")):
         sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo) for (x, hw_, z0, z1), yo in zip(st, yoff)], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
