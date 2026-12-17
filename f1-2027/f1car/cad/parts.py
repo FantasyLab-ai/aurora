@@ -220,7 +220,9 @@ def chassis_parts(car, rv):
     if car.get("body", {}).get("helmet_fairing") == "rear":   # legal form: C12.6.1 g forbids anything hiding the helmet from above, so the fairing starts at the helmet's rearmost point (X = XC - 80)
         P["headrest_fairing"] = (loft([(XC - 50, 129, 600, 895), (XC - 20, 131, 630, 930), (XC + 5, 130, 660, 955)], p=2.5), C["carbon"])   # 30 mm clear of the helmet: a 2 mm gap (first attempt, v25) left sliver cells and the solve diverged
     P["fuel_cell"] = (loft([(XC + 30, 300, 90, 570), (XC + 200, 300, 90, 570), (XPU - 20, 290, 190, 570)], p=5.0), (0.3, 0.3, 0.1))
-    rad = box((0, 0, 0), (600, 38, 340)).rotate(V(0, 0, 0), V(0, 0, 1), 24).translate(V(1400, 330, 170))
+    # radiator cores: 10 deg to the car's axis at y = 420. As first drawn (24 deg at y = 330) each core stuck 0.95 litre out of
+    # its sidepod and 0.6 litre into the survival cell; this position is clear of both, for the adopted and the slimmer pod
+    rad = box((0, 0, 0), (600, 38, 340)).rotate(V(0, 0, 0), V(0, 0, 1), 10).translate(V(1500, 420, 150))
     P["radiator_R"], P["radiator_L"] = (rad, C["alu"]), (mirror(rad), C["alu"])
     return P
 
