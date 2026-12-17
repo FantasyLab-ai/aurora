@@ -27,7 +27,7 @@ def cyl(p1, p2, r):
     return cq.Solid.makeCylinder(r, (p2 - p1).Length, p1, p2 - p1)
 
 
-def strut(p1, p2, r, aspect=1.0):
+def strut(p1, p2, r, aspect=1.0, nose_down=0.0):
     """A link between two points: a round tube of radius r, or for aspect > 1 a streamlined (elliptical) section
     of the same thickness with its long axis along the car, as suspension members are really made."""
     if aspect <= 1.0:
@@ -35,8 +35,12 @@ def strut(p1, p2, r, aspect=1.0):
     p1, p2 = V(*p1), V(*p2)
     d = p2 - p1
     n = d.normalized()
-    xd = V(1, 0, 0) - n * n.x                      # the car's X axis projected into the section plane
-    w = cq.Wire.makeEllipse(r * aspect, r, p1, n, xd.normalized())
+    xd = (V(1, 0, 0) - n * n.x).normalized()        # the car's X axis projected into the section plane
+    if nose_down:                                  # C3.17.3 e: major axis up to 10 deg nose down (front and rear); nose down pushes the car down
+        zd = (V(0, 0, 1) - n * n.z).normalized()
+        t = math.radians(nose_down)
+        xd = (xd * math.cos(t) + zd * math.sin(t)).normalized()   # rearward end raised = leading edge lowered
+    w = cq.Wire.makeEllipse(r * aspect, r, p1, n, xd)
     return cq.Solid.extrudeLinear(cq.Face.makeFromWires(w), d)
 
 
@@ -230,12 +234,13 @@ def corner_parts(car, regs, axle):
     P = {}
     r_tube = 13 if axle == "front" else 15
     asp = car["suspension"].get("link_aspect", 1.0)        # section chord / thickness of the links
+    nd = car["suspension"].get("link_nose_down", {}).get(axle, 0.0)   # deg; C3.17.3 e allows 0..10 nose down at the front, -10..10 at the rear
     links = {"lower_wishbone_front_leg": ("lower_inner_front", "lower_outer"), "lower_wishbone_rear_leg": ("lower_inner_rear", "lower_outer"),
              "upper_wishbone_front_leg": ("upper_inner_front", "upper_outer"), "upper_wishbone_rear_leg": ("upper_inner_rear", "upper_outer"),
              "tie_rod" if axle == "front" else "toe_link": ("tie_rod_inner", "tie_rod_outer")}
     for name, (a, b) in links.items():
-        P[name] = (strut(hp[a], hp[b], r_tube if "tie" not in name and "toe" not in name else 9, asp), C["carbon"])
-    P["pushrod" if axle == "front" else "pullrod"] = (strut(hp["pushrod_outer"], hp["pushrod_inner"], 10, asp), C["carbon"])
+        P[name] = (strut(hp[a], hp[b], r_tube if "tie" not in name and "toe" not in name else 9, asp, nd), C["carbon"])
+    P["pushrod" if axle == "front" else "pullrod"] = (strut(hp["pushrod_outer"], hp["pushrod_inner"], 10, asp, nd), C["carbon"])
     up = cyl(hp["lower_outer"], hp["upper_outer"], 26).fuse(cyl(wc - np.array([0, 150, 0]), wc - np.array([0, 60, 0]), 62))
     up = up.fuse(cyl(hp["tie_rod_outer"], 0.5 * (hp["lower_outer"] + hp["upper_outer"]), 12))
     P["upright"] = (up, C["alu"])
