@@ -91,6 +91,7 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     overlap: 12
 cfd:
   skip: []                      # part-name fragments left out of the CFD model, for diagnostic runs only
+  include: [tailpipe]            # parts outside the aero / chassis / suspension groups that sit in the airstream: the exposed end of the exhaust (no measurable effect in screen cv37_tailpipe, kept for completeness)
 body:
   airbox_nose: false            # true gives the airbox a long pointed nose (screening switch)
   helmet_fairing: rear          # fairing from 30 mm behind the helmet up into the airbox (rule C12.6.1 g: nothing may hide the helmet from above); adopted with v26. true = first screening shape, not legal
