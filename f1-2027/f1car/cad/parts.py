@@ -258,6 +258,10 @@ def corner_parts(car, regs, axle):
     # rim with its outer cover (C10.7: the rim disc must be enclosed) and the inboard brake drum closed:
     # aerodynamically the wheel is a closed cylinder
     rim = cyl((wc[0], y_in, wc[2]), (wc[0], y_in + width, wc[2]), wr["rim_lip_external_dia"]["value"] / 2)
+    sh = car["wheels"].get("tyre_shoulder", 0.0)            # mm; rounded tyre shoulders (a real tyre has about 40-50 mm; 0 = square-edged cylinder)
+    if sh:
+        outer = [e for e in tyre.Edges() if e.geomType() == "CIRCLE" and abs(e.radius() - od / 2) < 0.5]
+        tyre = tyre.fillet(sh, outer)
     P["tyre"], P["rim"] = (tyre, C["tyre"]), (rim, C["rim"])
     out = {}
     for k, (s, col) in P.items():
