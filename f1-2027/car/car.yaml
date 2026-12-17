@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v26           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v26 = v24 (long-throat floor, 20 / 35 mm) plus the helmet fairing
+aero_anchor: v28           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v28 = v26 plus sidepods sealed to the floor and front links 10 deg nose down
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -93,6 +93,7 @@ cfd:
 body:
   airbox_nose: false            # true gives the airbox a long pointed nose (screening switch)
   helmet_fairing: rear          # fairing from 30 mm behind the helmet up into the airbox (rule C12.6.1 g: nothing may hide the helmet from above); adopted with v26. true = first screening shape, not legal
+  pod_stations: [[1310, 130, 80, 455], [1700, 142, 80, 545], [2050, 135, 80, 555], [2300, 115, 80, 465], [2900, 72, 80, 265], [3250, 40, 80, 170]]   # sidepod [x, half-width, z bottom, z top]: bottom at 80 mm seals the pod onto the floor (v28); the open channel under the old pod put suction on the floor's upper face
   pod_cover: false              # true: low engine deck with a boat-tailed airbox pod (screening switch)
   tall_cover: false             # true puts the engine cover on the legal roof line (screening switch)
 floor:
@@ -128,6 +129,7 @@ chassis:
   damping_ratio: 0.55
 suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, at Legality Setup
   link_aspect: 3.0              # chord / thickness of the link sections (1 = round tube)
+  link_nose_down: {front: 10.0, rear: 0.0}   # deg; fairing sections angled nose down (C3.17.3 e allows 0..10 front, -10..10 rear); adopted with v28
   front:
     wheel_centre: [0, 767, 317.5]
     camber_deg: -3.0
