@@ -34,7 +34,11 @@ def write_stl(car, regs, path, parts=None, only=None):
     od = regs["assumptions"]
     groups = {k: [] for k in REGIONS}
     items = [kv for grp in ("aero", "chassis", "suspension") for kv in G[grp].items()]
-    items += [("driver", G["systems"]["driver"])] if "driver" in G.get("systems", {}) else []                        # the helmet sits in the airstream ahead of the airbox
+    items += [("driver", G["systems"]["driver"])] if "driver" in G.get("systems", {}) else []
+    for extra in car.get("cfd", {}).get("include", ()):   # parts outside the usual groups that sit in the airstream, e.g. the exposed end of the exhaust tailpipe
+        for grp in ("powertrain", "systems"):
+            if extra in G.get(grp, {}):
+                items.append((extra, G[grp][extra]))                        # the helmet sits in the airstream ahead of the airbox
     if True:
         for name, (shape, _) in items:
             if name.endswith("_L") or any(s in name for s in SKIP + tuple(car.get("cfd", {}).get("skip", ()))):
