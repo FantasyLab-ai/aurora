@@ -14,6 +14,7 @@ then verified; **partly** = one aspect checked; **unverified** = never checked; 
 |---|---|---|---|
 | Solver on a bluff car shape (Ahmed body, two slant angles) | Published wind-tunnel drag | Drag within -9 % / +4 % | verified |
 | Ground effect on a body with a 17 degree diffuser, three ride heights | Published wind-tunnel trend (figures quoted from memory, paper not in hand) | Lift coefficient 0.88 / 1.37 / 1.87, same trend | partly |
+| Wing section in free air (NACA 0012, 5 and 10 degrees) | Standard published lift curve (0.55 and 1.07; from memory of well-established data) | Lift 0.48 at 5 degrees (-13 %) and 1.01 at 10 degrees (-6 %) with 160 cells along the chord; 0.47 with 80 cells; 0.58 (+6 %) with 320 cells and twice the cells per chord in the surrounding air. Steady, no wobble. So wing lift is within about 13 % either way, and the error depends on how finely the air around the wing is meshed more than on the surface. Drag not compared: the method gives pressure drag only | partly |
 | Lap-time model | 2026 pole laps, ten circuits | Fitted to them (so not an independent check) | partly |
 | Settling of full-car runs | Own history | 650 iterations is not enough since the tyre correction; 1250 used | corrected |
 | Coarse mesh as a predictor of the standard mesh | Own paired runs | Ranks large effects; gains under about 0.5 point of gap not reliable | partly |
@@ -24,7 +25,7 @@ then verified; **partly** = one aspect checked; **unverified** = never checked; 
 |---|---|---|---|---|
 | Tyres | Cylinders with 45 mm rounded shoulders | Isolated rotating wheel, wind tunnel (figures from memory): lift within 6 %, drag 17 % low | corrected (was square-edged: lift and drag 60-70 % high) | front -0.18, rear -0.26 |
 | Wheel rims, hubs | Plain discs; no brake ducts, no covers, no rim detail | nothing | unverified | included above |
-| Front wing | Two flaps on a main plane, thin cambered sections of my own definition | nothing | unverified | +0.38 |
+| Front wing | Two flaps on a main plane, thin cambered sections of my own definition | Tool's wing lift checked in free air only (within about 13 %); behaviour near the ground and our own section shapes unchecked, papers needed | unverified | +0.38 |
 | Front wing endplate and footplate | Flat plate at 6 degrees; no footplate tunnel, no dive planes | nothing | unverified | included above |
 | Rear wing | Two thin cambered elements in the legal box | nothing | unverified | +0.48 |
 | Rear wing endplates, pylon | Flat plates | nothing | unverified | included above |
