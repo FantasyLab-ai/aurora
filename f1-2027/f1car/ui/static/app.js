@@ -6,7 +6,7 @@ const lapt = s => `${Math.floor(s / 60)}:${(s % 60).toFixed(3).padStart(6, "0")}
 const C = { s1: "var(--series-1)", s2: "var(--series-2)", n: "var(--neutral)" };
 let S = null, GAPS = null, view = location.hash.slice(1) || "overview", sel = {};
 
-const VIEWS = [["overview", "Overview"], ["benchmark", "Benchmark"], ["aero", "Aerodynamics"], ["car", "3D car"], ["tests", "Sign-off tests"], ["parts", "Parts and joints"], ["gaps", "Weak points"], ["run", "Run"], ["glossary", "Glossary"]];
+const VIEWS = [["overview", "Overview"], ["benchmark", "Benchmark"], ["aero", "Aerodynamics"], ["car", "3D car"], ["tests", "Sign-off tests"], ["parts", "Parts and joints"], ["gaps", "Weak points"], ["audit", "Model audit"], ["run", "Run"], ["glossary", "Glossary"]];
 
 // ---------------------------------------------------------------- tooltip
 const tip = $("#tip");
@@ -380,6 +380,18 @@ const showTerm = a => { const [name, text] = GLOSS[a.dataset.term]; const r = a.
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("abbr.term"); if (a) showTerm(a); else if (!tip.hidden && !e.target.closest("svg")) tip.hidden = true; });
 document.addEventListener("mouseover", e => { const a = e.target.closest && e.target.closest("abbr.term"); if (a) showTerm(a); });
 document.addEventListener("mouseout", e => { if (e.target.closest && e.target.closest("abbr.term")) tip.hidden = true; });
+// Model audit: which parts of the car and the tool have been checked against something real.
+const AUDIT_PILL = [["unverified", "serious"], ["absent", "critical"], ["partly", "warning"], ["found", "warning"], ["verified", "good"], ["corrected", "good"], ["complies", "good"]];   // order matters: "unverified" contains "verified"
+const auditPill = t => { const k = AUDIT_PILL.find(([w]) => String(t).toLowerCase().includes(w)); return k ? pill(k[1], t) : esc(t); };
+V.audit = el => {
+  const A = S.audit || [];
+  const all = A.flatMap(s => { const i = s.headers.findIndex(h => /status/i.test(h)); return i < 0 ? [] : s.rows.map(r => String(r[i] || "").toLowerCase()); });
+  const cls = all.map(t => (AUDIT_PILL.find(([w]) => t.includes(w)) || ["", "other"])[1]);
+  const n = c => cls.filter(x => x === c).length;
+  el.innerHTML = `<h1>Model audit</h1><p class="sub">The car was drawn from the rulebook with simple shapes. This page lists, part by part, what has been checked against something real (a published measurement or a real car's dimensions) and what is still an unverified guess. Of ${all.length} items: ${n("good")} checked, ${n("warning")} partly, ${n("serious")} unverified, ${n("critical")} absent from the model.</p>` +
+    A.map(s => { const si = s.headers.findIndex(h => /status/i.test(h)); return `<div class="card"><h2>${esc(s.title)}</h2><div style="overflow-x:auto"><table class="gl"><tr>${s.headers.map(h => `<td><b>${esc(h)}</b></td>`).join("")}</tr>${s.rows.map(r => `<tr>${r.map((c, i) => `<td style="white-space:normal">${i === si ? auditPill(c) : esc(c.replace(/\*\*/g, ""))}</td>`).join("")}</tr>`).join("")}</table></div></div>`; }).join("");
+};
+
 V.glossary = el => { el.innerHTML = `<h1>Glossary</h1><p class="sub">Every engineering term and acronym used in this console, in plain English. Anywhere else in the console, underlined words can be tapped for the same explanation.</p><div class="card"><table class="gl">${Object.entries(GLOSS).sort((a, b) => a[0].localeCompare(b[0], "en", { sensitivity: "base" })).map(([k, [n, t]]) => `<tr><td><b>${esc(k)}</b></td><td><span>${esc(n)}</span><br><span class="muted">${esc(t)}</span></td></tr>`).join("")}</table></div>`; };
 
 function render() {

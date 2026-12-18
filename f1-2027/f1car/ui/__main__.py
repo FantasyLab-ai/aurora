@@ -65,6 +65,24 @@ def cfd_cases():
     return out
 
 
+def audit():
+    """The tables of docs/MODEL_AUDIT.md: which parts of the model have been checked against reality."""
+    f = ROOT / "docs" / "MODEL_AUDIT.md"
+    out, cur = [], None
+    for line in (f.read_text().splitlines() if f.exists() else []):
+        if line.startswith("## "):
+            cur = dict(title=line[3:].strip(), headers=[], rows=[]); out.append(cur)
+        elif cur is not None and line.startswith("|"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if set("".join(cells)) <= set("-: "):
+                continue
+            if not cur["headers"]:
+                cur["headers"] = cells
+            else:
+                cur["rows"].append(cells)
+    return [s for s in out if s["rows"]]
+
+
 def state():
     car = load_car()
     bench = json.loads((ROOT / "results" / "benchmark_2026.json").read_text())
@@ -74,7 +92,7 @@ def state():
     mesh = ROOT / "out" / "ui_mesh.json"
     return dict(
         car=dict(aero_anchor=car.get("aero_anchor"), datums=car["datums"], ride=[car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"]]),
-        benchmark=bench, tests=tests, cfd=cfd_cases(), joints=joints, bom=bom,
+        benchmark=bench, tests=tests, cfd=cfd_cases(), joints=joints, bom=bom, audit=audit(),
         counts=dict(tests_pass=sum(t["ok"] for t in tests), tests=len(tests), joints=len(joints),
                     fasteners=int(sum(_num(j["fasteners"]) for j in joints)), fastener_mass_kg=round(sum(_num(j["mass_g"]) for j in joints) / 1e3, 2),
                     bom_parts=len(bom), bom_mass_kg=round(sum(_num(b["mass_kg"]) for b in bom), 1)),
