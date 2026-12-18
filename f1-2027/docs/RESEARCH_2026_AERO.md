@@ -119,3 +119,35 @@ Additional sources:
 10. "The tech battles of F1 2026 so far and what comes next", Autosport. https://www.autosport.com/f1/news/the-tech-battles-of-f1-2026-so-far-and-what-comes-next/10850372/
 11. "Revealed: The data on F1's worsening dirty air problem", The Race. https://www.the-race.com/formula-1/exclusive-new-data-f1-aero-losses-ruining-close-racing
 12. Also read, less directly useful: Autosport on McLaren's suspension layout and on Audi's sidepods; The Race on Red Bull's floor-corner concept, Audi's upgrades and the Aston Martin AMR26; PlanetF1 on Audi / Red Bull sidepods and McLaren's Azerbaijan upgrade.
+
+## Third reading (18 December): floor edge, sidepod undercut, how teams trust their tools
+
+- **Floor leading edge.** The 2026 cars carry upright "fingers" (splitters) at the floor's leading edge, five in 2026 and
+  three for 2027, which matches our rule reading (leading-edge device, at most three sections). Gary Anderson (The
+  Race) on McLaren's: with the floor footplate and boards they "help turn the airflow outwards" and "produce vortices
+  along their lower edge". Our screen of three plain plates under a raised edge (cv47) showed nothing; a vortex of that
+  size is far below what our 1-3 million cell mesh can hold, so this is a limit of the tool as much as of the shape.
+- **Sidepod undercut: every top car has one, and ours does not.** Mark Hughes (The Race): Mercedes uses "a wide sidepod
+  top to create a massive undercut beneath", running "throughout the length of the sidepod, leaving a huge channel
+  beneath to feed the airflow inside the rear wheel"; Ferrari and Aston Martin the same; McLaren and Red Bull stop it
+  earlier but angle the pod top steeply down. The undercut flow and the flow off the pod top "meet ahead of the rear
+  wheels and their energy combines as it feeds into the gap between the tyre and diffuser", and that flow between rear
+  wheel and diffuser wall "helps the air exiting the diffuser to speed up". Our pods are sealed onto the floor (v28),
+  which helped only because the earlier gap was a thin slot. A tall undercut has not been tested.
+- **High nose.** "The higher the nose, the greater volume is available to feed the underfloor", and the underside can be
+  scalloped. Mercedes mounts the nose on the wing's middle element to stop it early.
+- **Front wing sets everything.** Anderson: "the front wing conditions set up the airflow structures that the rest of
+  the car has to work with, it is essentially the first part to optimise". McLaren's wing is highly cambered in the
+  middle of each side and drops away at both ends, with endplates built to shed outwash vortices.
+- **Rear floor corner.** Every team has slots, flaps or vanes in the floor ahead of the rear tyre against "tyre
+  squirt" (PlanetF1). Ours is a plain plate.
+- **Boards.** Most teams use three horizontal elements with gaps placed to encourage outwash (as ours since v33);
+  McLaren uses one large triangular upper element to push flow up toward the undercut.
+- **How teams trust their tools** (Autosport, f1chronicle, The Race; older articles): development starts in CFD with
+  "upward of one hundred million cells", every result is referred to the wind tunnel, and parts are signed off in the
+  tunnel. The test of a tool is whether a gain it shows also appears on the car. Our mesh is 30 to 100 times coarser
+  and we have no tunnel, so published data is our only correlation.
+
+Sources: the-race.com (Mark Hughes, "F1 2026's key car design differences"; Gary Anderson, McLaren upgrade),
+planetf1.com (floor designs explained; Ferrari SF-26 A-spec), f1chronicle.com (how CFD is used in F1). Two Autosport
+articles could not be fetched (site refused).
