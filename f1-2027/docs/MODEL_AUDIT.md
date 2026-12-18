@@ -42,6 +42,22 @@ then verified; **partly** = one aspect checked; **unverified** = never checked; 
 | Exhaust | Not in the model (the thin tube made runs unstable) | - | absent | - |
 | Brake ducts, mirrors, cameras, antennas | Not drawn | - | absent | - |
 
+## Rules: what the legality gate does and does not check
+
+The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
+(with a thickness margin). It does **not** check the other requirements the articles place on surfaces: minimum
+radii, which way a surface must face, minimum angles, how many separate sections a part may have, visibility from
+above or below. Those have been read by hand for a few parts only.
+
+| Article | Requirement | Our car | Status |
+|---|---|---|---|
+| C3.5.5 c (floor board) | Rearward of X = 825, side-visible surfaces must face rearwards and run at 15 degrees or more to the X axis | The vane stub adopted since v23 faces forwards: it breaks this rule. The slatted boards (v33) have their outer edge cut at 15.3 degrees to comply; whether a slat's upper face counts as "visible from the side" is my reading, not a ruling | found 18 Dec; fix in v33 |
+| C3.5.5 b, d (floor board) | At most three sections in any plane; no concave radius under 100 mm | Three flat slats | read by hand, complies |
+| C12.6.1 (headrest) | Rear padding 260-380 mm wide, 75-90 mm thick, first contact for the helmet; nothing may hide the helmet from above | Fairing 258-262 mm wide with 55 mm of depth: two millimetre-level corrections outstanding | partly |
+| C3.17.3 (suspension fairings) | Aspect ratio at most 3.5, incidence 0-10 degrees nose down at the front | 3:1, 10 degrees | read by hand, complies |
+| C3.10 / C3.11 (wings) | Profiles inside their volumes, slot gaps, overlaps | Volumes and gaps checked by the gate and the report | verified |
+| All other bodywork articles in C3 | Surface requirements beyond the volumes | Not read against the car | unverified |
+
 ## Order of work
 
 Largest unverified loads first:

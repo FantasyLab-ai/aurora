@@ -151,7 +151,10 @@ def aero_parts(car, rv):
             plate = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
                 [V(650, 700, z0), V(1350, 700, z0 + rise), V(1350, 700, z0 + rise + 6), V(650, 700, z0 + 6)], close=True)), V(0, 200, 0))
             sl = plate if sl is None else sl.fuse(plate)
-        board, inner_board = sl.intersect(rv["RV-FLOOR-BOARD"]), None
+        # C3.5.5 c: rearward of X = 825 every side-visible surface must face rearwards and run at 15 deg or more to the X axis.
+        # The slats' outboard edge is that surface, so it is cut at 15.3 deg (the legal volume's own edge is 14.9 deg).
+        plan = prism_xy([(650, 800), (650, 890), (825, 888), (1350, 744), (1350, 712), (750, 802)], 60, 460)
+        board, inner_board = sl.intersect(plan).intersect(rv["RV-FLOOR-BOARD"]), None
     foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, car["floor"].get("foot_top", 56)).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
         if sh is None or nm in car["floor"].get("devices_off", ()):
