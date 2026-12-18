@@ -366,6 +366,8 @@ def results(name="baseline"):
     last = every[times[-1]]
     # headline numbers are the mean over the samples of the last 200 iterations (one sample for runs saved every 100)
     win = [t for t in times if t >= times[-1] - 200 and t >= 450] or times[-1:]
+    if times[-1] >= 1250:      # extended runs: since the tyre correction the flow swings with a period of a few hundred iterations,
+        win = [t for t in times if t >= 650]   # so a 200-iteration window catches a different phase each time; use all 600
     final = {k: {q: float(np.mean([every[t][k][q] for t in win])) for q in last[k]} for k in last}
     final["total"]["balance_front"] = final["total"]["ClA_front_axle"] / final["total"]["ClA"]
     tail = [hist[t]["ClA"] for t in (win if len(win) >= 3 else times[-3:])]

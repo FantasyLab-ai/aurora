@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v31           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v31 = v30 with the low engine deck / boat-tailed airbox pod and front flaps at 2 / 3 deg; 1250 iterations
+aero_anchor: v33           # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v33 = v31 with slatted floor boards in place of the vane stub, which broke rule C3.5.5 c; 1250 iterations
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -114,7 +114,8 @@ floor:
   keel: []                       # no keel under the nose: it made no difference and would hang into the mouth
   tunnel_rear: [[-1200, 3.3], [-1000, 13.4], [-800, 30.1], [-600, 53.5], [-450, 75.4], [-300, 101.1], [-150, 130.5], [0, 163.7], [150, 200.7], [295, 240.0]]     # diffuser roof rising as a parabola, no kinks (test t5)
   skin: 10
-  board_vanes: [[[660, 640], [950, 880]], [[660, 560], [1050, 870]]]   # two outward-turning vanes behind the front wheel, replacing the inward-running boards (v23)
+  board_vanes: []                # the two outward-turning vanes (v23-v32) are gone: what the legal volume left of them faced forwards, against C3.5.5 c
+  board_slats: [[110, 70], [210, 90], [310, 110]]   # three slats [z of leading edge, rise over the board length] filling the board volume, outer edge at 15.3 deg (v33)
 tyres:             # load-sensitive friction model; mu0 is calibrated against 2026 pole laps
   mu0: 1.85
   load_sensitivity: 0.12       # fractional loss of mu per nominal load above nominal
