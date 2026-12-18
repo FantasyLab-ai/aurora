@@ -186,6 +186,15 @@ def aero_parts(car, rv):
     # floor devices in their own legal volumes: leading-edge vane, diffuser fences, sidewall and corner
     led = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
         [V(1078, 315, 146), V(1150, 315, 96), V(1222, 315, 58), V(1222, 315, 53), V(1150, 315, 90), V(1078, 315, 141)], close=True)), V(0, 163, 0)).intersect(rv["RV-FLOOR-LED"])
+    if car["floor"].get("edge_vanes") and car["floor"].get("raised_edge"):
+        # turning vanes under the raised outer edge [[y at X = 1080, outboard shift over 140 mm], ...] (at most three: C3.5.7 b).  They stand
+        # under the ramp, which hides them from behind (C3.5.12 q), and throw the air the ramp captures outboard.
+        led = None
+        for y0, dy in car["floor"]["edge_vanes"]:
+            v = prism_xy([(1080, y0), (1220, y0 + dy), (1220, y0 + dy + 5), (1080, y0 + 5)], 52, 150)
+            led = v if led is None else led.fuse(v)
+        led = led.intersect(rv["RV-FLOOR-LED"]).cut(P["floor"][0])
+        led = cq.Compound.makeCompound([q for q in led.Solids() if q.BoundingBox().zmin < 60])      # keep the pieces under the ramp, drop what the cut leaves above it
     # C3.5.9 a.i: the fence bodywork must fit in a 450 x 40 x 200 cuboid, so the pair spans 40 mm in Y (it spanned 70 until v34)
     fences = box((XR - 315, 266, 25), (XR + 135, 272, 225)).fuse(box((XR - 315, 300, 25), (XR + 135, 306, 225))).intersect(rv["RV-FLOOR-FENCE"])
     sidewall = rv["RV-FLOOR-SIDEWALL"].intersect(box((XR - 340, 345, 0), (XR + 360, 353, 300)))
@@ -194,7 +203,7 @@ def aero_parts(car, rv):
         sidewall = sidewall.cut(box((XR + hx0, 340, hz0), (XR + hx1, 360, hz1)))
     corner = rv["RV-FLOOR-CORNER"].intersect(box((XR - 900, 0, 50), (XR, 900, 56)))
     for nm, sh in (("floor_leading_edge_vane", led), ("floor_diffuser_fences", fences), ("floor_sidewall", sidewall), ("floor_corner", corner)):
-        if nm in car["floor"].get("devices_off", ()):      # for CFD ablation studies
+        if nm in car["floor"].get("devices_off", ()) and not (nm == "floor_leading_edge_vane" and car["floor"].get("edge_vanes")):      # for CFD ablation studies
             continue
         P[f"{nm}_R"], P[f"{nm}_L"] = (sh, C["carbon"]), (mirror(sh), C["carbon"])
     P["plank"] = (both_sides(rv["RV-PLANK"]), C["plank"])
