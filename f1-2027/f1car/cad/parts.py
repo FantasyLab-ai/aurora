@@ -139,12 +139,19 @@ def aero_parts(car, rv):
     # away from the floor inlet
     board = prism_xy([(660, 884), (825, 884), (1350, 744), (1350, 750), (825, 890), (660, 890)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
     inner_board = prism_xy([(655, 800), (750, 800), (1350, 710), (1350, 716), (750, 806), (655, 806)], 70, 450).intersect(rv["RV-FLOOR-BOARD"])
-    if "board_vanes" in car["floor"]:                 # optional: thin vanes [[x0, y0], [x1, y1]] replacing the two boards
+    if car["floor"].get("board_vanes"):               # optional: thin vanes [[x0, y0], [x1, y1]] replacing the two boards ([] = the two boards)
         vs = None
         for (x0, y0), (x1, y1) in car["floor"]["board_vanes"]:
             v = prism_xy([(x0, y0), (x1, y1), (x1, y1 + 6), (x0, y0 + 6)], 70, 450)
             vs = v if vs is None else vs.fuse(v)
         board, inner_board = vs.intersect(rv["RV-FLOOR-BOARD"]), None
+    if car["floor"].get("board_slats"):               # optional: slats [z of the leading edge, rise over the board's length] filling the board volume, replacing boards and vanes:
+        sl = None                                     # near-horizontal plates rising rearwards lift the front-wheel wake away from the floor mouth (as on the 2026 cars)
+        for z0, rise in car["floor"]["board_slats"]:
+            plate = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+                [V(650, 700, z0), V(1350, 700, z0 + rise), V(1350, 700, z0 + rise + 6), V(650, 700, z0 + 6)], close=True)), V(0, 200, 0))
+            sl = plate if sl is None else sl.fuse(plate)
+        board, inner_board = sl.intersect(rv["RV-FLOOR-BOARD"]), None
     foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, car["floor"].get("foot_top", 56)).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
         if sh is None or nm in car["floor"].get("devices_off", ()):
