@@ -120,7 +120,25 @@ def aero_parts(car, rv):
         if f.get("seal"):      # close the open channel between the floor's upper face and the chassis / engine above it
             x0, x1, hw, zt = f["seal"]
             P["underbody_seal"] = (box((x0, -hw, 70), (x1, hw, zt)), C["carbon"])
-        P["floor"] = (block.intersect(legal).clean(), C["carbon"])
+        fl = block.intersect(legal).clean()
+        if f.get("raised_edge"):
+            # Raised outer leading edge [height at X = 1100, X where it is back down to the flat floor].  The legal volume lets the
+            # outer floor (outboard of the central hull) start as high as Z = 175 at X = 1100, and C3.5.12 q expects the floor
+            # to stand above the leading-edge device.  A 26 mm skin follows the lower of our roof line and the legal roof.
+            h0, xe = f["raised_edge"]
+            for sgn in (1, -1):
+                y0, y1 = sorted((sgn * 392, sgn * 775))
+                reg = box((1100, y0, 50), (xe, y1, 300))
+                roof = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+                    [V(1100, y0, 40), V(xe, y0, 40), V(xe, y0, 78), V(1100, y0, h0)], close=True)), V(0, y1 - y0, 0))
+                A = legal.intersect(reg).intersect(roof)
+                skin = A.cut(A.translate(V(0, 0, -26)))
+                wy = min(sgn * 384, sgn * 392)
+                wall = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+                    [V(1100, wy, 52), V(xe, wy, 52), V(xe, wy, 78), V(1100, wy, h0)], close=True)), V(0, 9, 0)).intersect(legal)   # closes the step between the hull and the raised skin
+                fl = fl.cut(reg).fuse(skin).fuse(wall)
+            fl = fl.clean()
+        P["floor"] = (fl, C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):                                     # tunnel side walls down to the reference plane
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]
             wall = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(p.x, sgn * 690, p.z) for p in wall_pts], close=True)), V(0, sgn * 8, 0))
