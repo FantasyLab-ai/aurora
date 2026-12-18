@@ -54,7 +54,7 @@ above or below. Those have been read by hand for a few parts only.
 |---|---|---|---|
 | C3.5.5 c (floor board) | Rearward of X = 825, side-visible surfaces must face rearwards and run at 15 degrees or more to the X axis | The vane stub adopted since v23 faces forwards: it breaks this rule. The slatted boards (v33) have their outer edge cut at 15.3 degrees to comply; whether a slat's upper face counts as "visible from the side" is my reading, not a ruling | found 18 Dec; fix in v33 |
 | C3.5.5 b, d (floor board) | At most three sections in any plane; no concave radius under 100 mm | Three flat slats | read by hand, complies |
-| C12.6.1 (headrest) | Rear padding 260-380 mm wide, 75-90 mm thick, first contact for the helmet; nothing may hide the helmet from above | Fairing 258-262 mm wide with 55 mm of depth: two millimetre-level corrections outstanding | partly |
+| C12.6.1 (headrest) | Rear padding 260-380 mm wide, 75-90 mm thick, first contact for the helmet; nothing may hide the helmet from above | Fairing now 260-262 mm wide (corrected 18 Dec); depth still 55 mm against 75: one correction outstanding | partly |
 | C3.17.3 (suspension fairings) | Aspect ratio at most 3.5, incidence 0-10 degrees nose down at the front | 3:1, 10 degrees | read by hand, complies |
 | C3.10 / C3.11 (wings) | Profiles inside their volumes, slot gaps, overlaps | Volumes and gaps checked by the gate and the report | verified |
 | C3.5.9 a (diffuser fences) | All fence bodywork inside one 450 x 40 x 200 mm cuboid | The two fences spanned 70 mm across the car since they were first drawn: a breach. Moved to span 40 mm (`tools/floor_rules.py`) | found 18 Dec; fixed. v35: total 0.95, gap 12.88 % (v33 on the same averaging window: 0.92) |
@@ -69,7 +69,8 @@ above or below. Those have been read by hand for a few parts only.
 | C3.9.2 (tailpipe) | Exit at XR + 390 to 400, bore 90-130 mm, wall within 3 mm of the bore, last 150 mm straight at 0-2.5 degrees tail up | Was 88 mm bore, 4 mm wall, exit at XR + 380: three small breaches. Redrawn: 92 mm bore, 2.5 mm wall, exit at XR + 395, 1.5 degrees | found 18 Dec; fixed (not in the CFD model) |
 | C3.7.5 (mirrors), C3.7.6 (driver cooling) | Mirrors with their stays are part of the front bodywork | Absent | absent |
 | C3.7.1-3 (nose, chassis) | Tangent-continuous surfaces with minimum radii; must cover FIA reference surfaces | Smooth lofts; radii not measured; reference surfaces not public | unverified |
-| C3.6 plank, C3.10-C3.15 details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
+| C3.6 (plank) | 10 mm plank with its upper face at Z = 0, to the FIA plank outline; three 34 mm holes; skids | Plank is built from the published outline, 10 mm thick below Z = 0, and is in the CFD model. Holes and skids not drawn (no aerodynamic effect) | complies in outline; holes and skids absent |
+| C3.10-C3.15 details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
 
 ## Order of work
 

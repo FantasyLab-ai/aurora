@@ -261,7 +261,7 @@ def chassis_parts(car, rv):
     if car.get("body", {}).get("helmet_fairing"):  # screening switch: fills the gap between the helmet and the airbox so the two shed one wake, not two
         P["headrest_fairing"] = (loft([(XC - 215, 128, 600, 868), (XC - 100, 132, 630, 915), (XC + 5, 130, 660, 955)], p=2.5), C["carbon"])
     if car.get("body", {}).get("helmet_fairing") == "rear":   # legal form: C12.6.1 g forbids anything hiding the helmet from above, so the fairing starts at the helmet's rearmost point (X = XC - 80)
-        P["headrest_fairing"] = (loft([(XC - 50, 129, 600, 895), (XC - 20, 131, 630, 930), (XC + 5, 130, 660, 955)], p=2.5), C["carbon"])   # 30 mm clear of the helmet: a 2 mm gap (first attempt, v25) left sliver cells and the solve diverged
+        P["headrest_fairing"] = (loft([(XC - 50, 130, 600, 895), (XC - 20, 131, 630, 930), (XC + 5, 130, 660, 955)], p=2.5), C["carbon"])   # 30 mm clear of the helmet: a 2 mm gap (first attempt, v25) left sliver cells and the solve diverged
     P["fuel_cell"] = (loft([(XC + 30, 300, 90, 570), (XC + 200, 300, 90, 570), (XPU - 20, 290, 190, 570)], p=5.0), (0.3, 0.3, 0.1))
     # radiator cores: 10 deg to the car's axis at y = 420. As first drawn (24 deg at y = 330) each core stuck 0.95 litre out of
     # its sidepod and 0.6 litre into the survival cell; this position is clear of both, for the adopted and the slimmer pod
