@@ -43,6 +43,19 @@ then verified; **partly** = one aspect checked; **unverified** = never checked; 
 | Exhaust | Not in the model (the thin tube made runs unstable) | - | absent | - |
 | Brake ducts, mirrors, cameras, antennas | Not drawn | - | absent | - |
 
+## Root-cause checks: each wing alone against the same wing on the car (18 December)
+
+Standard mesh, clean air, same ride height. ClA = downforce coefficient times area.
+
+| Wing | Alone | On the car | Reading |
+|---|---|---|---|
+| Rear wing (27.5 degree flap) | 0.81 | 0.40 | The car ahead takes half. The wing is not the weak part; what feeds it is |
+| Front wing as adopted (flaps 2 and 3 degrees) | 0.51 | 0.38 | Loses a quarter on the car |
+| Front wing at the steepest legal flaps (12 and 20 degrees) | 1.45 | not run | The wing can carry nearly three times what we use. We keep it flat because the rear cannot match it: with loaded flaps the car had 71 % of its downforce on the front axle (v29) against a target of 44.5 % |
+
+So the order of losses is: the rear of the car is weak, which caps the front wing, which caps the total. Raising rear
+downforce is worth roughly double, because each unit gained at the rear lets the front wing be loaded to match.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
