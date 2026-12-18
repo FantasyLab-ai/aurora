@@ -154,7 +154,12 @@ def aero_parts(car, rv):
         # C3.5.5 c: rearward of X = 825 every side-visible surface must face rearwards and run at 15 deg or more to the X axis.
         # The slats' outboard edge is that surface, so it is cut at 15.3 deg (the legal volume's own edge is 14.9 deg).
         plan = prism_xy([(650, 800), (650, 890), (825, 888), (1350, 744), (1350, 712), (750, 802)], 60, 460)
-        board, inner_board = sl.intersect(plan).intersect(rv["RV-FLOOR-BOARD"]), None
+        sl = sl.intersect(plan)
+        fv = car["floor"].get("board_fore_vane")      # optional upright vane [[x0, y0], [x1, y1]] ahead of X = 825, where C3.5.5 c does not apply, so it
+        if fv:                                        # may turn air outwards; the slats then start behind it so no plane cuts more than three sections (C3.5.5 b)
+            (x0, y0), (x1, y1) = fv
+            sl = sl.intersect(box((x1 + 8, 600, 0), (1400, 900, 500))).fuse(prism_xy([(x0, y0), (x1, y1), (x1, y1 + 6), (x0, y0 + 6)], 70, 450))
+        board, inner_board = sl.intersect(rv["RV-FLOOR-BOARD"]), None
     foot = prism_xy([(650, 650), (650, 890), (825, 890), (1350, 760), (1350, 625)], 50, car["floor"].get("foot_top", 56)).intersect(rv["RV-FLOOR-FOOT"])
     for nm, sh in (("floor_board_outer", board), ("floor_board_inner", inner_board), ("floor_foot", foot)):
         if sh is None or nm in car["floor"].get("devices_off", ()):
