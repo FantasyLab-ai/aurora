@@ -70,7 +70,8 @@ above or below. Those have been read by hand for a few parts only.
 | C3.7.5 (mirrors), C3.7.6 (driver cooling) | Mirrors with their stays are part of the front bodywork | Absent | absent |
 | C3.7.1-3 (nose, chassis) | Tangent-continuous surfaces with minimum radii; must cover FIA reference surfaces | Smooth lofts; radii not measured; reference surfaces not public | unverified |
 | C3.6 (plank) | 10 mm plank with its upper face at Z = 0, to the FIA plank outline; three 34 mm holes; skids | Plank is built from the published outline, 10 mm thick below Z = 0, and is in the CFD model. Holes and skids not drawn (no aerodynamic effect) | complies in outline; holes and skids absent |
-| C3.10-C3.15 details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
+| C3.14-C3.15 (wheel bodywork) | Brake drum to an FIA-supplied surface; scoop (brake cooling inlet) and rear lip must be fitted; deflectors optional | Each wheel is a tyre on a closed rim cylinder, which stands in for the drum. No scoops, lips or deflectors. Drum surface is not public | absent: scoops and lips. Drum cannot be checked |
+| C3.10-C3.13 details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
 
 ## Order of work
 
