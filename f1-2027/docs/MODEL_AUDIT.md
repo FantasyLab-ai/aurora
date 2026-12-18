@@ -57,7 +57,19 @@ above or below. Those have been read by hand for a few parts only.
 | C12.6.1 (headrest) | Rear padding 260-380 mm wide, 75-90 mm thick, first contact for the helmet; nothing may hide the helmet from above | Fairing 258-262 mm wide with 55 mm of depth: two millimetre-level corrections outstanding | partly |
 | C3.17.3 (suspension fairings) | Aspect ratio at most 3.5, incidence 0-10 degrees nose down at the front | 3:1, 10 degrees | read by hand, complies |
 | C3.10 / C3.11 (wings) | Profiles inside their volumes, slot gaps, overlaps | Volumes and gaps checked by the gate and the report | verified |
-| All other bodywork articles in C3 | Surface requirements beyond the volumes | Not read against the car | unverified |
+| C3.5.9 a (diffuser fences) | All fence bodywork inside one 450 x 40 x 200 mm cuboid | The two fences spanned 70 mm across the car since they were first drawn: a breach. Moved to span 40 mm (`tools/floor_rules.py`) | found 18 Dec; fixed, run v35 |
+| C3.5.12 q (floor assembly) | Seen from behind, the floor must hide the leading-edge device | Our vane stood up to 70 mm above a flat outer floor and 29 % of it was buried in the floor: a breach, and a sign the outer floor edge is the wrong shape. Vane removed; the legal volume lets the outer floor's leading edge rise to Z = 175, which ours does not use | found 18 Dec; vane removed, run v35. Raised edge: not yet designed |
+| C3.5.8 (floor winglet) | Must be fitted; built from an FIA-supplied surface | Absent. The surface comes from the FIA CAD portal, which is not public | absent, cannot be modelled |
+| C3.5.4 g (main floor) | No radius under 25 mm | Two sharp kinks (5 and 9 degrees) in the tunnel profile, and sharp edges generally; too small for the CFD mesh to see | not modelled |
+| C3.5.1 b, C3.5.2 b, C3.5.4 f, C3.5.12 o, p, r | Floor must cover or coincide with FIA reference surfaces | Reference surfaces are not public | cannot be checked |
+| C3.5.6 (bib), C3.5.11 (IR sensor) | Optional parts | Not fitted | n/a |
+| C3.8.1 a.ii (sidepod) | More than 50 mm from the floor board | 79 mm | measured, complies |
+| C3.8.1 b (sidepod) | No convex radius under 50 mm | 87 mm at the widest station; 44 and 24 mm over the last 0.5 m where the pod tapers into the engine cover; the pod's front face is a flat cap with a sharp edge (there is no cooling inlet) | partly: tail and front face do not comply |
+| C3.8.2 d, e (engine cover) | Convex radius at least 75 mm, concave at least 50 mm | The airbox pod meets the low deck in a sharp inside corner; needs a 50 mm blend | does not comply in detail |
+| C3.9.2 (tailpipe) | Exit at XR + 390 to 400, bore 90-130 mm, wall within 3 mm of the bore, last 150 mm straight at 0-2.5 degrees tail up | Was 88 mm bore, 4 mm wall, exit at XR + 380: three small breaches. Redrawn: 92 mm bore, 2.5 mm wall, exit at XR + 395, 1.5 degrees | found 18 Dec; fixed (not in the CFD model) |
+| C3.7.5 (mirrors), C3.7.6 (driver cooling) | Mirrors with their stays are part of the front bodywork | Absent | absent |
+| C3.7.1-3 (nose, chassis) | Tangent-continuous surfaces with minimum radii; must cover FIA reference surfaces | Smooth lofts; radii not measured; reference surfaces not public | unverified |
+| C3.6 plank, C3.10-C3.15 details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
 
 ## Order of work
 

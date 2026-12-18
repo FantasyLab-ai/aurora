@@ -168,7 +168,8 @@ def aero_parts(car, rv):
     # floor devices in their own legal volumes: leading-edge vane, diffuser fences, sidewall and corner
     led = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
         [V(1078, 315, 146), V(1150, 315, 96), V(1222, 315, 58), V(1222, 315, 53), V(1150, 315, 90), V(1078, 315, 141)], close=True)), V(0, 163, 0)).intersect(rv["RV-FLOOR-LED"])
-    fences = box((XR - 315, 236, 25), (XR + 135, 242, 225)).fuse(box((XR - 315, 300, 25), (XR + 135, 306, 225))).intersect(rv["RV-FLOOR-FENCE"])
+    # C3.5.9 a.i: the fence bodywork must fit in a 450 x 40 x 200 cuboid, so the pair spans 40 mm in Y (it spanned 70 until v34)
+    fences = box((XR - 315, 266, 25), (XR + 135, 272, 225)).fuse(box((XR - 315, 300, 25), (XR + 135, 306, 225))).intersect(rv["RV-FLOOR-FENCE"])
     sidewall = rv["RV-FLOOR-SIDEWALL"].intersect(box((XR - 340, 345, 0), (XR + 360, 353, 300)))
     if car["floor"].get("sidewall_hole"):          # opening in the diffuser side wall [x0, x1, z0, z1] (x from XR): lets air from outside the floor into the diffuser, as several 2026 cars do
         hx0, hx1, hz0, hz1 = car["floor"]["sidewall_hole"]
@@ -369,7 +370,13 @@ def powertrain_parts(car, regs, with_block=True):
     P["turbo_compressor"] = (cyl((xl + 95, 0, zt), (xl + 150, 0, zt), 80), C["alu"])        # 105 mm exducer inside (C5.3.5)
     P["turbo_shaft"] = (cyl((xl + 150, 0, zt), (xl + 200, 0, zt), 16), C["steel"])
     P["turbo_turbine"] = (cyl((xl + 200, 0, zt), (xl + 270, 0, zt), 72), C["hot"])
-    P["tailpipe"] = (cyl((xl + 270, 0, zt), (XR + 380, 0, 450), 48).cut(cyl((xl + 260, 0, zt), (XR + 390, 0, 450), 44)), C["hot"])
+    # C3.9.2: exit between XR + 390 and XR + 400 and above Z = 350; bore 90-130 mm, constant over the last 370 mm; wall within 3 mm of the
+    # bore; last 150 mm a straight cylinder on Y = 0 at 0-2.5 deg tail up.  Bore 92 mm, wall 2.5 mm, exit at XR + 395, 1.5 deg tail up.
+    # (As first drawn: 88 mm bore, 4 mm wall, exit at XR + 380 - three small breaches found in the audit.)
+    te = V(XR + 395, 0, 450)
+    tk = V(XR + 395 - 400, 0, 450 - 400 * math.tan(math.radians(1.5)))         # straight tail section, 400 mm long
+    P["tailpipe"] = (cyl(V(xl + 270, 0, zt), tk, 48.5).fuse(cq.Solid.makeSphere(48.5, tk)).fuse(cyl(tk, te, 48.5))
+                     .cut(cyl(V(xl + 260, 0, zt), tk, 46).fuse(cq.Solid.makeSphere(46, tk)).fuse(cyl(tk, te + V(5, 0, 0.13), 46))), C["hot"])
     P["mgu_k"] = (cyl((XPU - 300, -170, 95), (XPU - 60, -170, 95), 68), C["copper"])
     P["mgu_k_geartrain"] = (box((XPU - 60, -200, 40), (XPU + 40, 30, 150)), C["alu"])
     P["energy_store"] = (box((XPU - 760, -225, 12), (XPU - 330, 225, 150)), C["es"])

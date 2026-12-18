@@ -99,6 +99,7 @@ body:
   pod_cover: true               # low engine deck with a boat-tailed airbox pod: lets air over the deck reach the rear wing (rear wing 0.36 -> 0.48 on the standard mesh, v31)
   tall_cover: false             # true puts the engine cover on the legal roof line (screening switch)
 floor:
+  devices_off: [floor_leading_edge_vane]   # C3.5.12 q: the floor must hide this vane from behind; ours stood 70 mm above the flat outer floor, so it is removed until the floor edge is raised around it
   flat_start_x: 730             # relative to XF
   diffuser_start_from_xr: -600
   diffuser_exit_from_xr: 300
