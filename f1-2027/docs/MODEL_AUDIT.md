@@ -71,3 +71,17 @@ Largest unverified loads first:
 6. **Cooling**: let air through the sidepods and airbox.
 
 Each check gets a row in the first table with its numbers.
+
+## Blocked: papers needed
+
+The reference data for items 1 and 4 sits in papers that the University of Southampton repository will not serve to
+an automated reader (it answers 401 / 403; this is the site's refusal, not a network block). They need to be
+downloaded by a person and uploaded to the session:
+
+- Zerihan and Zhang, "Aerodynamics of a single element wing in ground effect", Journal of Aircraft 37 (6), 2000
+  (repository entry eprints.soton.ac.uk/21339), and the two-element follow-up by the same authors.
+- The diffuser-in-ground-effect paper used for the ground-effect check (Senior and Zhang / Ruhrmann and Zhang),
+  whose figures are so far quoted from memory.
+
+Until then the wing check falls back on a wing section in free air against the standard published NACA 0012 data,
+which tests how well this mesh and solver predict a wing's lift and drag but not its behaviour near the ground.
