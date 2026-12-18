@@ -23,7 +23,7 @@ def naca0012(n=80):
 
 def main(angle, chord=0.5):
     angle, chord = float(angle), float(chord)
-    name = f"naca0012_a{angle:g}"
+    name = f"naca0012_a{angle:g}" + ("" if chord == 0.5 else f"_c{chord:g}")
     a = math.radians(angle)                     # nose down: rotate the section clockwise seen from the left side (x rearwards, z up)
     P = naca0012() - [0.25, 0.0]
     P = np.column_stack([P[:, 0] * math.cos(a) - P[:, 1] * math.sin(a), -P[:, 0] * math.sin(a) - P[:, 1] * math.cos(a)]) * chord
