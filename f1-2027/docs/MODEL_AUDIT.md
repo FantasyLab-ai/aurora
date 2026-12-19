@@ -103,6 +103,25 @@ The diffuser is not stalled: a lower exit loses floor load, all under the centra
 energy at the rear wing, but the wing barely gains (0.48 at energy 0.76, where the energy rule would give 0.62), so
 energy alone does not set the wing's load; the direction of the air matters too. The rule holds only roughly.
 
+### The body sits in dead air (19 December)
+
+Side views of the adopted car on the standard mesh (`docs/img/side_v35_floor_legal.png`, from `tools/loss_map.py`) show
+air with almost no energy above the engine cover from the roll hoop back, around and well above the sidepods, and
+behind them down to the rear wheels. The rear wing sits on the top edge of that region. The loss map puts the largest
+single rise in energy deficit between X = 1.2 and 1.8 m (sidepod front face, cockpit, halo, helmet).
+
+| Diagnostic (coarse) | Energy at rear wing | Rear wing | Floor | Body | Drag | Total |
+|---|---|---|---|---|---|---|
+| Baseline | 0.56 | 0.45 | 0.98 | -0.34 | 1.09 | 1.03 |
+| Sidepod with a tapered nose | 0.77 | 0.51 | 0.84 | -0.43 | 1.07 | 0.81 |
+| No driver, no halo | 0.60 | 0.35 | 1.02 | -0.33 | 1.07 | 0.97 |
+
+With the pod nose the air reaching the rear is much cleaner, but the floor's underside loses 0.30 evenly along its
+whole length while its top face improves. Reading, not yet confirmed: today's floor is helped by the low pressure of
+the car's own wake at the diffuser exit, so cleaning the wake takes that away. The rear wing's load does not follow the
+energy figure reliably from run to run (0.35 at 0.60, 0.51 at 0.77, 0.48 at 0.76), so that single number is a rough
+guide only. The standard-mesh run v36 checks the pod-nose result.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
