@@ -56,6 +56,23 @@ Standard mesh, clean air, same ride height. ClA = downforce coefficient times ar
 So the order of losses is: the rear of the car is weak, which caps the front wing, which caps the total. Raising rear
 downforce is worth roughly double, because each unit gained at the rear lets the front wing be loaded to match.
 
+### What takes the rear wing's air: part-removal diagnostics (coarse mesh, 18-19 December)
+
+Not designs. Baseline cv46_base: rear wing 0.45, floor 0.98, body -0.34, total 1.03.
+
+| Removed | Rear wing | Floor | Body | Reading |
+|---|---|---|---|---|
+| Driver, halo, headrest, roll hoop | 0.25 | 0.98 | -0.33 | Flawed: exposes the blunt front of the airbox pod. Says nothing about the driver |
+| Front wheels | 0.24 | 1.08 | -0.51 | Floor gains 0.10; rear wing halves, unexplained |
+| Sidepods | 0.51 | 0.58 | -0.08 | Pods carry 0.26 of body lift, but the floor loses 0.40 without their seal |
+| Front wing | 0.44 | 0.79 | -0.35 | The front wing HELPS the floor by 0.20 on the current car |
+
+Rear flap angle on the car (cv48): 27.5 degrees 0.45, 22 degrees 0.36, 16 degrees 0.26. Load rises steadily with angle,
+so the flap is not stalled (I had suspected it was, from the underside suction falling 60 % on the car against 25 % for
+the top-side pressure). The wing is already at the edge of its legal volume: more angle or camber on either element
+fails the gate. What is left is the air reaching it: slower, and probably angled downwards behind the engine cover,
+which unloads the underside more than the top.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
