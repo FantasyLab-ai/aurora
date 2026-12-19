@@ -90,6 +90,18 @@ Sidepod tail shapes aimed at that dead zone (cv50, coarse): a longer, gentler ta
 total 0.98; a pod top that falls early and low gave energy 0.55, rear wing 0.35, floor 1.03, total 0.95. Both worse
 than the baseline (0.56, 0.45, 1.03). The pod tail is not the lever, or not in these forms.
 
+Diffuser exit height on the car (cv51, coarse; adopted 240 mm, which is at the legal roof):
+
+| Exit | Floor | Rear wing | Total | Energy at rear wing |
+|---|---|---|---|---|
+| 240 mm | 0.98 | 0.45 | 1.03 | 0.56 |
+| 160 mm | 0.89 | 0.48 | 0.95 | 0.66 |
+| 110 mm | 0.86 | 0.48 | 0.92 | 0.76 |
+
+The diffuser is not stalled: a lower exit loses floor load, all under the central hull. A smaller diffuser leaves more
+energy at the rear wing, but the wing barely gains (0.48 at energy 0.76, where the energy rule would give 0.62), so
+energy alone does not set the wing's load; the direction of the air matters too. The rule holds only roughly.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
