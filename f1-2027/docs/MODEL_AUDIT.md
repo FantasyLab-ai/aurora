@@ -70,8 +70,9 @@ Not designs. Baseline cv46_base: rear wing 0.45, floor 0.98, body -0.34, total 1
 Rear flap angle on the car (cv48): 27.5 degrees 0.45, 22 degrees 0.36, 16 degrees 0.26. Load rises steadily with angle,
 so the flap is not stalled (I had suspected it was, from the underside suction falling 60 % on the car against 25 % for
 the top-side pressure). The wing is already at the edge of its legal volume: more angle or camber on either element
-fails the gate. What is left is the air reaching it: slower, and probably angled downwards behind the engine cover,
-which unloads the underside more than the top.
+fails the gate. What is left is the air reaching it. Measured on the standard mesh (v35): energy 0.54 and the air descending at
+18 degrees in the box just ahead of the wing, against energy 1.00 and 8 degrees descending for the wing alone. What the
+extra 10 degrees does to the wing's load is not established; every run now records this angle (`results/onset_<name>.json`).
 
 ### Front wing loading on the current car, and what the rear wing actually sees (coarse mesh, 19 December)
 

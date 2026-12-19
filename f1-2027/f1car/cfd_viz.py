@@ -64,7 +64,14 @@ def energy(name="baseline", time=None, xs=(0.6, 1.4, 2.2, 3.0, 3.45)):
     out = ROOT / "docs" / "img" / f"cfd_{name}_energy_slices.png"
     fig.savefig(out, dpi=130, bbox_inches="tight"); plt.close(fig)
     o = onset(case, time, ((3.38, 3.53), (0.0, 0.56), (0.78, 0.98)))["all"]       # the air arriving at the rear wing
-    print(f"wrote {out.relative_to(ROOT)}; air reaching the rear wing: speed {o['speed']:.2f} of car speed, energy {o['cp_total']:.2f}")
+    print(f"wrote {out.relative_to(ROOT)}; air reaching the rear wing: speed {o['speed']:.2f} of car speed, energy {o['cp_total']:.2f}, angle {o['angle_deg']:+.1f} deg (positive = rising)")
+    # energy along the car: mean total-pressure coefficient in 0.2 m slabs of the box around the car (|y| < 0.9, z < 1.1),
+    # so each run records where the air loses its energy and at what angle it meets the rear wing
+    import json
+    edges = np.arange(-1.4, 4.01, 0.2)
+    box = (c[:, 1] < 0.9) & (c[:, 2] < 1.1)
+    along = [round(float(np.clip(cpt[box & (c[:, 0] >= a) & (c[:, 0] < b)], -1, 1).mean()), 3) for a, b in zip(edges[:-1], edges[1:])]
+    (ROOT / "results" / f"onset_{name}.json").write_text(json.dumps(dict(rear_wing=o, x_edges=[round(float(e), 1) for e in edges], energy_along=along), indent=1))
     return o
 
 
