@@ -151,6 +151,23 @@ A second concept alongside v35: tapered sidepod nose so the rear of the car runs
 | + both + edge + mouth | 0.75 | 0.72 | 0.50 | -0.48 | 1.02 | 76 % |
 
 
+Balance sweep on the clean car with the taller mouth (rear at 60 mm):
+
+| Front flaps | Front wing | Floor | Rear wing | Total | Front share |
+|---|---|---|---|---|---|
+| 7 / 12 degrees | 0.75 | 0.76 | 0.53 | 1.08 | 75 % |
+| 4.5 / 7.5 degrees | 0.58 | 0.82 | 0.52 | 0.95 | 66 % |
+| 2 / 3 degrees | 0.42 | 0.90 | 0.53 | 0.88 | 53 % |
+
+At a usable balance the clean car makes 0.88 against the v35 shape's 1.03. It is not better. Against v35 at the same
+flaps it has more rear wing (+0.08) but less floor (-0.08) and 0.13 more body lift, most of it on the underside of the
+new pod nose. The clean-flow concept is parked, with its results kept; v35 remains the reference.
+
+Rear wing legal box re-read against Appendix section 30: 465 mm long and 135 mm tall (X = XR + 165 to 630, Z = 745 to
+880, trimmed inboard). Our construction matches. A 2027 rear wing is confined to that shallow box, so the wing we draw
+(0.81 alone) is near what the box allows; the 2017 PERRINN wing (about 1.0, flap angles of 42 to 72 degrees) is not a
+fair target for it.
+
 A raised mouth recovers part of the floor (up to +0.11) once the front wing is sending air upwards; the same raised edge
 lost 0.21 behind a flat wing. The two forms do not add up. All of these carry far too much on the front axle.
 

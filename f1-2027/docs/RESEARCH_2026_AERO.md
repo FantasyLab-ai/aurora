@@ -178,3 +178,12 @@ tyre grip, downforce and drag together. Holding downforce at 3.0, 4.0, 5.35 and 
 fit errors of 1.13, 0.94, 0.71 and 0.72 % with tyre grip 2.22, 2.09, 1.95 and 1.88. So the laps prefer 5 to 6 only
 mildly, and our gap reads 6.9, 9.1, 12.0 and 13.5 % against those four benchmarks. For scale, the FIA's target for
 2026 is about 30 % less downforce than the 2022-25 cars, and the 2017 PERRINN design sits at 3.6.
+
+**How the same thesis raised that car's downforce by 25 % and 48 %** (chapter 6), part by part: vortex generators at the
+underbody inlet set at 25 degrees (one to four per side); converging guide vanes and an array of small vortex
+generators at the diffuser inlet; redesigned diffuser channels and strakes; a horizontal lip ahead of the rear tyre
+"like a sort of Gurney flap"; turning vanes on the front lower wishbone and a small wing on the rear toe link; nose
+pylons shaped as a converging channel "to accelerate the flow towards the underbody" and a thinner front bodywork to
+"feed the bottom of the car"; canards; a steeper rear wing with a beam wing. Almost all of these are small devices
+that work by making vortices. Its meshes were 90 to 140 million cells; ours are 3 million, which cannot hold a vortex
+of that size. Result of its packages: downforce area 3.48 (baseline) to 3.63, 4.35 and 5.16, front share 41 to 43 %.
