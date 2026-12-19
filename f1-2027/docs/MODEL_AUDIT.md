@@ -135,6 +135,23 @@ The "wake pumps the diffuser" reading is wrong: pressure at the diffuser exit is
 in air that has already lost half its energy, not from speeding the air up. In both cases the air under the floor moves
 at about car speed; a working ground-effect floor needs it well above that. That speed is the number to chase.
 
+### Clean-flow concept (from 19 December; coarse mesh)
+
+A second concept alongside v35: tapered sidepod nose so the rear of the car runs in cleaner air, then re-tune.
+
+| Step | Front wing | Floor | Rear wing | Body | Total | Front share |
+|---|---|---|---|---|---|---|
+| v35 car, for reference | 0.39 | 0.98 | 0.45 | -0.34 | 1.03 | 50 % |
+| Pod nose | 0.40 | 0.84 | 0.51 | -0.43 | 0.81 | |
+| + rear ride height 60 mm | 0.42 | 0.82 | 0.55 | -0.43 | 0.87 | 53 % |
+| + front flaps 7 / 12 degrees (rear at 45 mm) | 0.71 | 0.67 | 0.46 | -0.45 | 0.93 | 80 % |
+| + both | 0.75 | 0.66 | 0.55 | -0.43 | 1.04 | 76 % |
+
+On the clean car, loading the front wing is worth +0.12 to +0.18 net; on the v35 car it was worth nothing. The rear
+wing now holds its load when the front is loaded. The floor is the part that pays (0.84 -> 0.66), and the balance is
+far too far forward. The loss map shows the loaded wing adds almost no extra energy deficit ahead of the floor, so the
+floor's loss is the wing turning the air upwards past the floor's mouth, not dirtying it.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
