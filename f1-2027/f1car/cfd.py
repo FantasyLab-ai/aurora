@@ -183,7 +183,7 @@ writeControl timeStep; writeInterval 100; purgeWrite 0; writeFormat binary; writ
     w("system/fvSchemes", "dictionary", "fvSchemes", """
 ddtSchemes { default steadyState; }
 gradSchemes { default Gauss linear; grad(U) cellLimited Gauss linear 1; }
-divSchemes { default none; div(phi,U) bounded Gauss """ + ("upwind" if robust else "linearUpwindV grad(U)") + """; div(phi,k) bounded Gauss upwind; div(phi,omega) bounded Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear; }
+divSchemes { default none; div(phi,U) bounded Gauss """ + ("upwind" if robust else "linearUpwindV grad(U)") + """; div(phi,k) bounded Gauss upwind; div(phi,omega) bounded Gauss upwind; div(phi,nuTilda) bounded Gauss upwind; div((nuEff*dev2(T(grad(U))))) Gauss linear; }
 laplacianSchemes { default Gauss linear limited 0.5; }
 interpolationSchemes { default linear; }
 snGradSchemes { default limited 0.5; }
@@ -193,13 +193,17 @@ wallDist { method meshWave; }
 solvers
 {
   p { solver GAMG; smoother GaussSeidel; tolerance 1e-7; relTol 0.05; }
-  "(U|k|omega)" { solver smoothSolver; smoother GaussSeidel; tolerance 1e-8; relTol 0.1; nSweeps 1; }
+  "(U|k|omega|nuTilda)" { solver smoothSolver; smoother GaussSeidel; tolerance 1e-8; relTol 0.1; nSweeps 1; }
 }
 SIMPLE { nNonOrthogonalCorrectors 1; consistent no; }
-relaxationFactors { fields { p """ + ("0.2" if robust else "0.3") + """; } equations { U """ + ("0.5" if robust else "0.7") + """; k 0.4; omega 0.4; } }
+relaxationFactors { fields { p """ + ("0.2" if robust else "0.3") + """; } equations { U """ + ("0.5" if robust else "0.7") + """; k 0.4; omega 0.4; nuTilda 0.4; } }
 """)
     w("constant/transportProperties", "dictionary", "transportProperties", f"transportModel Newtonian; nu {NU};\n")
-    w("constant/turbulenceProperties", "dictionary", "turbulenceProperties", "simulationType RAS; RAS { RASModel kOmegaSST; turbulence on; printCoeffs off; }\n")
+    # turbulence model: k-omega SST by default; car.cfd.turbulence = "SA" selects Spalart-Allmaras.  Ravelli (Bergamo PhD, 2019) found on a
+    # full F1 car in OpenFOAM that k-omega SST separates too early on the wings and in the diffuser (downforce 20 % low), and S-A agreed with
+    # the reference within 7 %
+    sa = (car or {}).get("cfd", {}).get("turbulence") == "SA"
+    w("constant/turbulenceProperties", "dictionary", "turbulenceProperties", "simulationType RAS; RAS { RASModel " + ("SpalartAllmaras" if sa else "kOmegaSST") + "; turbulence on; printCoeffs off; }\n")
     k0 = 1.5 * (0.005 * U) ** 2
     om0 = k0**0.5 / (0.09**0.25 * 0.05)
     car_wall = lambda body: f'"car_.*" {{ {body} }}'
@@ -232,7 +236,13 @@ boundaryField {{ inlet {{ type fixedValue; value uniform {val:.5g}; }} outlet {{
     w("0/nut", "volScalarField", "nut", f"""
 dimensions [0 2 -1 0 0 0 0]; internalField uniform 0;
 boundaryField {{ inlet {{ type calculated; value uniform 0; }} outlet {{ type calculated; value uniform 0; }}
-  ground {{ type nutkWallFunction; value uniform 0; }} {car_wall("type nutkWallFunction; value uniform 0;")} {common} }}
+  ground {{ type {"nutUSpaldingWallFunction" if sa else "nutkWallFunction"}; value uniform 0; }} {car_wall("type " + ("nutUSpaldingWallFunction" if sa else "nutkWallFunction") + "; value uniform 0;")} {common} }}
+""")
+    nt0 = 4 * NU
+    w("0/nuTilda", "volScalarField", "nuTilda", f"""
+dimensions [0 2 -1 0 0 0 0]; internalField uniform {nt0:.4g};
+boundaryField {{ inlet {{ type fixedValue; value uniform {nt0:.4g}; }} outlet {{ type inletOutlet; inletValue uniform {nt0:.4g}; value uniform {nt0:.4g}; }}
+  ground {{ type fixedValue; value uniform 0; }} {car_wall("type fixedValue; value uniform 0;")} {common} }}
 """)
     (case / "Allrun").write_text(f"""#!/bin/bash
 # Mesh and solve.  Logs: log.*

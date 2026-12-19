@@ -17,6 +17,8 @@ then verified; **partly** = one aspect checked; **unverified** = never checked; 
 | Wing section in free air (NACA 0012, 5 and 10 degrees) | Standard published lift curve (0.55 and 1.07; from memory of well-established data) | Lift 0.48 at 5 degrees (-13 %) and 1.01 at 10 degrees (-6 %) with 160 cells along the chord; 0.47 with 80 cells; 0.58 (+6 %) with 320 cells and twice the cells per chord in the surrounding air. Steady, no wobble. So wing lift is within about 13 % either way, and the error depends on how finely the air around the wing is meshed more than on the surface. Drag not compared: the method gives pressure drag only | partly |
 | Lap-time model | 2026 pole laps, ten circuits | Fitted to them (so not an independent check) | partly |
 | Settling of full-car runs | Own history | 650 iterations is not enough since the tyre correction; 1250 used | corrected |
+| Benchmark car's downforce (5.35) | 2026 pole laps, fitted together with tyre grip and drag | Weakly fixed: holding downforce at 3.0 / 4.0 / 5.35 / 6.0 fits the laps to 1.13 / 0.94 / 0.71 / 0.72 %; our gap then reads 6.9 / 9.1 / 12.0 / 13.5 %. A published 2017 design (PERRINN) has 3.6 | partly: the gap is somewhere between 7 and 13 % |
+| Turbulence model (k-omega SST) on a whole F1 car | Ravelli 2019 (PERRINN car in OpenFOAM) | That study found k-omega SST separates too early on wings and diffuser: downforce 20 % low; Spalart-Allmaras within 7 %. We use k-omega SST and see the same symptom. S-A option added; being tested | unverified, test running |
 | Coarse mesh as a predictor of the standard mesh | Own paired runs | Ranks large effects; gains under about 0.5 point of gap not reliable | partly |
 
 ## The car, part by part

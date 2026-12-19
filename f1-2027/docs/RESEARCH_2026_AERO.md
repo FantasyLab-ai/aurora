@@ -151,3 +151,30 @@ Additional sources:
 Sources: the-race.com (Mark Hughes, "F1 2026's key car design differences"; Gary Anderson, McLaren upgrade),
 planetf1.com (floor designs explained; Ferrari SF-26 A-spec), f1chronicle.com (how CFD is used in F1). Two Autosport
 articles could not be fetched (site refused).
+
+## Fourth reading (19 December): a published full-car study in our own software, and the benchmark itself
+
+**Ravelli, PhD thesis, University of Bergamo, 2019** (open access; the PERRINN 2017 F1 car in OpenFOAM, the software we
+use). This is the closest published work to ours and gives numbers to check against.
+
+- **Whole-car reference:** drag area 1.23 m2, downforce area 3.59 m2, efficiency 2.92, 44.8 % on the front axle
+  (PERRINN's own data); the thesis reproduces it within 7 % (1.16, 3.35, 40.3 %).
+- **Where the downforce comes from:** underfloor and plank about 58 %, front wing 26 %, rear wing 27.5 %; sidepods and
+  engine cover make lift. On those shares the PERRINN floor makes about 2.0, each wing about 0.9 to 1.0. Ours: floor
+  0.91, front wing 0.38, rear wing 0.40.
+- **Turbulence model:** with k-omega SST (the model we use) the flow "separated prematurely on the suction side of the
+  wings and along the diffuser" and the car's downforce came out 20 % low, drag 11 % low. Spalart-Allmaras matched.
+  We see the same symptom. `car.cfd.turbulence: SA` now selects that model.
+- **Mesh:** 90 to 140 million cells, first cell 0.6 mm, wall functions (y+ about 40). Ours: 3 million cells, first
+  cell about 3 mm.
+- **Ride height:** best downforce at 10 to 20 mm front and 55 mm rear; more rake gives more downforce and more front
+  share until the underfloor separates. Close to our 20 / 45 mm.
+- **Validation data it tabulates** (the papers we could not fetch): the Jowsey and Passmore diffuser body at three
+  ride heights and three diffuser angles, and the Zerihan and Zhang wing in ground effect at four heights. The first is
+  now a check case in `tools/diffuser_body.py jp`.
+
+**How firmly the pole laps fix the benchmark's downforce** (`tools/benchmark_identifiability.py`): the calibration fits
+tyre grip, downforce and drag together. Holding downforce at 3.0, 4.0, 5.35 and 6.0 and refitting the other two gives
+fit errors of 1.13, 0.94, 0.71 and 0.72 % with tyre grip 2.22, 2.09, 1.95 and 1.88. So the laps prefer 5 to 6 only
+mildly, and our gap reads 6.9, 9.1, 12.0 and 13.5 % against those four benchmarks. For scale, the FIA's target for
+2026 is about 30 % less downforce than the 2022-25 cars, and the 2017 PERRINN design sits at 3.6.
