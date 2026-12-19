@@ -73,6 +73,19 @@ the top-side pressure). The wing is already at the edge of its legal volume: mor
 fails the gate. What is left is the air reaching it: slower, and probably angled downwards behind the engine cover,
 which unloads the underside more than the top.
 
+### Front wing loading on the current car, and what the rear wing actually sees (coarse mesh, 19 December)
+
+| Front flaps | Front wing | Floor | Rear wing | Body | Total | Front share | Energy at rear wing |
+|---|---|---|---|---|---|---|---|
+| 2 / 3 degrees (adopted) | 0.39 | 0.98 | 0.45 | -0.34 | 1.03 | 50 % | 0.56 |
+| 7 / 12 degrees | 0.70 | 0.81 | 0.31 | -0.42 | 1.01 | 82 % | 0.35 |
+| 12 / 20 degrees | 1.01 | 0.58 | 0.29 | -0.40 | 1.10 | 100 % | 0.32 |
+
+Every unit the front wing gains is taken back from the floor and the rear wing. The rear wing's load matches its
+clean-air load times the energy of the air reaching it: 0.81 x 0.56 = 0.45 (measured 0.45); 0.81 x 0.35 = 0.28
+(measured 0.31). So the rear wing is limited by energy, not by its shape, and the two things that drain that energy are
+the front wing's wake and a dead zone that grows around the tail of the sidepods and engine cover behind X = 2.2 m.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
