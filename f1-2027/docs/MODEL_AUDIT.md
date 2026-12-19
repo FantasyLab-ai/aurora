@@ -122,6 +122,16 @@ the car's own wake at the diffuser exit, so cleaning the wake takes that away. T
 energy figure reliably from run to run (0.35 at 0.60, 0.51 at 0.77, 0.48 at 0.76), so that single number is a rough
 guide only. The standard-mesh run v36 checks the pod-nose result.
 
+Standard-mesh check of the pod nose (v36, 650 iterations, against v35 at 650 iterations): rear wing 0.56 -> 0.66,
+floor 0.98 -> 0.82, body -0.33 -> -0.38, total 1.16 -> 1.02, front share 42 % -> 38 %, energy at the rear wing 0.76.
+Same direction as the coarse mesh. Not a candidate on its own.
+
+The "wake pumps the diffuser" reading is wrong: pressure at the diffuser exit is slightly LOWER with the clean pod
+(Cp -0.29 against -0.24). What changes is the air under the floor. Mid-floor, v35: speed 0.93 of car speed, static Cp
+-0.40, so energy 0.47. v36: speed 1.01, Cp -0.32, energy 0.70. The floor in v35 gets part of its suction from running
+in air that has already lost half its energy, not from speeding the air up. In both cases the air under the floor moves
+at about car speed; a working ground-effect floor needs it well above that. That speed is the number to chase.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
