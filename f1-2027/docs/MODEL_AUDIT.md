@@ -86,6 +86,10 @@ clean-air load times the energy of the air reaching it: 0.81 x 0.56 = 0.45 (meas
 (measured 0.31). So the rear wing is limited by energy, not by its shape, and the two things that drain that energy are
 the front wing's wake and a dead zone that grows around the tail of the sidepods and engine cover behind X = 2.2 m.
 
+Sidepod tail shapes aimed at that dead zone (cv50, coarse): a longer, gentler tail gave energy 0.51, rear wing 0.43,
+total 0.98; a pod top that falls early and low gave energy 0.55, rear wing 0.35, floor 1.03, total 0.95. Both worse
+than the baseline (0.56, 0.45, 1.03). The pod tail is not the lever, or not in these forms.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
