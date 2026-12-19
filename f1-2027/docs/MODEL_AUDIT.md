@@ -146,6 +146,13 @@ A second concept alongside v35: tapered sidepod nose so the rear of the car runs
 | + rear ride height 60 mm | 0.42 | 0.82 | 0.55 | -0.43 | 0.87 | 53 % |
 | + front flaps 7 / 12 degrees (rear at 45 mm) | 0.71 | 0.67 | 0.46 | -0.45 | 0.93 | 80 % |
 | + both | 0.75 | 0.66 | 0.55 | -0.43 | 1.04 | 76 % |
+| + both + outer floor edge raised to 150 mm | 0.75 | 0.70 | 0.53 | -0.41 | 1.09 | 73 % |
+| + both + taller central mouth | 0.75 | 0.76 | 0.53 | -0.48 | 1.08 | 75 % |
+| + both + edge + mouth | 0.75 | 0.72 | 0.50 | -0.48 | 1.02 | 76 % |
+
+
+A raised mouth recovers part of the floor (up to +0.11) once the front wing is sending air upwards; the same raised edge
+lost 0.21 behind a flat wing. The two forms do not add up. All of these carry far too much on the front axle.
 
 On the clean car, loading the front wing is worth +0.12 to +0.18 net; on the v35 car it was worth nothing. The rear
 wing now holds its load when the front is loaded. The floor is the part that pays (0.84 -> 0.66), and the balance is
