@@ -31,6 +31,8 @@ def run(name, regions="all", rf=25, rr=42, overrides=None, coarse=False):
         out = {"floor": {k: [round(float(x), 4) for x in v] for k, v in floor_strips.strips(name).items()},
                "body": {k: [round(float(x), 4) for x in v] for k, v in body_strips.strips(name).items()}}
         (ROOT / "results" / f"strips_{name}.json").write_text(json.dumps(out))
+        import loss_map
+        loss_map.main(name)          # where along the car the air loses its energy (results/lossmap_<name>.json)
     except Exception as e:                                  # noqa: BLE001  (a diagnostic must never lose the run)
         print("strips not written:", e)
     subprocess.run(f"rm -rf {case}/processor*/[1-5][0-9][0-9] {case}/processor*/6[0-4][0-9]", shell=True)   # keep 0 and the last step
