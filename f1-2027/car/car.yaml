@@ -95,7 +95,7 @@ cfd:
 body:
   airbox_nose: false            # true gives the airbox a long pointed nose (screening switch)
   helmet_fairing: rear          # fairing from 30 mm behind the helmet up into the airbox (rule C12.6.1 g: nothing may hide the helmet from above); adopted with v26. true = first screening shape, not legal
-  pod_stations: [[1310, 130, 80, 455], [1700, 142, 80, 545], [2050, 135, 80, 555], [2300, 115, 80, 465], [2900, 72, 80, 265], [3250, 40, 80, 170]]   # sidepod [x, half-width, z bottom, z top]: bottom at 80 mm seals the pod onto the floor (v28); the open channel under the old pod put suction on the floor's upper face
+  pod_stations: [[1310, 130, 70, 455], [1700, 142, 70, 545], [2050, 135, 70, 555], [2300, 115, 70, 465], [2900, 72, 70, 265], [3250, 40, 70, 170]]   # sidepod [x, half-width, z bottom, z top]: bottom at 70 mm overlaps the floor's top face (76-78 mm), closing the 2 mm slit left when the pods were first sealed at 80 mm (v28); no change in loads (cv52); the open channel under the old pod put suction on the floor's upper face
   pod_cover: true               # low engine deck with a boat-tailed airbox pod: lets air over the deck reach the rear wing (rear wing 0.36 -> 0.48 on the standard mesh, v31)
   tall_cover: false             # true puts the engine cover on the legal roof line (screening switch)
 floor:
