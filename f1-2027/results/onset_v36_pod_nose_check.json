@@ -5,6 +5,16 @@
   "cp_total": 0.7598345278672569,
   "cells": 3220
  },
+ "floor_mouth": {
+  "inner": {
+   "energy": 0.629,
+   "speed": 0.725
+  },
+  "outer": {
+   "energy": 0.421,
+   "speed": 0.574
+  }
+ },
  "x_edges": [
   -1.4,
   -1.2,

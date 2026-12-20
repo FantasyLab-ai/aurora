@@ -138,6 +138,17 @@ def aero_parts(car, rv):
                     [V(1100, wy, 52), V(xe, wy, 52), V(xe, wy, 78), V(1100, wy, h0)], close=True)), V(0, 9, 0)).intersect(legal)   # closes the step between the hull and the raised skin
                 fl = fl.cut(reg).fuse(skin).fuse(wall)
             fl = fl.clean()
+        if f.get("tyre_ramp"):
+            # Ramp on top of the outer floor ahead of the rear tyre [x0 from XR, x1 from XR, height at the back, y inner, y outer].  The legal
+            # volume's roof rises there from Z = 75 at XR - 600 to 175 at XR - 350.  Air meeting the ramp's upper face slows and pushes down
+            # on it, and is lifted over the tyre (the "tyre ramp" of the PERRINN study, which turned that car's sidepod lift into downforce).
+            x0, x1, hr, yi, yo = f["tyre_ramp"]
+            for sgn in (1, -1):
+                ya, yb = sorted((sgn * yi, sgn * yo))
+                ramp = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+                    [V(XR + x0, ya, 60), V(XR + x1, ya, 60), V(XR + x1, ya, hr), V(XR + x0, ya, 78)], close=True)), V(0, yb - ya, 0))
+                fl = fl.fuse(ramp.intersect(legal))
+            fl = fl.clean()
         P["floor"] = (fl, C["carbon"])
         for sgn, tag in ((1, "R"), (-1, "L")):                                     # tunnel side walls down to the reference plane
             wall_pts = [V(x, 0, z + t) for x, z in prof if x <= XR - 600] + [V(XR - 600, 0, 0), V(prof[0][0], 0, 0)]

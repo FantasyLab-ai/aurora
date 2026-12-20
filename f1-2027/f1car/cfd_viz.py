@@ -71,7 +71,13 @@ def energy(name="baseline", time=None, xs=(0.6, 1.4, 2.2, 3.0, 3.45)):
     edges = np.arange(-1.4, 4.01, 0.2)
     box = (c[:, 1] < 0.9) & (c[:, 2] < 1.1)
     along = [round(float(np.clip(cpt[box & (c[:, 0] >= a) & (c[:, 0] < b)], -1, 1).mean()), 3) for a, b in zip(edges[:-1], edges[1:])]
-    (ROOT / "results" / f"onset_{name}.json").write_text(json.dumps(dict(rear_wing=o, x_edges=[round(float(e), 1) for e in edges], energy_along=along), indent=1))
+    # air arriving at the floor's mouth: mean energy and speed in two boxes just ahead of it, below Z = 0.15 m
+    def mouth(y0, y1):
+        m = (c[:, 0] > 0.95) & (c[:, 0] < 1.15) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] < 0.15)
+        return dict(energy=round(float(np.clip(cpt[m], -0.5, 1).mean()), 3), speed=round(float(u[m, 0].mean() / U), 3)) if m.sum() else None
+    fm = dict(inner=mouth(0.0, 0.35), outer=mouth(0.35, 0.80))
+    print(f"air at the floor's mouth: inner energy {fm['inner']['energy']:.2f}, outer energy {fm['outer']['energy']:.2f}")
+    (ROOT / "results" / f"onset_{name}.json").write_text(json.dumps(dict(rear_wing=o, floor_mouth=fm, x_edges=[round(float(e), 1) for e in edges], energy_along=along), indent=1))
     return o
 
 
