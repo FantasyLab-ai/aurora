@@ -197,6 +197,23 @@ None better. The 6 degree endplate is at its optimum, the flat pod front is doin
 simple shape settings do not move the front wheel wake. One-at-a-time changes from v35 have now run out; the next
 step is a designed experiment (`tools/doe_floor.py`) that changes four factors together to find interactions.
 
+### Designed experiment on the adopted car (coarse mesh, 20 December; `tools/doe_floor.py`)
+
+Half-fraction of a two-level factorial in four factors (8 runs) plus a centre point. Effects are high minus low.
+
+| Effect on | Throat 0 -> 20 mm | Diffuser exit 180 -> 240 | Rear ride 45 -> 60 | Front flaps 2/3 -> 5/8 deg |
+|---|---|---|---|---|
+| Total | -0.03 | +0.03 | -0.04 | +0.07 |
+| Floor | +0.09 | +0.06 | -0.11 | -0.08 |
+| Front wing | 0 | 0 | +0.03 | +0.14 |
+| Rear wing | -0.06 | -0.03 | +0.02 | -0.01 |
+| Body | -0.05 | 0 | +0.02 | -0.01 |
+
+Two-factor interactions are all 0.013 or smaller, so on this car the four factors act nearly independently. The best
+corner (throat 0, exit 240, rear 45, flaps 5/8) made 1.11 against 1.02 for the adopted settings, with 61 % on the
+front axle. A raised throat helps the floor (+0.09) but costs the rear wing and body as much. Raising the rear costs
+the floor 0.11 every time. Balancing runs (g1-g3) follow.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
