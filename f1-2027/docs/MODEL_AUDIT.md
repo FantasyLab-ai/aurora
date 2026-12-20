@@ -177,6 +177,26 @@ wing now holds its load when the front is loaded. The floor is the part that pay
 far too far forward. The loss map shows the loaded wing adds almost no extra energy deficit ahead of the floor, so the
 floor's loss is the wing turning the air upwards past the floor's mouth, not dirtying it.
 
+### Front wheel wake and combinations (coarse mesh, 20 December)
+
+Air energy at the outer floor mouth now recorded for every run (`results/onset_<name>.json`; 1 = clean). Coarse
+baseline e0: total 1.02, floor 1.00, rear wing 0.46, outer mouth 0.57 (the standard mesh reads 0.35 for the same car,
+so compare coarse with coarse only).
+
+| Change | Floor | Rear wing | Total | Outer mouth |
+|---|---|---|---|---|
+| Endplate 9 deg (from 6) | 0.95 | 0.47 | 0.98 | 0.50 |
+| Endplate 11 deg | 0.95 | 0.49 | 0.99 | 0.49 |
+| Endplate 2 deg | 0.92 | 0.39 | 0.86 | 0.53 |
+| Steeper floor-board slats | 1.01 | 0.46 | 1.03 | 0.57 |
+| Mild sidepod taper | 0.93 | 0.49 | 0.89 | 0.59 |
+| Steeper slats + rear 50 mm | 0.96 | 0.47 | 1.01 | 0.56 |
+| Steeper slats + front 15 mm | 0.96 | 0.42 | 0.98 | 0.53 |
+
+None better. The 6 degree endplate is at its optimum, the flat pod front is doing real work for the floor, and the
+simple shape settings do not move the front wheel wake. One-at-a-time changes from v35 have now run out; the next
+step is a designed experiment (`tools/doe_floor.py`) that changes four factors together to find interactions.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
