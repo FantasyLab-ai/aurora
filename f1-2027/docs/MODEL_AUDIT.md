@@ -319,6 +319,20 @@ above or below. Those have been read by hand for a few parts only.
 
 What this does not cover: the floor's own bending strength, flutter of the edge, and kerb strikes.
 
+### Wheel centre-lock joint (21 Dec)
+
+`python -m f1car.joints.wheel_joint`. One M60 x 2 fastener per wheel (C10.9.1), titanium hollow axle, aluminium nut, 12 titanium drive pegs, loads are the limit wheel loads x 1.5.
+
+| Check | Front | Rear |
+|---|---|---|
+| Clamp load (1.2 x the load at which cornering opens the seat edge) | 344 kN | 372 kN |
+| Tightening torque (wheel gun taken as 4000 N m) | 2141 N m, reserve 1.87 | 2316 N m, reserve 1.73 |
+| Axle thread section / nut thread stripping | 2.46 / 2.55 | 2.27 / 2.36 |
+| Drive pegs: shear / bearing on the magnesium wheel (friction ignored, half the pegs sharing) | 2.15 / 1.42 | 2.93 / 1.94 |
+| C10.9.4 retention: 20 kN axial / 300 N m unwinding | 3.11 / 2.78 | same |
+
+Lowest reserve: peg bearing on the front wheel under braking (1.42). Not covered: thread handedness left to right, axle bending between the bearings, heat from the brake soaking into the nut, and the visual indicator of C10.9.5. The wheel gun figure and the friction value 0.08 are assumptions.
+
 ## Order of work
 
 Largest unverified loads first:

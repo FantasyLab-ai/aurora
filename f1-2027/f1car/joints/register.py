@@ -172,12 +172,13 @@ def build(car=None, regs=None):
     r_tyre = regs["assumptions"]["tyre_od_front"]["value"] / 2
     add("front brake caliper mounts", "brakes", 2, Screw("M10", 45), 2, "peak braking torque reacted at the pad radius (140 mm)", V=fx_brake * lf * r_tyre / 140, clamped=False)
     add("front brake disc bell bobbins", "brakes", 2, Screw("M6", 16), 12, "peak braking torque at the bobbin circle (95 mm radius)", V=fx_brake * lf * r_tyre / 95, clamped=False, lightest="M5")
-    seat_r = 85.0
-    f_sep = 2 * fy_corner * r_tyre / seat_r                                # clamp load at which the wheel starts to rock on its seat
-    nut = dict(joint="wheel nut", system="wheels", fasteners=4, fastener="M60 x 2 centre-lock, max 105 OD x 75 (C10.9.1)", tension_kN=round(f_sep / 1e3, 1), shear_kN=0.0,
-               reserve=1.2, torque_Nm=round(1.2 * f_sep * (0.16 * 2 + 0.58 * 58.7 * 0.08 + 0.08 * 40) / 1e3, 0),
-               basis="clamp load 1.2 x the load at which limit cornering force would rock the wheel on an 85 mm seat; friction 0.08", status="sized", ok=True, fatigue_ok=True)
-    J.append(nut)
+    from .wheel_joint import analyse as wheel_joint, PEGS      # detailed joint: f1car/joints/wheel_joint.py
+    for axle in ("front", "rear"):
+        wj = wheel_joint(axle, car, regs)
+        J.append(dict(joint=f"wheel nut, {axle}", system="wheels", fasteners=2, fastener="M60 x 2 centre-lock, max 105 OD x 75 (C10.9.1)", tension_kN=round(wj["clamp_kN"], 1), shear_kN=0.0,
+                      reserve=round(min(wj["axle_reserve"], wj["strip_reserve"], wj["gun_reserve"], wj["peg_bearing_reserve"]), 2), torque_Nm=round(wj["tightening_Nm"], 0),
+                      basis=f"detailed joint: clamp 1.2 x the load at which limit cornering x {lf} opens the seat edge; axle thread, nut stripping, {PEGS} drive pegs and the C10.9.4 retention tests checked",
+                      status="sized", ok=True, fatigue_ok=True))
     # --- aerodynamic surfaces --------------------------------------------------------------------
     add("front wing to nose pylons", "aero", 2, Screw("M6", 20), 2, f"front wing 0.71 ClA (CFD v3) at 340 km/h x {lf}", N=0.71 * q_vmax * lf / 2, V=0.07 * q_vmax * lf / 2, lightest="M5")
     from .rear_wing_mount import analyse as rw_mount            # detailed joint: f1car/joints/rear_wing_mount.py
