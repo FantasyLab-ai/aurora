@@ -335,6 +335,22 @@ What this does not cover: the floor's own bending strength, flutter of the edge,
 
 Lowest reserve: peg bearing on the front wheel under braking (1.42). Not covered: thread handedness left to right, axle bending between the bearings, heat from the brake soaking into the nut, and the visual indicator of C10.9.5. The wheel gun figure and the friction value 0.08 are assumptions.
 
+### Re-based anchor: v43 (21 Dec)
+
+Standard mesh, 1250 iterations, averaged over the last 600. The car as the rule audit left it (mirrors, 77 mm headrest, 10 mm front endplates) against v39b without those parts.
+
+| | v39b | v43 |
+|---|---|---|
+| Front wing | 0.451 | 0.448 |
+| Floor | 0.932 | 0.895 |
+| Rear wing | 0.424 | 0.409 |
+| Body | -0.371 | -0.383 |
+| Total downforce / drag | 1.026 / 0.954 | 0.957 / 0.950 |
+| Front share | 57 % | 58 % |
+| Gap to benchmark | 12.70 % | 12.98 % |
+
+The difference (0.07) is about the size of the run-to-run scatter of these averages (standard deviation of the samples 0.09 to 0.11), so it cannot be pinned on any one part; the quick-mesh checks of the same parts showed no loss. v43 is adopted as the anchor because it is the car as defined.
+
 ## Order of work
 
 Largest unverified loads first:
