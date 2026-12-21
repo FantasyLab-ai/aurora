@@ -254,7 +254,7 @@ def aero_parts(car, rv):
         pod = loft([(XC + 20, 125, 600, 955), (XC + 300, 118, 600, 948), (XC + 650, 70, 560, 860), (XC + 1000, 12, 520, 770)], p=2.2)
         cover = deck.fuse(pod).clean()
     P["engine_cover"] = (cover, C["body"])
-    lower = loft([(XC + 20, 290, 76, 430), (XC + 700, 230, 76, 330), (XR - 500, 170, 76, 260), (XR - 60, 110, 150, 300)], p=4.0)
+    lower = loft([(XC + 20, 290, 69, 430), (XC + 700, 230, 69, 330), (XR - 500, 170, 69, 260), (XR - 60, 110, 150, 300)], p=4.0)      # bottom sunk 7 mm into the 10 mm floor skin so that body and floor meet in one curve (C3.12.2 b)
     P["lower_engine_cover"] = (lower, C["carbon"])
     return P
 
