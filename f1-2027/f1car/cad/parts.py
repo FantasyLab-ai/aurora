@@ -95,6 +95,12 @@ def aero_parts(car, rv):
             P[f"{which}_wing_element_{i + 1}"] = (s, C["accent"] if i else C["carbon"])
     epl = car["wings"]["front"].get("endplate_line")     # optional [[x0, y0], [x1, y1]]: an angled endplate (outwash when y1 > y0)
     ep = prism_xy([(epl[0][0], epl[0][1]), (epl[1][0], epl[1][1]), (epl[1][0], epl[1][1] + 8), (epl[0][0], epl[0][1] + 8)], 70, 380) if epl else box((-1060, 668, 70), (-380, 678, 380))
+    for (x0, y0), (x1, y1), zt in car["wings"]["front"].get("endplate_vanes", ()):   # extra upright vanes inside the endplate volume (C3.10 endplate body):
+        ep = ep.fuse(prism_xy([(x0, y0), (x1, y1), (x1, y1 + 6), (x0, y0 + 6)], 76, zt))  # turning vanes that throw the front-wheel wake outboard
+    fp = car["wings"]["front"].get("footplate")       # [x0, x1, y_in, thickness]: a horizontal footplate at the endplate's foot, whose
+    if fp:                                            # outboard edge sheds a vortex along the tyre's inner face (C3.10 endplate body)
+        fx0, fx1, fyi, ft = fp
+        ep = ep.fuse(box((fx0, fyi, 76), (fx1, 680, 76 + ft)))
     ep = ep.intersect(rv["RV-FWEP-BODY"])
     P["front_wing_endplate_R"], P["front_wing_endplate_L"] = (ep, C["carbon"]), (mirror(ep), C["carbon"])
     rep = box((XR + 150, 561, 250), (XR + 750, 573, 880)).intersect(rv["RV-RWEP-BODY"])
