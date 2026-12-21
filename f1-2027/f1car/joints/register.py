@@ -180,8 +180,14 @@ def build(car=None, regs=None):
     J.append(nut)
     # --- aerodynamic surfaces --------------------------------------------------------------------
     add("front wing to nose pylons", "aero", 2, Screw("M6", 20), 2, f"front wing 0.71 ClA (CFD v3) at 340 km/h x {lf}", N=0.71 * q_vmax * lf / 2, V=0.07 * q_vmax * lf / 2, lightest="M5")
-    add("rear wing pylons to rear impact structure", "aero", 2, Screw("M6", 25), [(0, -40), (0, 0), (0, 40)],
-        f"rear wing target 0.6 ClA / 0.1 CdA at 340 km/h x {lf}; drag acts 450 mm above the joint", N=0.6 * q_vmax * lf / 2, V=0.1 * q_vmax * lf / 2, M=0.1 * q_vmax * lf / 2 * 450, lightest="M5")
+    from .rear_wing_mount import analyse as rw_mount            # detailed joint: f1car/joints/rear_wing_mount.py
+    rw, rws, _ = rw_mount()
+    wt, ws = max(c[1] for c in rw["cases"]), max(c[2] for c in rw["cases"])
+    J.append(dict(joint="rear wing pylons to rear impact structure", system="aero", fasteners=8, fastener=f"{rws.size} x {rws.length:.0f} cl. {rws.cls}",
+                  tension_kN=round(wt / 1e3, 1), shear_kN=round(ws / 1e3, 1), reserve=round(min(min(c[3] for c in rw["cases"]), min(c[4] for c in rw["cases"])), 2),
+                  torque_Nm=round(rw["torque_Nm"], 1), **rw["fatigue"], mass_g=round(rws.mass_g * 8, 1), steel_mass_g=round(Screw(rws.size, rws.length).mass_g * 8, 1),
+                  basis="detailed joint: wing at its clean-air capability (0.81 / 0.15) at 340 km/h x 1.5, any one screw missing; also insert pull-out and laminate crush under the washer",
+                  status="sized", ok=True, fatigue_ok=rw["fatigue"]["fatigue_reserve"] >= 1.5))
     add("floor to survival cell and stays", "aero", 1, Screw("M5", 16), 16, f"floor target 2.5 ClA at 340 km/h x {lf} (design target: CFD shows the present floor makes none)", N=2.5 * q_vmax * lf)
     add("plank to floor", "aero", 1, Screw("M6", 16), 10, "ground strike: 5 kN vertical with friction 0.4 dragging the plank aft (assumed load)", V=5e3 * 0.4, clamped=False, lightest="M5")
     # --- rear brakes, driveline ---------------------------------------------------------------------
