@@ -188,7 +188,13 @@ def build(car=None, regs=None):
                   torque_Nm=round(rw["torque_Nm"], 1), **rw["fatigue"], mass_g=round(rws.mass_g * 8, 1), steel_mass_g=round(Screw(rws.size, rws.length).mass_g * 8, 1),
                   basis="detailed joint: wing at its clean-air capability (0.81 / 0.15) at 340 km/h x 1.5, any one screw missing; also insert pull-out and laminate crush under the washer",
                   status="sized", ok=True, fatigue_ok=rw["fatigue"]["fatigue_reserve"] >= 1.5))
-    add("floor to survival cell and stays", "aero", 1, Screw("M5", 16), 16, f"floor target 2.5 ClA at 340 km/h x {lf} (design target: CFD shows the present floor makes none)", N=2.5 * q_vmax * lf)
+    from .floor_mounts import select as floor_mount            # detailed joint: f1car/joints/floor_mounts.py
+    fm = floor_mount(verbose=False); fs = fm["screw"]
+    J.append(dict(joint="floor to survival cell and stays", system="aero", fasteners=fm["fasteners"], fastener=f"{fs.size} x {fs.length:.0f} cl. {fs.cls}",
+                  tension_kN=round(fm["max_tension_N"] / 1e3, 2), shear_kN=0.0, reserve=round(min(fm["reserve"], fm["separation"], fm["pull_through_reserve"]), 2),
+                  torque_Nm=round(fs.tightening_torque() / 1e3, 1), **fm["fatigue"], mass_g=round(fs.mass_g * fm["fasteners"], 1), steel_mass_g=round(Screw(fs.size, fs.length).mass_g * fm["fasteners"], 1),
+                  basis=f"detailed joint: measured load distribution along the floor scaled to 2.5 ClA at 340 km/h x {lf}; two screw rows and three 5 mm stays per side; most loaded screw, pull-through and edge deflection checked",
+                  status="sized", ok=True, fatigue_ok=fm["fatigue"]["fatigue_reserve"] >= 1.5))
     add("plank to floor", "aero", 1, Screw("M6", 16), 10, "ground strike: 5 kN vertical with friction 0.4 dragging the plank aft (assumed load)", V=5e3 * 0.4, clamped=False, lightest="M5")
     # --- rear brakes, driveline ---------------------------------------------------------------------
     rc = load_cases(veh, "rear")
