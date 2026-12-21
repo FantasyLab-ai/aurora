@@ -94,7 +94,7 @@ def aero_parts(car, rv):
         for i, s in enumerate(wing_solids(car, which)):
             P[f"{which}_wing_element_{i + 1}"] = (s, C["accent"] if i else C["carbon"])
     epl = car["wings"]["front"].get("endplate_line")     # optional [[x0, y0], [x1, y1]]: an angled endplate (outwash when y1 > y0)
-    ep = prism_xy([(epl[0][0], epl[0][1]), (epl[1][0], epl[1][1]), (epl[1][0], epl[1][1] + 8), (epl[0][0], epl[0][1] + 8)], 70, 380) if epl else box((-1060, 668, 70), (-380, 678, 380))
+    ep = prism_xy([(epl[0][0], epl[0][1]), (epl[1][0], epl[1][1]), (epl[1][0], epl[1][1] + 10), (epl[0][0], epl[0][1] + 10)], 70, 380) if epl else box((-1060, 668, 70), (-380, 678, 380))   # 10 mm thick: C3.10.6 f (it was 8 mm until 21 Dec)
     for (x0, y0), (x1, y1), zt in car["wings"]["front"].get("endplate_vanes", ()):   # extra upright vanes inside the endplate volume (C3.10 endplate body):
         ep = ep.fuse(prism_xy([(x0, y0), (x1, y1), (x1, y1 + 6), (x0, y0 + 6)], 76, zt))  # turning vanes that throw the front-wheel wake outboard
     fp = car["wings"]["front"].get("footplate")       # [x0, x1, y_in, thickness]: a horizontal footplate at the endplate's foot, whose

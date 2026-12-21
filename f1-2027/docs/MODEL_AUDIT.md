@@ -286,11 +286,18 @@ above or below. Those have been read by hand for a few parts only.
 | C3.8.1 b (sidepod) | No convex radius under 50 mm | 87 mm at the widest station; 44 and 24 mm over the last 0.5 m where the pod tapers into the engine cover; the pod's front face is a flat cap with a sharp edge (there is no cooling inlet) | partly: tail and front face do not comply |
 | C3.8.2 d, e (engine cover) | Convex radius at least 75 mm, concave at least 50 mm | The airbox pod meets the low deck in a sharp inside corner; needs a 50 mm blend | does not comply in detail |
 | C3.9.2 (tailpipe) | Exit at XR + 390 to 400, bore 90-130 mm, wall within 3 mm of the bore, last 150 mm straight at 0-2.5 degrees tail up | Was 88 mm bore, 4 mm wall, exit at XR + 380: three small breaches. Redrawn: 92 mm bore, 2.5 mm wall, exit at XR + 395, 1.5 degrees | found 18 Dec; fixed (not in the CFD model) |
-| C3.7.5 (mirrors), C3.7.6 (driver cooling) | Mirrors with their stays are part of the front bodywork | Absent | absent |
+| C3.7.6 (driver cooling) | Optional duct | Not fitted | n/a |
 | C3.7.1-3 (nose, chassis) | Tangent-continuous surfaces with minimum radii; must cover FIA reference surfaces | Smooth lofts; radii not measured; reference surfaces not public | unverified |
 | C3.6 (plank) | 10 mm plank with its upper face at Z = 0, to the FIA plank outline; three 34 mm holes; skids | Plank is built from the published outline, 10 mm thick below Z = 0, and is in the CFD model. Holes and skids not drawn (no aerodynamic effect) | complies in outline; holes and skids absent |
 | C3.14-C3.15 (wheel bodywork) | Brake drum to an FIA-supplied surface; scoop (brake cooling inlet) and rear lip must be fitted; deflectors optional | Each wheel is a tyre on a closed rim cylinder, which stands in for the drum. No scoops, lips or deflectors. Drum surface is not public | absent: scoops and lips. Drum cannot be checked |
-| C3.10-C3.13 details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
+| C3.10.6 f (front wing endplate) | At least 10 mm thick where visible from the side | Was 8 mm since first drawn: a breach. Now 10 mm | found 21 Dec; fixed |
+| C3.10.3, C3.10.4 (front wing footplates) | Outboard and inboard footplates are part of the endplate assembly | Absent. Their volumes are FIA CAD files, not public. A footplate inside the endplate body volume was screened (no gain) | absent |
+| C3.10.7 (front wing pylons) | Pylons inside RV-FW-PYLON, section area up to 6000 mm2, up to 35 mm thick | Absent: the wing is not connected to the nose in the model. The volume is not public | absent |
+| C3.10.1 b, c, k (front wing profiles) | Up to three elements, gaps 5-15 mm | Three elements, 14 mm gaps | complies |
+| C3.11.4 (rear wing pylon) | Section area in any horizontal plane up to 5000 mm2, under 25 mm thick | 12 mm thick; largest section 4970 mm2 per pylon. Complies if the limit is per side, as bodywork is defined for one side and mirrored; it would not if it meant both pylons together | complies on my reading |
+| C3.7.5 (mirrors) | Mirror each side | Body added inside its legal volume with a plate for the inner stay (stay volumes not public); coarse check a2 | added 21 Dec |
+| C12.6.1 (headrest depth) | Padding 75-90 mm thick | Deepened from 55 to 77 mm; coarse check a1 | fixed 21 Dec |
+| C3.12-C3.13 assembly details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
 
 ## Order of work
 
