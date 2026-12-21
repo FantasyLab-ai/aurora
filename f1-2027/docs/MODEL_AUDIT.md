@@ -223,7 +223,7 @@ rear wing 0.07 and the floor 0.06.
 
 Floor follow-up: carrying the flat throat to X = 2200 with the diffuser starting there gave 1.10 on the coarse mesh,
 but about half of that came from a slit it opened under the lower engine cover (air leaking into the diffuser). With
-the slit sealed: 1.06 against 1.03 for the adopted car. Going to the standard mesh as v40. A seal-free version of
+the slit sealed: 1.06 against 1.03 for the adopted car. On the standard mesh (v40, 650 iterations) it lost: total 1.09 against 1.17 for v39b at the same stage, the floor 0.90 against 0.97. Not adopted. The coarse mesh's +0.03 was within its noise. A seal-free version of
 v39 diverged on the standard mesh at the slit.
 
 Adopted 21 December: v39b, front flaps 4 / 5.5 degrees (from 2 / 3). Standard mesh, settled: total 0.95 -> 1.03,
