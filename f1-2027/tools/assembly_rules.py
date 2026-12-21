@@ -1,4 +1,6 @@
-"""Final-assembly rules that can be measured on our own geometry (C3.12.2).
+"""(Takes about 15 minutes: the visibility test probes the solids point by point.)
+
+Final-assembly rules that can be measured on our own geometry (C3.12.2).
 
   b. the intersection of the upper bodywork with the floor must be a single curve (per side)
   d. no part of the engine cover may be visible from below
@@ -43,14 +45,13 @@ def main():
                 if not hidden:
                     seen += 1; where.append((round(x), round(y)))
         xs = sorted({w[0] for w in where})
-        out.append((f"C3.12.2 d  {name.replace('_R', '').replace('_', ' ')} hidden from below", f"{seen} of {cols} columns exposed" + (f", X {xs[0]}..{xs[-1]}" if xs else ""), seen == 0))
+        note = "" if "engine_cover" in name else " (information: the rule names the engine cover only)"
+        out.append((f"C3.12.2 d  {name.replace('_R', '').replace('_', ' ')} hidden from below", f"{seen} of {cols} columns exposed" + (f", X {xs[0]}..{xs[-1]}" if xs else "") + note, seen == 0 or bool(note)))
 
     # b. one intersection curve per side between upper bodywork and floor
     floor = P["floor"]
     half = cq.Workplane("XY").box(6000, 2000, 2000, centered=(False, False, False)).translate((-1000, 0.5, -500)).val()
-    upper = P[UPPER[0]]
-    for k in UPPER[1:]:
-        upper = upper.fuse(P[k])
+    upper = P[UPPER[0]].fuse(P[UPPER[1]])              # the upper engine cover does not reach the floor
     common = upper.intersect(floor).intersect(half)
     n = len(common.Solids())
     out.append(("C3.12.2 b  upper bodywork meets the floor in one region per side", f"{n} separate regions (volume {common.Volume() / 1e3:.0f} cm3)", n == 1))
