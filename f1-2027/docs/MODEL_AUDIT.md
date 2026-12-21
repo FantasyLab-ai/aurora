@@ -214,6 +214,21 @@ corner (throat 0, exit 240, rear 45, flaps 5/8) made 1.11 against 1.02 for the a
 front axle. A raised throat helps the floor (+0.09) but costs the rear wing and body as much. Raising the rear costs
 the floor 0.11 every time. Balancing runs (g1-g3) follow.
 
+### Second designed experiment, around the lead (coarse mesh, 21 December)
+
+Factors: A front flap angle at the centre 30 / 60 % of the tip; B floor-board slats adopted / steeper; C throat 0 / 10 mm;
+D front ride 20 / 25 mm. Effects on total: A -0.03, B -0.03, C -0.05, D -0.11; interactions up to 0.035. Every factor
+is best at its current setting, so the adopted car sits at the optimum of these four. Front ride at 25 mm costs the
+rear wing 0.07 and the floor 0.06.
+
+Floor follow-up: carrying the flat throat to X = 2200 with the diffuser starting there gave 1.10 on the coarse mesh,
+but about half of that came from a slit it opened under the lower engine cover (air leaking into the diffuser). With
+the slit sealed: 1.06 against 1.03 for the adopted car. Going to the standard mesh as v40. A seal-free version of
+v39 diverged on the standard mesh at the slit.
+
+Adopted 21 December: v39b, front flaps 4 / 5.5 degrees (from 2 / 3). Standard mesh, settled: total 0.95 -> 1.03,
+drag 0.96 -> 0.95, front share 54 -> 57 %. Gap 12.88 -> 12.70 %.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
