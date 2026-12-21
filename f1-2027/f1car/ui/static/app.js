@@ -254,7 +254,7 @@ function drawLive() {
 
 // ---------------------------------------------------------------- 3D car
 V.car = async el => {
-  el.innerHTML = `<h1>3D car</h1><p class="sub">Every part in the CAD model, straight from the same geometry the CFD and the mass budget use. Drag to orbit, scroll to zoom, click a part for its details.</p><div id="view3d"><p class="muted pad" id="v3msg">Loading the model…</p></div>`;
+  el.innerHTML = `<h1>3D car</h1><p class="sub">Every part in the CAD model, straight from the same geometry the CFD and the mass budget use. Drag to orbit, scroll or pinch to zoom, click or tap a part for its details.</p><div id="view3d"><p class="muted pad" id="v3msg">Loading the model…</p></div>`;
   const host = $("#view3d");
   if (!S.vendor) return ($("#v3msg").innerHTML = "The 3D library is not installed. Run <code>tools/fetch_ui_vendor.sh</code> once, then reload.");
   if (!S.mesh) return ($("#v3msg").innerHTML = "No 3D model yet. Use Run → Rebuild 3D model, then come back.");
@@ -264,7 +264,8 @@ V.car = async el => {
   const P = new Float32Array(buf, 0, meta.vertices * 3), I = new Uint32Array(buf, meta.vertices * 12, meta.indices);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, host.clientWidth / host.clientHeight, 50, 60000);
   const rnd = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  rnd.setPixelRatio(devicePixelRatio); rnd.setSize(host.clientWidth, host.clientHeight); host.replaceChildren(rnd.domElement);
+  const size = () => { const w = host.clientWidth; return innerWidth <= 760 ? [w, Math.round(Math.min(w * 0.82, innerHeight * 0.55))] : [w, host.clientHeight]; };   // phone: the picture gets its own block, controls sit below it
+  rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.setSize(...size()); host.replaceChildren(rnd.domElement); cam.aspect = size()[0] / size()[1]; cam.updateProjectionMatrix();
   scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 1.5));
   const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-3000, 6000, 4000); scene.add(sun);
   const fill = new THREE.DirectionalLight(0x9fc4ff, 0.8); fill.position.set(4000, 2000, -5000); scene.add(fill);
@@ -279,7 +280,7 @@ V.car = async el => {
     m.userData = p; (groups[p.group] ??= new THREE.Group()).add(m); meshes.push(m);
   }
   Object.values(groups).forEach(g => scene.add(g));
-  cam.position.set(-5200, 2900, 5600);
+  { const k = Math.max(1, 1.3 / cam.aspect); cam.position.set(1500 - 6700 * k, 350 + 2550 * k, 5600 * k); }      // narrow screen: stand further back so the whole car fits
   const ctl = new OrbitControls(cam, rnd.domElement); ctl.target.set(1500, 350, 0); ctl.enableDamping = true; ctl.update();
   const hud = document.createElement("div"); hud.className = "hud";
   hud.innerHTML = `<div class="card"><b>Systems</b>${Object.keys(groups).map(g => `<label><input type="checkbox" data-g="${g}" checked> ${g} <span class="muted" style="margin-left:auto">${groups[g].children.length}</span></label>`).join("")}</div>
@@ -303,7 +304,7 @@ V.car = async el => {
     if (picked) { picked.material.emissive.set(0x1f5fae); const p = picked.userData, row = S.bom.find(b => b.part === p.name);
       info.innerHTML = `<b>${esc(p.name.replace(/_/g, " "))}</b><div class="muted">${esc(p.group)}</div><table style="margin-top:6px"><tr><td class="muted">Size</td><td class="num">${p.size.join(" × ")} mm</td></tr><tr><td class="muted">Volume</td><td class="num">${p.volume_cm3.toLocaleString()} cm³</td></tr>${row ? `<tr><td class="muted">Material</td><td class="num">${esc(row.material)}</td></tr><tr><td class="muted">Mass</td><td class="num">${f(row.mass_kg, 3)} kg</td></tr>` : ""}</table>`; }
   };
-  const fit = () => { if (!host.isConnected) return; cam.aspect = host.clientWidth / host.clientHeight; cam.updateProjectionMatrix(); rnd.setSize(host.clientWidth, host.clientHeight); };
+  const fit = () => { if (!host.isConnected) return; const [w, h] = size(); cam.aspect = w / h; cam.updateProjectionMatrix(); rnd.setSize(w, h); };
   addEventListener("resize", fit);
   (function tick() { if (!host.isConnected) { rnd.dispose(); removeEventListener("resize", fit); return; } ctl.update(); rnd.render(scene, cam); requestAnimationFrame(tick); })();
 };
