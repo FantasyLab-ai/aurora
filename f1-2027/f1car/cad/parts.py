@@ -263,7 +263,8 @@ def chassis_parts(car, rv):
     d = car["datums"]
     XC, XA, XPU = d["XC"], d["XA"], d["XPU"]
     P = {}
-    nose = loft([(-1285, 45, 140, 185), (-1000, 85, 150, 262), (-600, 120, 175, 345), (XA, 150, 205, 430)], p=2.6)
+    ns = car.get("body", {}).get("nose_stations") or [(-1285, 45, 140, 185), (-1000, 85, 150, 262), (-600, 120, 175, 345), (XA, 150, 205, 430)]
+    nose = loft([tuple(x) for x in ns], p=2.6)     # [x, half-width, z bottom, z top]; a raised bottom leaves more room for air to reach the floor
     P["nose_and_front_impact_structure"] = (nose, C["body"])
     tub = loft([(XA, 150, 205, 430), (300, 195, 205, 520), (XC - 880, 255, 200, 600), (XC - 860, 300, 76, 630),
                 (XC - 400, 370, 76, 640), (XC, 380, 76, 660), (XPU, 300, 76, 600)], p=3.2)
