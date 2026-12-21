@@ -229,6 +229,20 @@ v39 diverged on the standard mesh at the slit.
 Adopted 21 December: v39b, front flaps 4 / 5.5 degrees (from 2 / 3). Standard mesh, settled: total 0.95 -> 1.03,
 drag 0.96 -> 0.95, front share 54 -> 57 %. Gap 12.88 -> 12.70 %.
 
+### Third designed experiment, rear end (coarse mesh, 21 December)
+
+| Effect on | Diffuser fences off | Diffuser side wall off | Rear flap 27.5 -> 25 deg | Rear ride 45 -> 50 mm |
+|---|---|---|---|---|
+| Total | -0.07 | -0.04 | -0.02 | -0.05 |
+| Floor | -0.07 | -0.04 | +0.00 | -0.04 |
+| Rear wing | +0.01 | +0.02 | -0.03 | -0.01 |
+| Front share | +1.8 pts | +0.4 pts | +2.0 pts | +4.6 pts |
+
+Every change is worse than the adopted settings; none moves the balance rearwards without losing more load. After three
+designed experiments the adopted car (v39b) is at the optimum of every setting the car definition exposes: throat,
+diffuser exit, rear ride, front and rear flap angles, flap loading across the span, slats, front ride, fences and side
+wall. Further gains need new shapes, not new settings. First of those: a sidepod undercut (u1, u2).
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
