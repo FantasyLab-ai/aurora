@@ -82,11 +82,29 @@ def superellipse(x, half_w, z0, z1, p=3.0, n=36, y0=0.0):
     return cq.Wire.makePolygon(pts, close=True)
 
 
+SMOOTH = False      # set from car["body"]["smooth"]: bodies drawn through their stations as smooth curves, not straight segments
+
+
+def resample(stations, extra=None, step=60.0):
+    """Stations [x, half-width, z0, z1] (and optional per-station values) interpolated every `step` mm with a
+    shape-preserving cubic: no overshoot past the given stations, so a body that was inside its legal volume stays there."""
+    from scipy.interpolate import PchipInterpolator
+    import numpy as np
+    a = np.array([list(s) + ([e] if extra is not None else []) for s, e in zip(stations, extra if extra is not None else stations)], float)
+    xs = np.unique(np.concatenate([np.linspace(a[0, 0], a[-1, 0], max(int((a[-1, 0] - a[0, 0]) / step), 2) + 1), a[:, 0]]))
+    out = PchipInterpolator(a[:, 0], a[:, 1:])(xs)
+    return [(x, *row) for x, row in zip(xs, out)]
+
+
 def loft(stations, **kw):
+    if SMOOTH and len(stations) > 2:
+        return cq.Solid.makeLoft([superellipse(*s, n=72, **kw) for s in resample(stations)], True)
     return cq.Solid.makeLoft([superellipse(*s, **kw) for s in stations], True)
 
 
 def aero_parts(car, rv):
+    global SMOOTH
+    SMOOTH = bool(car.get("body", {}).get("smooth"))
     d = car["datums"]
     XC, XR, XA = d["XC"], d["XR"], d["XA"]
     P = {}
@@ -241,7 +259,8 @@ def aero_parts(car, rv):
     st = car.get("body", {}).get("pod_stations") or st      # screening: [x, half-width, z bottom, z top] stations
     yoff = car.get("body", {}).get("pod_yoff") or yoff      # and the lateral centre of each station
     for sgn, tag in ((1, "R"), (-1, "L")):
-        sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo) for (x, hw_, z0, z1), yo in zip(st, yoff)], True)
+        rs = [(r[:4], r[4]) for r in resample(st, yoff)] if SMOOTH else list(zip(st, yoff))
+        sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo, n=72 if SMOOTH else 36) for (x, hw_, z0, z1), yo in rs], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
     # slim, low tail. A taller cover on the legal roof line (18.6 deg) fed the rear wing better behind the body alone
     # (0.21 -> 0.32) but the full car lost 0.14 with it (CFD v17 against v9), so it was not adopted.
@@ -260,6 +279,8 @@ def aero_parts(car, rv):
 
 
 def chassis_parts(car, rv):
+    global SMOOTH
+    SMOOTH = bool(car.get("body", {}).get("smooth"))
     d = car["datums"]
     XC, XA, XPU = d["XC"], d["XA"], d["XPU"]
     P = {}
