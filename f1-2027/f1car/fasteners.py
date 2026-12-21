@@ -18,7 +18,10 @@ ISO4762 = {
     "M16": (2.00, 24.0, 16.0, 14.0, 17.5),
 }
 #                 Rm [MPa]  Rp0.2 [MPa]   (ISO 898-1 nominal)
-PROPERTY_CLASS = {"8.8": (800, 640), "10.9": (1000, 900), "12.9": (1200, 1080)}
+PROPERTY_CLASS = {"8.8": (800, 640), "10.9": (1000, 900), "12.9": (1200, 1080),
+                  "Ti-6Al-4V": (1100, 1000)}       # aerospace titanium screw, solution treated and aged (typical minimum values)
+#            density [g/mm3]  Young's modulus [MPa]  thread fatigue limit, stress amplitude [MPa]  highest service temperature [C]
+MATERIAL = {"steel": (7.85e-3, 205e3, 55.0, 300), "Ti-6Al-4V": (4.43e-3, 114e3, 35.0, 300)}
 
 
 @dataclass(frozen=True)
@@ -51,9 +54,16 @@ class Screw:
     def Rp(self): return PROPERTY_CLASS[self.cls][1]
 
     @property
+    def material(self): return "Ti-6Al-4V" if self.cls == "Ti-6Al-4V" else "steel"
+    @property
+    def E(self): return MATERIAL[self.material][1]
+    @property
+    def fatigue_limit(self): return MATERIAL[self.material][2]
+
+    @property
     def mass_g(self):
-        """Steel screw: shank plus head."""
-        return 7.85e-3 * (math.pi / 4 * self.d**2 * self.length + math.pi / 4 * self.head_dia**2 * self.head_h * 0.85)
+        """Shank plus head, in the screw's own material."""
+        return MATERIAL[self.material][0] * (math.pi / 4 * self.d**2 * self.length + math.pi / 4 * self.head_dia**2 * self.head_h * 0.85)
 
     def tensile_capacity(self): return self.Rm * self.As                     # [N]
     def shear_capacity(self): return 0.6 * self.Rm * self.As                 # threads in the shear plane

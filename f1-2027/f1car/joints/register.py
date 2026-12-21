@@ -48,6 +48,8 @@ PARENT = {"steel": (210e3, 1000), "titanium": (114e3, 950), "aluminium": (72e3, 
 SYSTEM_PARENT = {"chassis": "cfrp_insert", "safety": "cfrp_insert", "aero": "cfrp_insert", "bodywork": "cfrp_insert", "fuel": "cfrp_insert",
                  "power unit": "aluminium", "driveline": "titanium", "suspension": "titanium", "steering": "aluminium", "brakes": "titanium",
                  "cooling": "aluminium", "electrical": "aluminium", "controls": "aluminium", "wheels": "steel"}
+HOT_OR_FIXED = {"power unit", "brakes", "wheels"}      # systems kept in steel: hot, or highly loaded rotating parts
+STEEL_ONLY = ("tether", "harness", "exhaust", "turbo", "impact structure", "halo", "ICE to")   # regulation or temperature keeps these in steel
 FATIGUE_LIMIT = 55.0                          # MPa stress amplitude, class 12.9 thread rolled before heat treatment
 
 
@@ -56,7 +58,7 @@ def detail(screw, tension_N, parent, grip=None):
     stiffnesses, load factor, bolt stress amplitude, residual clamp and thread engagement."""
     e_c, rm_p = PARENT[parent]
     grip = grip or max(2.5 * screw.d, screw.length - 1.2 * screw.d)
-    kb = 205e3 * screw.As / grip                                           # bolt, N/mm
+    kb = screw.E * screw.As / grip                                           # bolt, N/mm
     d_eq = screw.head_dia + 0.3 * grip                                      # clamped frustum as an equivalent cylinder
     kc = e_c * math.pi / 4 * (d_eq**2 - screw.clearance**2) / grip
     phi = kb / (kb + kc)
@@ -65,7 +67,7 @@ def detail(screw, tension_N, parent, grip=None):
     clamp = pre - (1 - phi) * tension_N
     engage = screw.tensile_capacity() / (0.6 * rm_p * math.pi * screw.d * 0.75)   # thread as strong as the screw
     return dict(grip_mm=round(grip, 1), load_factor=round(phi, 3), stress_amplitude_MPa=round(amp, 1),
-                fatigue_reserve=round(min(FATIGUE_LIMIT / amp, 99), 2) if amp > 0.01 else 99.0,
+                fatigue_reserve=round(min(screw.fatigue_limit / amp, 99), 2) if amp > 0.01 else 99.0,
                 residual_clamp_kN=round(clamp / 1e3, 1), engagement_mm=round(engage, 1), engagement_over_d=round(engage / screw.d, 2), parent=parent)
 
 
@@ -85,20 +87,36 @@ def build(car=None, regs=None):
     SIZES = ["M4", "M5", "M6", "M8", "M10", "M12", "M14", "M16"]
 
     def add(name, system, qty_joints, screw, pattern, basis, status="sized", lightest=None, single_event=False, grip=None, **loads):
-        """lightest="M5": replace `screw` by the smallest size from M5 upwards that keeps a reserve of 2.
+        """lightest="M5": replace `screw` by the smallest size from M5 upwards that keeps a static reserve of 2 and, for a
+        clamped joint loaded every lap, a thread fatigue reserve of 1.5.
         single_event: a regulation test or crash load, applied once - thread fatigue is not assessed."""
         if lightest:
             for size in SIZES[SIZES.index(lightest):]:
                 cand = Screw(size, screw.length, screw.cls)
                 rr = group(cand, pattern, **loads)
-                if min(rr["rf_combined"], rr["rf_separation"]) >= 2.0:
+                fat = single_event or not loads.get("clamped", True) or \
+                    detail(cand, rr["tension_kN"] * 1e3, SYSTEM_PARENT.get(system, "aluminium"), grip)["fatigue_reserve"] >= 1.5
+                if min(rr["rf_combined"], rr["rf_separation"]) >= 2.0 and fat:      # static reserve 2 AND thread fatigue reserve 1.5
                     break
             if cand.size != screw.size:
                 basis += f" (downsized from {screw.size}: lightest size with reserve 2)" if SIZES.index(cand.size) < SIZES.index(screw.size) else f" (upsized from {screw.size} for reserve 2)"
             screw = cand
+        # Titanium where it is safe to: same size in Ti-6Al-4V if the joint keeps a reserve of 2 and its thread fatigue reserve, the part is
+        # not hot (engine internals, turbocharger, exhaust, brakes) and its capacity is not set by a regulation (studs, tethers, harness).
+        steel_mass = screw.mass_g
+        if (system not in HOT_OR_FIXED and not any(k in name for k in STEEL_ONLY) and not loads.get("capacity_N") and screw.cls == "12.9"):
+            ti = Screw(screw.size, screw.length, "Ti-6Al-4V")
+            rt = group(ti, pattern, **loads)
+            dti = detail(ti, rt["tension_kN"] * 1e3, SYSTEM_PARENT.get(system, "aluminium"), grip)
+            fat = single_event or not loads.get("clamped", True) or dti["fatigue_reserve"] >= 1.0
+            fat = fat and (single_event or not loads.get("clamped", True) or dti["fatigue_reserve"] >= 1.5)
+            if min(rt["rf_combined"], rt["rf_separation"]) >= 2.0 and fat:
+                screw = ti
+                basis += " (titanium: reserve 2 or more kept)"
         r = group(screw, pattern, **loads)
         rf = min(r["rf_combined"], r["rf_separation"])
         dt = detail(screw, r["tension_kN"] * 1e3, SYSTEM_PARENT.get(system, "aluminium"), grip)
+        dt["steel_mass_g"] = round(steel_mass * r["n"] * qty_joints, 1)
         clamped = loads.get("clamped", True) and not loads.get("capacity_N")
         if single_event:
             dt["fatigue_reserve"] = "single event"
@@ -235,7 +253,8 @@ def main():
     for j in sized:
         print(f"{j['joint'][:43]:<44}{j['fasteners']:>4}  {j['fastener'][:25]:<26}{j['tension_kN']:>6}{j['shear_kN']:>6}{j['reserve']:>6}{j.get('load_factor', ''):>6}{j.get('stress_amplitude_MPa', ''):>6}"
               f"{str(j.get('fatigue_reserve', ''))[:6]:>7}{j.get('engagement_over_d', ''):>6}  {'PASS' if j['ok'] and j.get('fatigue_ok', True) else 'FAIL'}")
-    print(f"\nsized fasteners weigh {sum(j.get('mass_g', 0) for j in sized) / 1e3:.2f} kg in total")
+    print(f"\nsized fasteners weigh {sum(j.get('mass_g', 0) for j in sized) / 1e3:.2f} kg in total "
+          f"({sum(j.get('steel_mass_g', j.get('mass_g', 0)) for j in sized) / 1e3:.2f} kg if all were steel; {sum(1 for j in sized if 'Ti-6Al-4V' in j['fastener'])} joints in titanium)")
     ns, ni = sum(j["fasteners"] for j in sized), sum(j["fasteners"] for j in J if j["status"] == "identified")
     over = [j["joint"] for j in sized if isinstance(j["reserve"], (int, float)) and j["reserve"] > 5]
     print(f"\n{len(over)} joints have a reserve above 5 and are candidates for a lighter fastener")
