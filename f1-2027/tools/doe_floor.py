@@ -19,6 +19,8 @@ XR, X0, X1 = 3400.0, 2200.0, 3695.0
 
 
 def rear(zt, ze):
+    # NOTE: re-basing the parabola at X = 2200 lowers the roof near X = 3.15 m to a few mm under the lower engine cover; the
+    # standard mesh resolves that slit and the solve diverges (v39). Fine on the coarse mesh; do not take these floors to the standard mesh as they are.
     return [[round(x - XR), round(zt + (ze - zt) * ((x - X0) / (X1 - X0)) ** 2, 1)] for x in (2300, 2400, 2600, 2800, 2950, 3100, 3250, 3400, 3550, 3695)]
 
 
