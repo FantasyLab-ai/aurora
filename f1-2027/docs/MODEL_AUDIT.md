@@ -241,7 +241,7 @@ drag 0.96 -> 0.95, front share 54 -> 57 %. Gap 12.88 -> 12.70 %.
 Every change is worse than the adopted settings; none moves the balance rearwards without losing more load. After three
 designed experiments the adopted car (v39b) is at the optimum of every setting the car definition exposes: throat,
 diffuser exit, rear ride, front and rear flap angles, flap loading across the span, slats, front ride, fences and side
-wall. Further gains need new shapes, not new settings. First of those, a sidepod undercut, lost heavily: 0.77 (deep, 150-165 mm) and 0.85 (80-100 mm) against 1.03. The floor's underside lost 0.2-0.3 and its top face more suction, while the body gained 0.2. Our floor relies on the sealed pod; real cars' undercuts work with floor-edge devices we do not have. Next: slots in the floor ahead of the rear tyre (s1, s2).
+wall. Further gains need new shapes, not new settings. First of those, a sidepod undercut, lost heavily: 0.77 (deep, 150-165 mm) and 0.85 (80-100 mm) against 1.03. The floor's underside lost 0.2-0.3 and its top face more suction, while the body gained 0.2. Our floor relies on the sealed pod; real cars' undercuts work with floor-edge devices we do not have. Next: slots in the floor ahead of the rear tyre (s1, s2). Slots gave +0.01 (14 mm) and +0.03 (25 mm) on the coarse mesh, but tied on the standard mesh (v41: 1.16 against 1.17 for v39b at 650 iterations). Second coarse gain of about 0.03 that did not survive the standard mesh (after v40): the bar for a standard run is raised to 0.05 on the coarse mesh.
 
 ## Rules: what the legality gate does and does not check
 
