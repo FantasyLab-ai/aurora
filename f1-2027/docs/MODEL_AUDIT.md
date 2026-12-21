@@ -295,8 +295,8 @@ above or below. Those have been read by hand for a few parts only.
 | C3.10.7 (front wing pylons) | Pylons inside RV-FW-PYLON, section area up to 6000 mm2, up to 35 mm thick | Absent: the wing is not connected to the nose in the model. The volume is not public | absent |
 | C3.10.1 b, c, k (front wing profiles) | Up to three elements, gaps 5-15 mm | Three elements, 14 mm gaps | complies |
 | C3.11.4 (rear wing pylon) | Section area in any horizontal plane up to 5000 mm2, under 25 mm thick | 12 mm thick; largest section 4970 mm2 per pylon. Complies if the limit is per side, as bodywork is defined for one side and mirrored; it would not if it meant both pylons together | complies on my reading |
-| C3.7.5 (mirrors) | Mirror each side | Body added inside its legal volume with a plate for the inner stay (stay volumes not public); coarse check a2 | added 21 Dec |
-| C12.6.1 (headrest depth) | Padding 75-90 mm thick | Deepened from 55 to 77 mm; coarse check a1 | fixed 21 Dec |
+| C3.7.5 (mirrors) | Mirror each side | Body added inside its legal volume with a plate for the inner stay (stay volumes not public). Coarse check a2: drag +0.014, downforce unchanged (1.045 against 1.037). In the car definition from 21 Dec; the standard-mesh anchor v39b predates it | added 21 Dec |
+| C12.6.1 (headrest depth) | Padding 75-90 mm thick | Deepened from 55 to 77 mm, 8 mm from the helmet. Coarse check a1: stable, loads unchanged (1.037 against 1.032) | fixed 21 Dec |
 | C3.12-C3.13 assembly details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
 
 ## Order of work

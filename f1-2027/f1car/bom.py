@@ -28,7 +28,7 @@ RULES = [
     ("steering_rack", "assembly", "fixed", 3.5, "steering"), ("steering_column", "steel", "fixed", 1.5, "steering"), ("steering_wheel", "assembly", "fixed", 2.0, "steering"),
     ("rocker", "Ti-6Al-4V", "solid", 0.5, "inboard suspension"), ("damper", "assembly", "fixed", 1.1, "inboard suspension"), ("heave_spring", "assembly", "fixed", 1.6, "inboard suspension"),
     ("anti_roll_bar", "steel", "solid", 1.0, "inboard suspension"), ("side_impact_structure", "CFRP", "skin", 3.5, "side impact"),
-    ("ecu", "assembly", "fixed", 3.0, "electronics"), ("power_box", "assembly", "fixed", 4.0, "electronics"), ("battery_12v", "assembly", "fixed", 2.5, "electronics"),
+    ("mirror", "assembly (CFRP housing, glass, stay)", "fixed", 0.25, "bodywork"), ("ecu", "assembly", "fixed", 3.0, "electronics"), ("power_box", "assembly", "fixed", 4.0, "electronics"), ("battery_12v", "assembly", "fixed", 2.5, "electronics"),
     ("charge_air_cooler", "aluminium core", "solid", 0.22, "radiators"),
     ("wing_element", "CFRP", "skin", 2.2, "wing"), ("wing_endplate", "CFRP", "solid", 1.0, "wing"), ("wing_pylon", "CFRP", "solid", 0.6, "rear wing"),
     ("plank", "wood laminate", "solid", 1.0, "floor"), ("floor_board", "CFRP", "solid", 1.0, "floor"), ("floor_leading_edge_vane", "CFRP", "solid", 1.0, "floor"), ("floor_diffuser_fences", "CFRP", "solid", 1.0, "floor"),
