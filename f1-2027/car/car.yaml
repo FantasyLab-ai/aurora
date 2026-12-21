@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v35_floor_legal   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v35 = v33 with the diffuser fences and leading-edge vane corrected to the floor rules; 1250 iterations, averaged over the last 600
+aero_anchor: v39b_flaps4   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v39b = v35 with front flaps 4 / 5.5 deg (designed experiment, 20 Dec); 1250 iterations, averaged over the last 600
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -73,7 +73,7 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     le_z_rise: 50               # the volume's floor rises from Z = 60 on the centreline to 115 at the tip
     endplate_line: [[-1060, 600], [-380, 668]]   # endplate angled about 6 deg outwards (outwash), adopted with the floor vanes after v23
     le_x_inboard: -1236         # relative to XF; the leading edge follows RS-FW-SECTION outboard
-    corner:   [[240, 1.0, 0.05], [140, 2.0, 0.06], [100, 3.0, 0.06]]   # outboard flaps 2 / 3 deg (v31): flat after the tyre correction (v30), then a little back on to balance the rear load the low engine deck added
+    corner:   [[240, 1.0, 0.05], [140, 4.0, 0.06], [100, 5.5, 0.06]]   # flaps 4 / 5.5 deg (v39b, from 2 / 3): the designed experiment's largest effect; standard mesh total 0.95 -> 1.03 with the rear wing in cleaner air
     root_incidence_scale: 0.3   # flaps at 30 % angle on the centreline: CFD showed the wing's upwash costs the floor 0.24 ClA
     root_blend: 0.6             # fraction of the half span over which the flaps reach full angle
     straight: [[240, 2.0, 0.06], [140, 1.0, 0.08], [100, 2.0, 0.08]]
