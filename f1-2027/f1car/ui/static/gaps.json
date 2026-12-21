@@ -1,40 +1,40 @@
 {
-  "updated": "2026-12-14",
+  "updated": "2026-12-21",
   "weak": [
     {
       "area": "Downforce",
       "level": "critical",
-      "text": "The full car makes about 0.5 ClA in CFD against about 5.3 for the benchmark car. This one number is nearly all of the lap-time gap."
+      "text": "The full car makes 1.03 ClA in CFD against about 5.3 for the benchmark car (gap 12.7 %). Every setting our shape exposes has been tested in designed experiments and sits at its best value; further gains need new shapes."
     },
     {
-      "area": "Floor on the car",
+      "area": "Dirty air inside the car",
       "level": "critical",
-      "text": "The floor makes 1.1 alone, 0.5 behind the front wheels and about 0.2 on the full car. Front wheel and front wing wakes are not being steered away from the floor inlet."
+      "text": "The wings work alone (rear 0.81, front up to 1.45) but lose half on the car. The front-wheel wake floods the floor mouth, and the body sits in slow air. Teams fix this with vortex devices around the front wheel and floor edge that our mesh (3 million cells) cannot resolve; published work uses 90 to 140 million."
     },
     {
-      "area": "Rear wing installation",
+      "area": "Reference geometry",
       "level": "serious",
-      "text": "0.75 alone, about 0.2 on the car. The body sends slow, rising air to the wing. The legal wing box (135 mm tall) leaves no room for more wing angle, and a taller engine cover that helped behind the body alone lost 0.14 on the full car (v17)."
+      "text": "We have no real car shape to start from. The public PERRINN car (total 3.6 in published CFD) would give a starting point three times better than ours; it needs a manual export from Onshape."
     },
     {
-      "area": "Wheels and body lift",
+      "area": "Computer",
       "level": "serious",
-      "text": "Exposed wheels and the upper body together carry about 0.9 of lift. No wheel bodywork, brake-duct winglets or sidepod undercut have been developed."
+      "text": "4 processors and 15 GB. Quick-mesh gains under 0.05 are not real (three in a row failed on the standard mesh). A team-style mesh needs roughly 64 processors and 128 GB or more."
     },
     {
-      "area": "CFD fidelity",
+      "area": "Cooling",
       "level": "serious",
-      "text": "Steady RANS with wall functions, no prism layers, 2 to 4 million cells, half car, scatter of about 0.07 ClA. A team runs 100 million cells or more with resolved boundary layers and checks against a wind tunnel."
+      "text": "The sidepods are closed: no air goes through radiators or brake ducts. Inlets and exits are sized against the rules (54 % of the legal inlet is enough) but not yet cut into the shape."
     },
     {
-      "area": "Drag",
+      "area": "Rule parts with private FIA shapes",
       "level": "warning",
-      "text": "CdA about 1.2 against 1.06 for the benchmark, with a tenth of its downforce."
+      "text": "Floor winglet, wheel bodywork, front wing pylons and footplates, mirror stays depend on FIA reference files that are not public. They are absent or approximated."
     },
     {
       "area": "Structures",
       "level": "warning",
-      "text": "Only the connecting rod has a finite-element model. Survival cell, uprights, wishbones, wings and gearbox case are sized by hand calculations."
+      "text": "Five joints are engineered in detail (ballast, rear wing mount, floor mounts, wheel nuts, connecting rod by finite elements). The survival cell, uprights, wishbones and gearbox case are still sized by hand calculation; no laminate ply design."
     }
   ],
   "untested": [
@@ -47,7 +47,7 @@
         "Tyre deformation and contact-patch squirt",
         "Cooling flow through radiators and brake ducts",
         "Transient (DES) runs and wake of a car ahead",
-        "Mesh-convergence study (first fine-mesh floor run in progress) and correlation against published wind-tunnel models"
+        "Correlation against a wind tunnel or a published full-car model (tool checks done on a wing section, a diffuser body and wheels only)"
       ]
     },
     {
