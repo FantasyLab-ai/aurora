@@ -243,6 +243,25 @@ designed experiments the adopted car (v39b) is at the optimum of every setting t
 diffuser exit, rear ride, front and rear flap angles, flap loading across the span, slats, front ride, fences and side
 wall. Further gains need new shapes, not new settings. First of those, a sidepod undercut, lost heavily: 0.77 (deep, 150-165 mm) and 0.85 (80-100 mm) against 1.03. The floor's underside lost 0.2-0.3 and its top face more suction, while the body gained 0.2. Our floor relies on the sealed pod; real cars' undercuts work with floor-edge devices we do not have. Next: slots in the floor ahead of the rear tyre (s1, s2). Slots gave +0.01 (14 mm) and +0.03 (25 mm) on the coarse mesh, but tied on the standard mesh (v41: 1.16 against 1.17 for v39b at 650 iterations). Second coarse gain of about 0.03 that did not survive the standard mesh (after v40): the bar for a standard run is raised to 0.05 on the coarse mesh.
 
+### New shapes tried on the adopted car (coarse mesh unless stated, 21 December)
+
+Reference 1.032 at 57 % front.
+
+| Shape | Total | Front share | Standard mesh |
+|---|---|---|---|
+| Sidepod undercut, deep / medium | 0.77 / 0.85 | 57 % | |
+| Floor-corner slots 14 / 25 / 35 / 50 mm | 1.04 / 1.06 / 1.07 / 1.08 | 56 % | 25 mm: tie (v41, 1.16 against 1.17 at 650) |
+| Front endplate turning vanes | 1.01 | 55 % | |
+| Front endplate footplate | 1.04 | 57 % | |
+| Vanes + footplate | diverged | | |
+| Nose underside raised 20-55 mm / half that / 65-85 mm | 1.04 / 1.06 / 0.84 | 55 / 55 / 62 % | |
+| Slots 50 mm + footplate | 1.05 | 58 % | |
+| Raised nose + slots 50 mm | 1.06 | 55 % | worse (v42, 1.08 at 48 % against 1.17 at 47 % at 650) |
+
+Three coarse gains of 0.03-0.04 have now failed on the standard mesh (v40, v41, v42). Gains of that size on the coarse
+mesh are not real. With every exposed setting at its optimum and these shapes exhausted, the car stays at v39b
+(12.70 %). What is left needs either a reference geometry with known loads or a mesh fine enough for vortex devices.
+
 ## Rules: what the legality gate does and does not check
 
 The automated gate checks that every part lies inside its legal reference volume, and that the wing profiles do
