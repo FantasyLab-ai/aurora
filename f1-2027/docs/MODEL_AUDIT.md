@@ -297,7 +297,27 @@ above or below. Those have been read by hand for a few parts only.
 | C3.11.4 (rear wing pylon) | Section area in any horizontal plane up to 5000 mm2, under 25 mm thick | 12 mm thick; largest section 4970 mm2 per pylon. Complies if the limit is per side, as bodywork is defined for one side and mirrored; it would not if it meant both pylons together | complies on my reading |
 | C3.7.5 (mirrors) | Mirror each side | Body added inside its legal volume with a plate for the inner stay (stay volumes not public). Coarse check a2: drag +0.014, downforce unchanged (1.045 against 1.037). In the car definition from 21 Dec; the standard-mesh anchor v39b predates it | added 21 Dec |
 | C12.6.1 (headrest depth) | Padding 75-90 mm thick | Deepened from 55 to 77 mm, 8 mm from the helmet. Coarse check a1: stable, loads unchanged (1.037 against 1.032) | fixed 21 Dec |
-| C3.12-C3.13 assembly details, C3.16 apertures | Surface requirements beyond the volumes | Not yet read against the car | unverified |
+| C3.12.1-5 (final assembly) | Bodywork groups trimmed to each other; fillets optional, at most 50 mm (body to floor), 25 mm (tail, front wing to nose), 10 mm (rear wing to tail); one intersection curve between upper body and floor; no engine cover visible from below | Our groups are joined with sharp intersections and no fillets (allowed: fillets are optional, though a real car uses them to keep the junction flow attached). Pods and engine cover sit wholly above the floor plan, read by hand; no geometric test of "visible from below" or of the single intersection curve yet | complies on reading; two tests missing |
+| C3.13 (other permitted bodywork) | Windscreen, antennae and pitot tubes, halo fairing, slip sensor; ducts and heat exchangers must not be visible from outside | None of these are modelled. All optional except that hidden ducts and radiators must exist on a real car | absent (optional parts) |
+| C3.16.9 (sidepod inlet) | One inlet per side, at most 80 000 mm2, above Z = 275 | The car has no inlet: the pods are closed. `tools/cooling_apertures.py`: the power unit sends 239 kW to the radiators and needs 4.0 kg/s of air; at 200 km/h in air slowed to 70 % of car speed that is 43 000 mm2 per side, 54 % of the limit, so a legal inlet is large enough | absent; sized |
+| C3.16.11-13 (cooling exits) | Louvres 200 000, centreline slot 30 000, rear exit 100 000 mm2 per side | No exits. The rear exits alone would pass the air at 19 m/s (a third of car speed at 200 km/h); using the louvres as well drops that to 6 m/s | absent; sized |
+| Cooling flow in the aerodynamic model | - | The CFD car neither swallows nor exhausts cooling air. The engine model counts its drag as CdA 0.036; the effect on the pod and on the rear wing (hot, slow air released ahead of it) is not modelled. Opening the pods is a geometry change for a later standard-mesh run | not modelled |
+| C3.16.1-8, 14-20 (small apertures: nose, driver cooling, brake scoops, floor, tail) | Small openings with their own boxes and areas | None modelled; brake scoops depend on wheel bodywork whose reference shapes are not public | absent |
+
+### Floor-to-chassis joint (21 Dec)
+
+`python -m f1car.joints.floor_mounts`. The register used to divide the floor's design load evenly over 16 screws. The detailed joint takes the measured distribution of load along the floor (CFD strips of the adopted car), scales it to the design target (2.5 at 340 km/h x 1.5 = 20.5 kN) and carries each 200 mm strip on a centre row, a side row and three stays per side (5 mm rods, the most C3.5.14 allows).
+
+| Result | Value |
+|---|---|
+| Screws | 50 x M5 x 16 titanium (M4 passes the numbers but is too small for a fastener undone every session) |
+| Most loaded screw | 0.88 kN at X = 1.3 m, twice the average of 0.41 kN, because the floor's load is concentrated at the front |
+| Thread fatigue reserve | 2.8 with stays, 1.9 without |
+| Pull-through of the floor pad | 6.7 |
+| Stay tension | 2.0 / 0.7 / 0.2 kN front to rear; rod reserve 8.9 |
+| Outer edge deflection | 4.3 mm with stays, 5.2 mm without (our limit 5 mm; 10 mm skin alone, no ribs) |
+
+What this does not cover: the floor's own bending strength, flutter of the edge, and kerb strikes.
 
 ## Order of work
 
