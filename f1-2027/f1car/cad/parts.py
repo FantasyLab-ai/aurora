@@ -213,6 +213,15 @@ def aero_parts(car, rv):
         hx0, hx1, hz0, hz1 = car["floor"]["sidewall_hole"]
         sidewall = sidewall.cut(box((XR + hx0, 340, hz0), (XR + hx1, 360, hz1)))
     corner = rv["RV-FLOOR-CORNER"].intersect(box((XR - 900, 0, 50), (XR, 900, 56)))
+    if car["floor"].get("corner_slots"):
+        # slots through the floor corner ahead of the rear tyre, [x0, x1 from XR, width, angle deg] each, cut from the corner and the main floor:
+        # every 2026 car has them, to let air from above the floor into the diffuser edge and push the rear tyre's "squirt" outboard
+        cut = None
+        for x0, x1, wd, ang in car["floor"]["corner_slots"]:
+            sl = box((XR + x0, -wd / 2, 0), (XR + x1, wd / 2, 200)).rotate(V(XR + x0, 0, 0), V(XR + x0, 0, 1), ang).translate(V(0, 640, 0))
+            cut = sl if cut is None else cut.fuse(sl)
+        corner = corner.cut(cut)
+        P["floor"] = (P["floor"][0].cut(cut).cut(cut.mirror("XZ")).clean(), C["carbon"])
     for nm, sh in (("floor_leading_edge_vane", led), ("floor_diffuser_fences", fences), ("floor_sidewall", sidewall), ("floor_corner", corner)):
         if nm in car["floor"].get("devices_off", ()) and not (nm == "floor_leading_edge_vane" and car["floor"].get("edge_vanes")):      # for CFD ablation studies
             continue

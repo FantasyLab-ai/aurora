@@ -241,7 +241,7 @@ drag 0.96 -> 0.95, front share 54 -> 57 %. Gap 12.88 -> 12.70 %.
 Every change is worse than the adopted settings; none moves the balance rearwards without losing more load. After three
 designed experiments the adopted car (v39b) is at the optimum of every setting the car definition exposes: throat,
 diffuser exit, rear ride, front and rear flap angles, flap loading across the span, slats, front ride, fences and side
-wall. Further gains need new shapes, not new settings. First of those: a sidepod undercut (u1, u2).
+wall. Further gains need new shapes, not new settings. First of those, a sidepod undercut, lost heavily: 0.77 (deep, 150-165 mm) and 0.85 (80-100 mm) against 1.03. The floor's underside lost 0.2-0.3 and its top face more suction, while the body gained 0.2. Our floor relies on the sealed pod; real cars' undercuts work with floor-edge devices we do not have. Next: slots in the floor ahead of the rear tyre (s1, s2).
 
 ## Rules: what the legality gate does and does not check
 
