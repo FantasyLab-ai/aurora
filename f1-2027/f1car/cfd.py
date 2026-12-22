@@ -111,8 +111,9 @@ def write_stl(car, regs, path, parts=None, only=None):
         area = {k: 0.5 * np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]).sum(0) for k in COOL for t in [np.concatenate(groups[k])]}
         q, th = cool["flow_m3s_per_side"], np.radians(cool.get("exit_angle_deg", 5.0))
         d = np.array([np.cos(th), 0.0, np.sin(th)])
-        write_stl.cool = dict(inlet_area_m2=float(-area["coolIn"][0]), U_in=[float(q / -area["coolIn"][0]), 0.0, 0.0],
-                              exit_area_m2=float(np.linalg.norm(area["coolOut"])), U_out=(d * q / float(area["coolOut"] @ d)).tolist(), flow_m3s_per_side=q)
+        fi, fo = cool.get("inlet_factor", 1.0), cool.get("exit_factor", 1.0)      # diagnostic runs: switch either opening's flow off
+        write_stl.cool = dict(inlet_area_m2=float(-area["coolIn"][0]), U_in=[float(fi * q / -area["coolIn"][0]), 0.0, 0.0],
+                              exit_area_m2=float(np.linalg.norm(area["coolOut"])), U_out=(fo * d * q / float(area["coolOut"] @ d)).tolist(), flow_m3s_per_side=q)
     else:
         write_stl.cool = None
     return n
