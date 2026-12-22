@@ -351,6 +351,20 @@ Standard mesh, 1250 iterations, averaged over the last 600. The car as the rule 
 
 The difference (0.07) is about the size of the run-to-run scatter of these averages (standard deviation of the samples 0.09 to 0.11), so it cannot be pinned on any one part; the quick-mesh checks of the same parts showed no loss. v43 is adopted as the anchor because it is the car as defined.
 
+### Smooth body and groove fill, quick mesh (22 Dec)
+
+Reference s0 = the adopted car on the quick mesh. Scatter of these runs is about 0.03 to 0.05.
+
+| Run | Change | Front wing | Floor | Rear wing | Body | Total | Drag | Energy of air reaching the rear wing |
+|---|---|---|---|---|---|---|---|---|
+| s0 | reference | 0.464 | 0.980 | 0.433 | -0.383 | 1.050 | 1.084 | 0.62 |
+| s1 | whole body drawn as smooth curves | 0.466 | 0.966 | 0.338 | -0.383 | 0.937 | 1.073 | 0.46 |
+| s3 | smooth nose, chassis and sidepods; engine cover as drawn | 0.464 | 0.977 | 0.338 | -0.394 | 0.933 | 1.076 | 0.48 |
+| s2 | 70 mm sill between engine cover and sidepod (one body-to-floor curve) | 0.465 | 1.061 | 0.424 | -0.517 | 0.969 | 1.071 | 0.56 |
+
+- Smoothing loses 0.11, all at the rear wing, and the loss is the same with the engine cover left alone. So it comes from the front half: the smooth curves make the nose, chassis and sidepods 1 to 2 % fuller between their stations and the air reaching the rear wing has a quarter less energy. Which of the three does it is not yet separated. Not adopted.
+- The sill moves 0.08 from "body" to "floor" in the bookkeeping (it covers floor top surface) and costs a further 0.08 net. It is needed for C3.12.2 b in some form, so a 25 mm version is being tested.
+
 ## Order of work
 
 Largest unverified loads first:
