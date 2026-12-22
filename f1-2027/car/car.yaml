@@ -92,6 +92,14 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
 cfd:
   skip: []                      # part-name fragments left out of the CFD model, for diagnostic runs only
   include: []                    # extra parts for the CFD model. The exhaust tailpipe was tried here: no measurable effect (cv37_tailpipe), and as a thin-walled open tube it made the next two runs unstable, so it is left out
+  cooling:                      # cooling air through the sidepods as flow boundaries (no internal duct modelled): in through a window on the pod front face, out through the pod's rear deck
+    on: false                   # screening switch until confirmed on the standard mesh
+    inlet_y: [400, 610]         # window on the pod front face [mm]: 210 x 210 = 44 100 mm2 against 43 333 needed (tools/cooling_apertures.py) and 80 000 allowed (C3.16.9)
+    inlet_z: [215, 425]
+    exit_x: [2150, 3050]        # band of the pod's upper surface used as the exit: 118 900 mm2 against 200 000 allowed for louvres (C3.16.11); exit speed 29 m/s, 58 % of car speed
+    exit_nz: 0.8                # only faces this close to upward-facing
+    exit_angle_deg: 8           # air leaves 8 degrees above horizontal, as from rear-facing louvres
+    flow_m3s_per_side: 1.51     # 4.04 kg/s for both sides at 200 km/h, scaled to the 50 m/s of the CFD run
 body:
   airbox_nose: false            # true gives the airbox a long pointed nose (screening switch)
   helmet_fairing: rear          # fairing from 30 mm behind the helmet up into the airbox (rule C12.6.1 g: nothing may hide the helmet from above); adopted with v26. true = first screening shape, not legal

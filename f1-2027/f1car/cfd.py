@@ -23,6 +23,26 @@ REGIONS = {"frontWing": ("front_wing",), "rearWing": ("rear_wing",), "floor": ("
 SKIP = ("fuel_cell", "radiator", "brake", "axle", "upright")   # inside bodywork or inside the wheel
 LEVELS = {"frontWing": (6, 7), "rearWing": (6, 7), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "body": (4, 5)}
 
+COOL = ("coolIn", "coolOut")      # cooling air: taken in through a window on the sidepod front face, blown out through the pod's rear deck
+
+
+def _refine(tris, h):
+    """Split triangles on their longest edge until no edge is longer than h (so a window can be cut out of a coarse face)."""
+    out = []
+    while len(tris):
+        e = np.linalg.norm(tris - np.roll(tris, -1, axis=1), axis=2)            # edge i joins vertex i and i+1
+        big = e.max(1) > h
+        out.append(tris[~big])
+        t, i = tris[big], e[big].argmax(1)
+        if not len(t):
+            break
+        r = np.arange(len(t))
+        a, b, c = t[r, i], t[r, (i + 1) % 3], t[r, (i + 2) % 3]
+        m = (a + b) / 2
+        tris = np.concatenate([np.stack([a, m, c], 1), np.stack([m, b, c], 1)])
+    return np.concatenate(out)
+
+
 HEAD = """FoamFile {{ version 2.0; format ascii; class {cls}; object {obj}; }}
 """
 
@@ -33,6 +53,11 @@ def write_stl(car, regs, path, parts=None, only=None):
     rf, rr, L = car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"], car["datums"]["XR"]
     od = regs["assumptions"]
     groups = {k: [] for k in REGIONS}
+    cool = car.get("cfd", {}).get("cooling") or {}
+    cool = cool if cool.get("on") and (not only or "body" in only) else {}
+    if cool:
+        groups.update({k: [] for k in COOL})
+    to_ground = lambda v: np.column_stack([v[:, 0], v[:, 1], v[:, 2] + rf + (rr - rf) * v[:, 0] / L]) / 1e3
     items = [kv for grp in ("aero", "chassis", "suspension") for kv in G[grp].items()]
     items += [("driver", G["systems"]["driver"])] if "driver" in G.get("systems", {}) else []
     for extra in car.get("cfd", {}).get("include", ()):   # parts outside the usual groups that sit in the airstream, e.g. the exposed end of the exhaust tailpipe
@@ -50,6 +75,16 @@ def write_stl(car, regs, path, parts=None, only=None):
             if not verts:                                               # a part the legal volume clipped away completely
                 continue
             v = np.array([p.toTuple() for p in verts])
+            if cool and name.startswith("sidepod"):
+                t = _refine(v[np.array(faces)], 18.0)
+                c, nn = t.mean(1), np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0])
+                nn /= np.maximum(np.linalg.norm(nn, axis=1), 1e-12)[:, None]
+                (y0, y1), (z0, z1), (x0, x1) = cool["inlet_y"], cool["inlet_z"], cool["exit_x"]
+                m_in = (nn[:, 0] < -0.9) & (c[:, 0] < t[:, :, 0].min() + 5) & (c[:, 1] > y0) & (c[:, 1] < y1) & (c[:, 2] > z0) & (c[:, 2] < z1)
+                m_out = (nn[:, 2] > cool.get("exit_nz", 0.85)) & (c[:, 0] > x0) & (c[:, 0] < x1)
+                for key, m in (("coolIn", m_in), ("coolOut", m_out), (reg, ~(m_in | m_out))):
+                    groups[key].append(np.stack([to_ground(t[m][:, i]) for i in range(3)], 1))
+                continue
             z = v[:, 2] + rf + (rr - rf) * v[:, 0] / L                   # into the ground frame (ground = 0)
             if reg in ("frontWheel", "rearWheel"):
                 axle = "front" if reg == "frontWheel" else "rear"
@@ -72,6 +107,14 @@ def write_stl(car, regs, path, parts=None, only=None):
                 fh.write(f"facet normal {nn[0]:.6e} {nn[1]:.6e} {nn[2]:.6e}\n outer loop\n" +
                          "".join(f"  vertex {p[0]:.6e} {p[1]:.6e} {p[2]:.6e}\n" for p in t) + " endloop\nendfacet\n")
             fh.write(f"endsolid {reg}\n")
+    if cool:      # area vectors pointing out of the body, for the velocities that carry the cooling flow
+        area = {k: 0.5 * np.cross(t[:, 1] - t[:, 0], t[:, 2] - t[:, 0]).sum(0) for k in COOL for t in [np.concatenate(groups[k])]}
+        q, th = cool["flow_m3s_per_side"], np.radians(cool.get("exit_angle_deg", 5.0))
+        d = np.array([np.cos(th), 0.0, np.sin(th)])
+        write_stl.cool = dict(inlet_area_m2=float(-area["coolIn"][0]), U_in=[float(q / -area["coolIn"][0]), 0.0, 0.0],
+                              exit_area_m2=float(np.linalg.norm(area["coolOut"])), U_out=(d * q / float(area["coolOut"] @ d)).tolist(), flow_m3s_per_side=q)
+    else:
+        write_stl.cool = None
     return n
 
 
@@ -103,6 +146,10 @@ def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, g
     else:
         ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", parts=parts, only=only)
     used = [r for r in REGIONS if not only or r in only]
+    cool = None if profile else write_stl.cool
+    (case / "cooling.json").write_text(json.dumps(cool))
+    if cool:
+        used += list(COOL)
     od, L = regs["assumptions"], car["datums"]["XR"] / 1e3
     rfw, rrw = od["tyre_od_front"]["value"] / 2e3, od["tyre_od_rear"]["value"] / 2e3
     w = lambda rel, cls, obj, body: (case / rel).write_text(HEAD.format(cls=cls, obj=obj) + body)
@@ -138,6 +185,8 @@ boundary (
 """)
     regions = "\n".join(f"      {r} {{ name car_{r}; }}" for r in used)
     surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in lv["surf"].items() if r in used)
+    if cool:
+        surf += "".join(f"\n        {r} {{ level ({lv['surf']['body'][1]} {lv['surf']['body'][1]}); patchInfo {{ type patch; }} }}" for r in COOL)
     w("system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
 castellatedMesh true; snap true; addLayers false;
 geometry
@@ -208,6 +257,10 @@ relaxationFactors { fields { p """ + ("0.2" if robust else "0.3") + """; } equat
     om0 = k0**0.5 / (0.09**0.25 * 0.05)
     car_wall = lambda body: f'"car_.*" {{ {body} }}'
     common = "centre { type symmetryPlane; } top { type slip; } side { type " + ("symmetryPlane" if slab else "slip") + "; }"
+    vec = lambda v: "(" + " ".join(f"{x:.4f}" for x in v) + ")"
+    cu = f"car_coolIn {{ type fixedValue; value uniform {vec(cool['U_in'])}; }} car_coolOut {{ type fixedValue; value uniform {vec(cool['U_out'])}; }}" if cool else ""
+    czg = "car_coolIn { type zeroGradient; } car_coolOut { type zeroGradient; }" if cool else ""
+    ccalc = "car_coolIn { type calculated; value uniform 0; } car_coolOut { type calculated; value uniform 0; }" if cool else ""
     w("0/U", "volVectorField", "U", f"""
 dimensions [0 1 -1 0 0 0 0]; internalField uniform ({U} 0 0);
 boundaryField
@@ -217,32 +270,35 @@ boundaryField
   ground {{ type fixedValue; value uniform ({U} 0 0); }}
   car_frontWheel {{ type rotatingWallVelocity; origin (0 0 {rfw - SINK:.4f}); axis (0 1 0); omega {-U / rfw:.3f}; value uniform (0 0 0); }}
   car_rearWheel {{ type rotatingWallVelocity; origin ({L} 0 {rrw - SINK:.4f}); axis (0 1 0); omega {-U / rrw:.3f}; value uniform (0 0 0); }}
+  {cu}
   {car_wall("type noSlip;")}
   {common}
 }}
 """)
     w("0/p", "volScalarField", "p", f"""
 dimensions [0 2 -2 0 0 0 0]; internalField uniform 0;
-boundaryField {{ inlet {{ type zeroGradient; }} outlet {{ type fixedValue; value uniform 0; }} ground {{ type zeroGradient; }} {car_wall("type zeroGradient;")} {common} }}
+boundaryField {{ inlet {{ type zeroGradient; }} outlet {{ type fixedValue; value uniform 0; }} ground {{ type zeroGradient; }} {czg} {car_wall("type zeroGradient;")} {common} }}
 """)
     for fld, val, wf in (("k", k0, "kqRWallFunction"), ("omega", om0, "omegaWallFunction")):
         dims = "[0 2 -2 0 0 0 0]" if fld == "k" else "[0 0 -1 0 0 0 0]"
         wall = f"type {wf}; value uniform {val:.5g};"
+        vout = (1.5 * (0.05 * np.linalg.norm(cool["U_out"])) ** 2) if cool else 0      # air leaving the radiator core: 5 % turbulence, 10 mm scale
+        cko = f"car_coolIn {{ type zeroGradient; }} car_coolOut {{ type fixedValue; value uniform {(vout if fld == 'k' else vout ** 0.5 / (0.09 ** 0.25 * 0.01)):.5g}; }}" if cool else ""
         w(f"0/{fld}", "volScalarField", fld, f"""
 dimensions {dims}; internalField uniform {val:.5g};
 boundaryField {{ inlet {{ type fixedValue; value uniform {val:.5g}; }} outlet {{ type inletOutlet; inletValue uniform {val:.5g}; value uniform {val:.5g}; }}
-  ground {{ {wall} }} {car_wall(wall)} {common} }}
+  ground {{ {wall} }} {cko} {car_wall(wall)} {common} }}
 """)
     w("0/nut", "volScalarField", "nut", f"""
 dimensions [0 2 -1 0 0 0 0]; internalField uniform 0;
 boundaryField {{ inlet {{ type calculated; value uniform 0; }} outlet {{ type calculated; value uniform 0; }}
-  ground {{ type {"nutUSpaldingWallFunction" if sa else "nutkWallFunction"}; value uniform 0; }} {car_wall("type " + ("nutUSpaldingWallFunction" if sa else "nutkWallFunction") + "; value uniform 0;")} {common} }}
+  ground {{ type {"nutUSpaldingWallFunction" if sa else "nutkWallFunction"}; value uniform 0; }} {ccalc} {car_wall("type " + ("nutUSpaldingWallFunction" if sa else "nutkWallFunction") + "; value uniform 0;")} {common} }}
 """)
     nt0 = 4 * NU
     w("0/nuTilda", "volScalarField", "nuTilda", f"""
 dimensions [0 2 -1 0 0 0 0]; internalField uniform {nt0:.4g};
 boundaryField {{ inlet {{ type fixedValue; value uniform {nt0:.4g}; }} outlet {{ type inletOutlet; inletValue uniform {nt0:.4g}; value uniform {nt0:.4g}; }}
-  ground {{ type fixedValue; value uniform 0; }} {car_wall("type fixedValue; value uniform 0;")} {common} }}
+  ground {{ type fixedValue; value uniform 0; }} {czg} {car_wall("type fixedValue; value uniform 0;")} {common} }}
 """)
     (case / "Allrun").write_text(f"""#!/bin/bash
 # Mesh and solve.  Logs: log.*
@@ -354,11 +410,16 @@ def onset(case, time, box):
 def forces(case, time):
     """Pressure forces per car component as full-car ClA / CdA [m2] (half model doubled)."""
     L = load_car()["datums"]["XR"] / 1e3
-    b = read_boundary(case, time, want=set(REGIONS) | {f"car_{r}" for r in REGIONS})
+    b = read_boundary(case, time, want=set(REGIONS) | {f"car_{r}" for r in tuple(REGIONS) + COOL})
+    cj = Path(case) / "cooling.json"
+    cool = json.loads(cj.read_text()) if cj.exists() else None
     q, out = 0.5 * U * U, {}
     tot = np.zeros(3)
     for name, d in b.items():
         F = d["p"][:, None] * d["S"]                                   # on the body: p times the out-of-fluid area vector
+        if cool and name in ("car_coolIn", "car_coolOut"):             # plus the momentum the air carries across the opening
+            u = np.array(cool["U_in" if name == "car_coolIn" else "U_out"])
+            F = F + u[None, :] * (d["S"] @ u)[:, None]
         fz_front = (-(F[:, 2] * (L - d["c"][:, 0])).sum() - (F[:, 0] * d["c"][:, 2]).sum()) / L
         r = np.array([2 * F[:, 0].sum() / q, -2 * F[:, 2].sum() / q, 2 * fz_front / q])
         out[name.replace("car_", "")] = dict(CdA=float(r[0]), ClA=float(r[1]), ClA_front_axle=float(r[2]), wetted_area_m2=float(2 * np.linalg.norm(d["S"], axis=1).sum()))
