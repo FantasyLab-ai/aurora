@@ -430,3 +430,18 @@ Follow-up (22 Dec, quick mesh, reference s4_groove25 1.026):
 | s12_tub_low_slim_pods | lower shoulders + 8 % narrower pods | 0.963 | 0.420 | 1.031 | not adopted |
 
 Conclusion: the rear wing is hurt by a fuller chassis but not helped by a slimmer one; the drawn chassis is at or near the local best on this mesh. `body.tub_stations` stays as a screening switch only.
+
+## Wheel centre-lock joint: open items closed (22 Dec)
+
+`python -m f1car.joints.wheel_joint`. Four items that were listed as open are now checked; two changed the design.
+
+| item | finding | action |
+|---|---|---|
+| turns to seat | M60 x 2 with 28 mm engagement needed 14 turns, not credible for a pit stop | thread changed to M60 x 5, 22.5 mm engagement: 4.5 turns; axle bore 46 -> 44 mm to keep the thread section (reserve 1.99 / 1.84) |
+| brake heat | magnesium wheel centre expands 3 x more than the titanium axle: hub 110 K hotter added 147 kN of clamp (nut thread reserve 0.97) and a hot-fitted wheel cooling lost its clamp (0.69 x the seat-opening load) | dished nut flange, 0.5 mm deflection at full clamp: gain falls to 45 kN, hot reserves axle 1.64, nut thread 1.35, seat 2.92; cooling keeps 1.04 x |
+| axle bending | at the outer bearing seat (72 mm diameter): static reserve with clamp 2.18 / 2.02; rotating-bending fatigue 2.70 / 2.50 at 60 % of the limit moment, treated as endless life | none |
+| thread hand | right-hand on the left of the car, left-hand on the right (paddock convention). Nut inertia under peak braking is 0.16 N m against 15 N m ratchet prevailing torque, so the retention, not the hand, holds the nut | recorded |
+| C10.9.1 | nut 96 mm diameter x 62 mm long against limits 105 x 75 | complies |
+| C10.9.5 | pawls sit flush only when the nut is home; otherwise an orange band on the axle nose shows | description only, not drawn |
+
+Assumptions not from published data: hub temperature rise 110 K, flange compliance, fatigue load at 60 % of limit, fillet stress concentration 1.6, strength kept at 150 C (7075 0.80, magnesium 0.85).
