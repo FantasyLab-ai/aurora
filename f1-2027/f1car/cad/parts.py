@@ -274,6 +274,15 @@ def aero_parts(car, rv):
         cover = deck.fuse(pod).clean()
     P["engine_cover"] = (cover, C["body"])
     lower = loft([(XC + 20, 290, 69, 430), (XC + 700, 230, 69, 330), (XR - 500, 170, 69, 260), (XR - 60, 110, 150, 300)], p=4.0)      # bottom sunk 7 mm into the 10 mm floor skin so that body and floor meet in one curve (C3.12.2 b)
+    gf = car.get("body", {}).get("groove_fill")    # height [mm] of a sill that fills the groove between engine cover and sidepod at floor level,
+    if gf:                                         # so that the upper bodywork meets the floor in one curve per side (C3.12.2 b)
+        xs = [1790, 2100, 2500, 2900, 3200]
+        import numpy as np
+        yo = np.interp(xs, [r[0] for r in st], yoff)
+        for sgn in (1, -1):
+            sill = cq.Solid.makeLoft([superellipse(x, (y - 90) / 2, 69, 69 + gf * (1 - 0.3 * i / 4), p=4.0, y0=sgn * (90 + y) / 2) for i, (x, y) in enumerate(zip(xs, yo))], True)
+            lower = lower.fuse(sill)
+        lower = lower.clean()
     P["lower_engine_cover"] = (lower, C["carbon"])
     return P
 
