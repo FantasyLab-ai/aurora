@@ -463,3 +463,20 @@ v44_sill is the car as it stands (25 mm sill joining body and floor into one reg
 | gap to benchmark | 12.98 % | 13.13 % |
 
 The difference in total (-0.022) is well inside the sample standard deviation (0.117), but drag is up 0.05. The history is not settled: total falls from 1.13 at iteration 650 to 0.79 at 1250, so the average depends on the window. v44 is adopted as anchor because it is the legal shape, not because it is better.
+
+## Cooling air switched on (s13, quick mesh, 22 Dec)
+
+`cfd.cooling.on: true`: 1.51 m3/s per side taken in through a 43 600 mm2 window on the sidepod front face at 34.6 m/s and blown out of 118 900 mm2 of the pod's rear deck at 29 m/s, 8 degrees above horizontal. Flow boundaries only; no internal duct or radiator. Forces on the two openings include the momentum the air carries across them. Reference s4_groove25 (closed pods).
+
+| | closed pods | cooling on |
+|---|---|---|
+| floor | 1.073 | 0.866 |
+| body + openings | -0.494 | -0.430 |
+| rear wing | 0.436 | 0.453 |
+| total ClA | 1.026 | 0.910 |
+| total CdA | 1.076 | 1.070 |
+| rear wing onset energy | 0.55 | 0.63 |
+
+- Drag: inlet +0.093, exit -0.059, net cooling drag 0.034. The engine model's independent momentum estimate is 0.036 (tools/cooling_apertures.py), so the two agree. Total drag is unchanged because the pod front face no longer carries full stagnation pressure.
+- Downforce: -0.116, more than twice quick-mesh scatter. The loss is on the floor (-0.21, partly offset by the body). Likely cause: with closed pods the air stagnating on the pod front face also presses on the floor's upper surface ahead of it; an open inlet relieves that pressure.
+- Status: one coarse run. Not yet in the anchor; the closed-pod figures therefore flatter the car by roughly 0.1 ClA (about 0.35 s per lap). To be confirmed on the standard mesh, and the inlet position (higher, away from the floor) is the obvious thing to vary.
