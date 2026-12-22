@@ -304,8 +304,9 @@ def chassis_parts(car, rv):
     nose = loft([tuple(x) for x in ns], p=2.6)     # [x, half-width, z bottom, z top]; a raised bottom leaves more room for air to reach the floor
     P["nose_and_front_impact_structure"] = (nose, C["body"])
     SMOOTH = smooth_on(car, "chassis")
-    tub = loft([(XA, 150, 205, 430), (300, 195, 205, 520), (XC - 880, 255, 200, 600), (XC - 860, 300, 76, 630),
-                (XC - 400, 370, 76, 640), (XC, 380, 76, 660), (XPU, 300, 76, 600)], p=3.2)
+    ts = car.get("body", {}).get("tub_stations") or [(XA, 150, 205, 430), (300, 195, 205, 520), (XC - 880, 255, 200, 600), (XC - 860, 300, 76, 630),
+                (XC - 400, 370, 76, 640), (XC, 380, 76, 660), (XPU, 300, 76, 600)]      # screening: [x, half-width, z bottom, z top]
+    tub = loft([tuple(t) for t in ts], p=3.2)
     cockpit = loft([(XC - 950, 205, 420, 900), (XC - 520, 245, 330, 900), (XC - 40, 235, 300, 900)], p=4.0)
     P["survival_cell"] = (tub.cut(cockpit), C["carbon"])
     # halo: titanium tube, centre pillar + hoop

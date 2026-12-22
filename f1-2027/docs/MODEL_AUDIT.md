@@ -405,3 +405,18 @@ downloaded by a person and uploaded to the session:
 
 Until then the wing check falls back on a wing section in free air against the standard published NACA 0012 data,
 which tests how well this mesh and solver predict a wing's lift and drag but not its behaviour near the ground.
+
+## Which body part the rear wing is sensitive to (quick mesh, 22 Dec)
+
+All five runs carry the 25 mm sill, so the reference is s4_groove25 (total 1.026, rear wing 0.436, onset energy 0.55). Quick-mesh scatter is 0.03-0.05.
+
+| run | change | total ClA | rear wing | floor | onset energy |
+|---|---|---|---|---|---|
+| s4_groove25 | reference | 1.026 | 0.436 | 1.073 | 0.55 |
+| s5_smooth_pods | sidepods smoothed | 1.047 | 0.445 | 1.083 | 0.59 |
+| s6_smooth_nose | nose smoothed | 1.022 | 0.433 | 1.065 | 0.62 |
+| s7_smooth_chassis | chassis smoothed | 0.960 | 0.357 | 1.115 | 0.42 |
+| s8_slim_pods | sidepods 8 % narrower | 1.053 | 0.463 | 1.063 | 0.60 |
+| s9_low_pods | sidepods 6 % lower | 1.010 | 0.448 | 1.041 | 0.53 |
+
+Finding: the smoothing loss comes from the chassis alone (rear wing -0.08, onset energy 0.55 -> 0.42). Nose and sidepod smoothing are neutral. Slimmer sidepods lift the rear wing by 0.027, inside scatter, not adopted on this evidence. Follow-up: s10-s12 lower / narrow the chassis shoulders behind the cockpit (`body.tub_stations` screening switch) to see whether the opposite change gains.
