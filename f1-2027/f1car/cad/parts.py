@@ -262,6 +262,7 @@ def aero_parts(car, rv):
         rs = [(r[:4], r[4]) for r in resample(st, yoff)] if SMOOTH else list(zip(st, yoff))
         sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo, n=72 if SMOOTH else 36) for (x, hw_, z0, z1), yo in rs], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
+    SMOOTH = SMOOTH and car["body"].get("smooth") != "front"      # smooth: front = nose, chassis and sidepods only; engine cover left as drawn
     # slim, low tail. A taller cover on the legal roof line (18.6 deg) fed the rear wing better behind the body alone
     # (0.21 -> 0.32) but the full car lost 0.14 with it (CFD v17 against v9), so it was not adopted.
     cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 150, 380, 900), (XC + 700, 125, 300, 690), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])
