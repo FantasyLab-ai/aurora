@@ -96,6 +96,12 @@ def resample(stations, extra=None, step=60.0):
     return [(x, *row) for x, row in zip(xs, out)]
 
 
+def smooth_on(car, part):
+    """body.smooth: true (everything), "front" (all but the engine cover) or a list of parts from nose, chassis, pods, cover."""
+    sm = car.get("body", {}).get("smooth")
+    return sm is True or (sm == "front" and part != "cover") or (isinstance(sm, (list, tuple)) and part in sm)
+
+
 def loft(stations, **kw):
     if SMOOTH and len(stations) > 2:
         return cq.Solid.makeLoft([superellipse(*s, n=72, **kw) for s in resample(stations)], True)
@@ -104,7 +110,6 @@ def loft(stations, **kw):
 
 def aero_parts(car, rv):
     global SMOOTH
-    SMOOTH = bool(car.get("body", {}).get("smooth"))
     d = car["datums"]
     XC, XR, XA = d["XC"], d["XR"], d["XA"]
     P = {}
@@ -259,10 +264,11 @@ def aero_parts(car, rv):
     st = car.get("body", {}).get("pod_stations") or st      # screening: [x, half-width, z bottom, z top] stations
     yoff = car.get("body", {}).get("pod_yoff") or yoff      # and the lateral centre of each station
     for sgn, tag in ((1, "R"), (-1, "L")):
+        SMOOTH = smooth_on(car, "pods")
         rs = [(r[:4], r[4]) for r in resample(st, yoff)] if SMOOTH else list(zip(st, yoff))
         sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo, n=72 if SMOOTH else 36) for (x, hw_, z0, z1), yo in rs], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
-    SMOOTH = SMOOTH and car["body"].get("smooth") != "front"      # smooth: front = nose, chassis and sidepods only; engine cover left as drawn
+    SMOOTH = smooth_on(car, "cover")
     # slim, low tail. A taller cover on the legal roof line (18.6 deg) fed the rear wing better behind the body alone
     # (0.21 -> 0.32) but the full car lost 0.14 with it (CFD v17 against v9), so it was not adopted.
     cover = loft([(XC + 20, 165, 420, 960), (XC + 300, 150, 380, 900), (XC + 700, 125, 300, 690), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])
@@ -290,13 +296,14 @@ def aero_parts(car, rv):
 
 def chassis_parts(car, rv):
     global SMOOTH
-    SMOOTH = bool(car.get("body", {}).get("smooth"))
     d = car["datums"]
     XC, XA, XPU = d["XC"], d["XA"], d["XPU"]
     P = {}
     ns = car.get("body", {}).get("nose_stations") or [(-1285, 45, 140, 185), (-1000, 85, 150, 262), (-600, 120, 175, 345), (XA, 150, 205, 430)]
+    SMOOTH = smooth_on(car, "nose")
     nose = loft([tuple(x) for x in ns], p=2.6)     # [x, half-width, z bottom, z top]; a raised bottom leaves more room for air to reach the floor
     P["nose_and_front_impact_structure"] = (nose, C["body"])
+    SMOOTH = smooth_on(car, "chassis")
     tub = loft([(XA, 150, 205, 430), (300, 195, 205, 520), (XC - 880, 255, 200, 600), (XC - 860, 300, 76, 630),
                 (XC - 400, 370, 76, 640), (XC, 380, 76, 660), (XPU, 300, 76, 600)], p=3.2)
     cockpit = loft([(XC - 950, 205, 420, 900), (XC - 520, 245, 330, 900), (XC - 40, 235, 300, 900)], p=4.0)
