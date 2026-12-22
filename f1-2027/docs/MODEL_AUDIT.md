@@ -445,3 +445,21 @@ Conclusion: the rear wing is hurt by a fuller chassis but not helped by a slimme
 | C10.9.5 | pawls sit flush only when the nut is home; otherwise an orange band on the axle nose shows | description only, not drawn |
 
 Assumptions not from published data: hub temperature rise 110 K, flange compliance, fatigue load at 60 % of limit, fillet stress concentration 1.6, strength kept at 150 C (7075 0.80, magnesium 0.85).
+
+## Re-based anchor: v44 (22 Dec)
+
+v44_sill is the car as it stands (25 mm sill joining body and floor into one region for C3.12.2 b, lower engine cover sunk into the floor skin), standard mesh, 1250 iterations, averaged over iterations 650-1250. The run was interrupted by a container restart at iteration 330 and resumed from the saved state at 300.
+
+| | v43_asbuilt | v44_sill |
+|---|---|---|
+| front wing | 0.448 | 0.452 |
+| floor | 0.895 | 0.971 |
+| rear wing | 0.409 | 0.503 |
+| body | -0.383 | -0.528 |
+| rear wheel | -0.230 | -0.282 |
+| total ClA | 0.957 | 0.935 |
+| CdA | 0.950 | 0.999 |
+| front balance | 58 % | 53 % |
+| gap to benchmark | 12.98 % | 13.13 % |
+
+The difference in total (-0.022) is well inside the sample standard deviation (0.117), but drag is up 0.05. The history is not settled: total falls from 1.13 at iteration 650 to 0.79 at 1250, so the average depends on the window. v44 is adopted as anchor because it is the legal shape, not because it is better.

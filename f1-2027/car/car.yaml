@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v43_asbuilt   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
+aero_anchor: v44_sill   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
