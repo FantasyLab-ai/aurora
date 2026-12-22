@@ -420,3 +420,13 @@ All five runs carry the 25 mm sill, so the reference is s4_groove25 (total 1.026
 | s9_low_pods | sidepods 6 % lower | 1.010 | 0.448 | 1.041 | 0.53 |
 
 Finding: the smoothing loss comes from the chassis alone (rear wing -0.08, onset energy 0.55 -> 0.42). Nose and sidepod smoothing are neutral. Slimmer sidepods lift the rear wing by 0.027, inside scatter, not adopted on this evidence. Follow-up: s10-s12 lower / narrow the chassis shoulders behind the cockpit (`body.tub_stations` screening switch) to see whether the opposite change gains.
+
+Follow-up (22 Dec, quick mesh, reference s4_groove25 1.026):
+
+| run | change | total ClA | rear wing | floor | note |
+|---|---|---|---|---|---|
+| s10_tub_low | chassis shoulders 30 mm lower | 0.980 | 0.439 | 1.032 | rear wing unchanged, floor -0.04; not adopted |
+| s11_tub_narrow | chassis 20 mm narrower each side | - | - | - | solve diverged (narrow channel between chassis and sidepod); no reading |
+| s12_tub_low_slim_pods | lower shoulders + 8 % narrower pods | 0.963 | 0.420 | 1.031 | not adopted |
+
+Conclusion: the rear wing is hurt by a fuller chassis but not helped by a slimmer one; the drawn chassis is at or near the local best on this mesh. `body.tub_stations` stays as a screening switch only.
