@@ -365,6 +365,19 @@ Reference s0 = the adopted car on the quick mesh. Scatter of these runs is about
 - Smoothing loses 0.11, all at the rear wing, and the loss is the same with the engine cover left alone. So it comes from the front half: the smooth curves make the nose, chassis and sidepods 1 to 2 % fuller between their stations and the air reaching the rear wing has a quarter less energy. Which of the three does it is not yet separated. Not adopted.
 - The 70 mm sill moves 0.08 from "body" to "floor" in the bookkeeping (it covers floor top surface) and costs a further 0.08 net. A 25 mm sill (s4) reads 1.026 total, drag 1.076: 0.02 below the reference, inside the scatter, and still gives one body-to-floor region. Adopted.
 
+### Front wing-to-nose joint (22 Dec)
+
+`python -m f1car.joints.front_wing_mount`. The wing hangs from the nose, so its downforce is carried by the screws in tension every lap. Design load 11.9 kN (wing capability 1.45 at 340 km/h x 1.5); 10.1 kN on one pylon with a 60 / 40 split across the car.
+
+| Result | Value |
+|---|---|
+| Screws | 4 x M6 x 22 titanium per pylon, 14.5 N m (M5 titanium failed thread fatigue at 1.33; M5 steel passes but is heavier) |
+| Worst screw | 4.13 kN, uneven load with one screw missing; static reserve 5.3, separation 3.4 |
+| Thread fatigue | 1.77 |
+| Insert pull-out / washer crush | 2.55 / 1.40 |
+
+The lowest reserve is again the laminate crushing under the washer, as on the rear wing. The wing's drag (0.14) and the pylon spacing are estimates; the pylons themselves are not in the CAD because their FIA reference shapes are not public.
+
 ## Order of work
 
 Largest unverified loads first:

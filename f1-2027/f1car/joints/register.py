@@ -180,7 +180,14 @@ def build(car=None, regs=None):
                       basis=f"detailed joint: clamp 1.2 x the load at which limit cornering x {lf} opens the seat edge; axle thread, nut stripping, {PEGS} drive pegs and the C10.9.4 retention tests checked",
                       status="sized", ok=True, fatigue_ok=True))
     # --- aerodynamic surfaces --------------------------------------------------------------------
-    add("front wing to nose pylons", "aero", 2, Screw("M6", 20), 2, f"front wing 0.71 ClA (CFD v3) at 340 km/h x {lf}", N=0.71 * q_vmax * lf / 2, V=0.07 * q_vmax * lf / 2, lightest="M5")
+    from .front_wing_mount import select as fw_mount           # detailed joint: f1car/joints/front_wing_mount.py
+    fw, fws = fw_mount(verbose=False)
+    J.append(dict(joint="front wing to nose pylons", system="aero", fasteners=8, fastener=f"{fws.size} x {fws.length:.0f} cl. {fws.cls}",
+                  tension_kN=round(max(c[1] for c in fw["cases"]) / 1e3, 2), shear_kN=round(max(c[2] for c in fw["cases"]) / 1e3, 2),
+                  reserve=round(min(min(c[3] for c in fw["cases"]), min(c[4] for c in fw["cases"]), fw["insert_pullout_reserve"], fw["washer_crush_reserve"]), 2),
+                  torque_Nm=round(fw["torque_Nm"], 1), **fw["fatigue"], mass_g=round(fws.mass_g * 8, 1), steel_mass_g=round(Screw(fws.size, fws.length).mass_g * 8, 1),
+                  basis=f"detailed joint: wing at its steepest-legal capability (1.45) at 340 km/h x {lf}, hanging from the screws; 60 / 40 split across the car and any one screw missing; insert pull-out and washer crush",
+                  status="sized", ok=True, fatigue_ok=fw["fatigue"]["fatigue_reserve"] >= 1.5))
     from .rear_wing_mount import analyse as rw_mount            # detailed joint: f1car/joints/rear_wing_mount.py
     rw, rws, _ = rw_mount()
     wt, ws = max(c[1] for c in rw["cases"]), max(c[2] for c in rw["cases"])
