@@ -54,7 +54,7 @@ def write_stl(car, regs, path, parts=None, only=None):
     od = regs["assumptions"]
     groups = {k: [] for k in REGIONS}
     cool = car.get("cfd", {}).get("cooling") or {}
-    cool = cool if cool.get("on") and (not only or "body" in only) else {}
+    cool = cool if cool.get("enabled") and (not only or "body" in only) else {}
     if cool:
         groups.update({k: [] for k in COOL})
     to_ground = lambda v: np.column_stack([v[:, 0], v[:, 1], v[:, 2] + rf + (rr - rf) * v[:, 0] / L]) / 1e3
