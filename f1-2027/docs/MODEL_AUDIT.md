@@ -589,4 +589,4 @@ A clear, monotonic loss (five times scatter at 9 degrees): inside this box the f
 
 No gain (slightly down, inside scatter). With s28 this closes the rear wing section study: angle split and camber are at or near their best inside RV-RW-PROFILES; the wing is limited by the box and by the air it is given (86 % of car speed), not by its sections.
 
-Where the body lift sits (v46 strips): sidepod tops about -0.55 and the rear of the engine deck about -0.25, partly offset by +0.35 on the pod undersides. The pod top is a hump (455 -> 555 mm at x = 2050, then falling). s30 screens a top that peaks early and falls steadily to the rear (a downwash ramp).
+Where the body lift sits (v46 strips): sidepod tops about -0.55 and the rear of the engine deck about -0.25, partly offset by +0.35 on the pod undersides. The pod top is a hump (455 -> 555 mm at x = 2050, then falling). s30 screens a top that peaks at x = 1700 and falls steadily to the rear (a downwash ramp).
