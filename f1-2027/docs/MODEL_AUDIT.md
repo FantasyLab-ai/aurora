@@ -568,3 +568,13 @@ At a fixed horizontal direction the rear wing does not care about exit speed (0.
 Onset flow at the rear wing (v46): 86 % of car speed, arriving 8 degrees downward (v45: 10 degrees). The main plane is set at 5 degrees, so it works at negative incidence. s26/s27 raise it to 9 degrees.
 
 s26/s27 (main plane 9 degrees, flap unchanged) were rejected by the legality gate: the rear wing already fills RV-RW-PROFILES top to bottom, so a steeper main plane lifts the flap out of the roof. Legal trades found by search: main 7 / flap 22.5 and main 9 / flap 16.5 (flap was 27.5). Queued as s28_rw_7_22p5 and s28_rw_9_16p5.
+
+## Rear wing: main-plane angle traded against flap angle (quick mesh, s28)
+
+| run | main / flap | total ClA | rear wing ClA | rear wing CdA | CdA |
+|---|---|---|---|---|---|
+| s21 (car) | 5 / 27.5 | 1.025 | 0.563 | 0.096 | 1.066 |
+| s28_rw_7_22p5 | 7 / 22.5 | 0.909 | 0.452 | 0.079 | 1.035 |
+| s28_rw_9_16p5 | 9 / 16.5 | 0.814 | 0.333 | 0.067 | 1.008 |
+
+A clear, monotonic loss (five times scatter at 9 degrees): inside this box the flap angle is worth far more than the main-plane angle, even though the onset flow is 8-10 degrees downward. Not adopted; the current split stays. Follow-up s29: flap camber 0.12 -> 0.14 and 0.16 at the same angles (both legal; more main-plane camber and a longer flap chord are not).
