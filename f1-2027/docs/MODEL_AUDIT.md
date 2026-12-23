@@ -578,3 +578,15 @@ s26/s27 (main plane 9 degrees, flap unchanged) were rejected by the legality gat
 | s28_rw_9_16p5 | 9 / 16.5 | 0.814 | 0.333 | 0.067 | 1.008 |
 
 A clear, monotonic loss (five times scatter at 9 degrees): inside this box the flap angle is worth far more than the main-plane angle, even though the onset flow is 8-10 degrees downward. Not adopted; the current split stays. Follow-up s29: flap camber 0.12 -> 0.14 and 0.16 at the same angles (both legal; more main-plane camber and a longer flap chord are not).
+
+## Rear wing flap camber (quick mesh, s29)
+
+| run | flap camber | total ClA | rear wing |
+|---|---|---|---|
+| s21 (car) | 0.12 | 1.025 | 0.563 |
+| s29_rw_flapcamber14 | 0.14 | 0.999 | 0.536 |
+| s29_rw_flapcamber16 | 0.16 | 0.994 | 0.526 |
+
+No gain (slightly down, inside scatter). With s28 this closes the rear wing section study: angle split and camber are at or near their best inside RV-RW-PROFILES; the wing is limited by the box and by the air it is given (86 % of car speed), not by its sections.
+
+Where the body lift sits (v46 strips): sidepod tops about -0.55 and the rear of the engine deck about -0.25, partly offset by +0.35 on the pod undersides. The pod top is a hump (455 -> 555 mm at x = 2050, then falling). s30 screens a top that peaks early and falls steadily to the rear (a downwash ramp).
