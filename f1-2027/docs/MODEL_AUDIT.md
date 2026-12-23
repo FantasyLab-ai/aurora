@@ -517,3 +517,16 @@ v45_cooling: the v44 car with cooling air on (43 600 mm2 inlet, rear-deck exit),
 | gap to benchmark | 13.13 % | 12.86 % |
 
 The quick mesh said cooling costs 0.12-0.15; the standard mesh says it gains 0.07 (inside scatter of zero). The floor loss is there on both meshes (-0.11), but on the standard mesh the rear wing and body gain more. The history is also steadier (no drift). Cooling is switched on in car.yaml and v45 is the anchor: it is the more complete car and it is not slower. The quick mesh is therefore not a reliable judge of cooling changes in absolute terms; s20-s22 use it only to rank exit arrangements against s13.
+
+## Cooling exit direction (quick mesh, 23 Dec)
+
+Reference s13 (exit 8 degrees up, 29 m/s). A first attempt at these three ran with cooling off (the YAML key `on` parses as a boolean; renamed `enabled`) and was discarded.
+
+| run | exit | exit speed | total ClA | rear wing | CdA |
+|---|---|---|---|---|---|
+| s13 | 8 deg up | 29 m/s | 0.910 | 0.453 | 1.070 |
+| s22 | 15 deg up | 24 m/s | 0.887 | 0.413 | 1.074 |
+| s21 | horizontal | 42 m/s | 1.025 | 0.563 | 1.066 |
+| s20 | 8 deg up, rear half of deck only | 72 m/s | 0.979 | 0.536 | 1.035 |
+
+The trend is monotonic in angle: the flatter the exit air leaves, the more the rear wing makes (+0.11 from 8 degrees to horizontal, twice quick-mesh scatter). s20's 72 m/s is above car speed and not achievable by a radiator duct; it is a sensitivity only. In this model exit speed follows from angle (same flow through the same deck area), so angle and speed are not separated. v46 confirms the horizontal exit on the standard mesh.
