@@ -590,3 +590,13 @@ A clear, monotonic loss (five times scatter at 9 degrees): inside this box the f
 No gain (slightly down, inside scatter). With s28 this closes the rear wing section study: angle split and camber are at or near their best inside RV-RW-PROFILES; the wing is limited by the box and by the air it is given (86 % of car speed), not by its sections.
 
 Where the body lift sits (v46 strips): sidepod tops about -0.55 and the rear of the engine deck about -0.25, partly offset by +0.35 on the pod undersides. The pod top is a hump (455 -> 555 mm at x = 2050, then falling). s30 screens a top that peaks at x = 1700 and falls steadily to the rear (a downwash ramp).
+
+## Sidepod top as a downwash ramp (quick mesh, s30)
+
+| run | pod top | total ClA | floor | rear wing | body | CdA |
+|---|---|---|---|---|---|---|
+| s21 (car) | hump, peak 555 at x = 2050 | 1.025 | 0.884 | 0.563 | -0.422 | 1.066 |
+| s30_pod_ramp | peak 545 at x = 1700, falling | 1.085 | 1.015 | 0.514 | -0.444 | 1.063 |
+| s30_pod_ramp_low | same, 45 mm lower | 1.074 | 0.991 | 0.519 | -0.438 | 1.071 |
+
+Both variants +0.05 to +0.06 (at quick-mesh scatter, but two runs agree). Not the expected mechanism: body lift did not fall; the floor gained 0.11-0.13 and the rear wing lost 0.05. Exit speed rose to 51-57 m/s because the deck band shrank. v47 confirms the first variant on the standard mesh with the exit band lengthened to keep exit air under car speed.
