@@ -283,7 +283,7 @@ boundaryField {{ inlet {{ type zeroGradient; }} outlet {{ type fixedValue; value
     for fld, val, wf in (("k", k0, "kqRWallFunction"), ("omega", om0, "omegaWallFunction")):
         dims = "[0 2 -2 0 0 0 0]" if fld == "k" else "[0 0 -1 0 0 0 0]"
         wall = f"type {wf}; value uniform {val:.5g};"
-        vout = (1.5 * (0.05 * np.linalg.norm(cool["U_out"])) ** 2) if cool else 0      # air leaving the radiator core: 5 % turbulence, 10 mm scale
+        vout = max(1.5 * (0.05 * np.linalg.norm(cool["U_out"])) ** 2, 1e-3) if cool else 0      # air leaving the radiator core: 5 % turbulence, 10 mm scale
         cko = f"car_coolIn {{ type zeroGradient; }} car_coolOut {{ type fixedValue; value uniform {(vout if fld == 'k' else vout ** 0.5 / (0.09 ** 0.25 * 0.01)):.5g}; }}" if cool else ""
         w(f"0/{fld}", "volScalarField", fld, f"""
 dimensions {dims}; internalField uniform {val:.5g};
