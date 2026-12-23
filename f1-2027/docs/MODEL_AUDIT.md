@@ -484,3 +484,17 @@ The difference in total (-0.022) is well inside the sample standard deviation (0
 Inlet position (quick mesh): s14 (inlet 30 mm higher) total 0.891, floor 0.845; s15 (wide letterbox at the top of the pod face) total 0.879, floor 0.834; s13 was 0.910 / 0.866. All three inside scatter of each other: inlet position on the pod face does not recover the floor load, so the stagnation-relief explanation is not supported. Diagnostics s16-s18 (no flow / inlet only / exit only) separate the inlet, the exit and any meshing effect.
 
 Diagnostics (quick mesh, 23 Dec): s18, exit flow only (inlet closed, so mass is added to the domain; diagnostic, not a physical car): total 1.146, floor 1.100, body -0.419, drag 0.996. Against sealed pods (1.026) the exit jet alone gains 0.12; against s13 (0.910) the inlet flow costs 0.24, wherever it sits on the pod face. The inlet takes air at 35 m/s, about 70 % of car speed, where the onset air behind the front wheel is slower, so it is over-drawing and lowering the pressure over the floor ahead of the pod. s19 enlarges the inlet to 76 400 mm2 (limit 80 000) for 19.8 m/s. s16 (no flow) and s17 (inlet only) crashed on a zero turbulence value at the exit; fixed, s16 re-queued.
+
+s19 (inlet 76 400 mm2, 19.8 m/s): total 0.876, floor 0.803: no recovery, so over-drawing is not the cause either. s16 (openings present, no flow): total 1.037, floor 1.074, the same as sealed pods (1.026 / 1.073), so the openings' meshing is not the cause. Summary of the cooling series on the quick mesh:
+
+| run | total ClA | floor | CdA |
+|---|---|---|---|
+| sealed pods (s4) | 1.026 | 1.073 | 1.076 |
+| openings, no flow (s16) | 1.037 | 1.074 | 1.079 |
+| exit flow only (s18) | 1.146 | 1.100 | 0.996 |
+| full cooling, 43 600 mm2 inlet (s13) | 0.910 | 0.866 | 1.070 |
+| inlet 30 mm higher (s14) | 0.891 | 0.845 | 1.083 |
+| letterbox inlet (s15) | 0.879 | 0.834 | 1.078 |
+| 76 400 mm2 inlet (s19) | 0.876 | 0.803 | 1.098 |
+
+Conclusion: taking the cooling air into the pod costs 0.12-0.15 ClA in this model, independent of inlet position and size on the pod face; the exit jet over the rear deck gives some back. The mechanism is not identified. v45_cooling confirms on the standard mesh.
