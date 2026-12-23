@@ -600,3 +600,18 @@ Where the body lift sits (v46 strips): sidepod tops about -0.55 and the rear of 
 | s30_pod_ramp_low | same, 45 mm lower | 1.074 | 0.991 | 0.519 | -0.438 | 1.071 |
 
 Both variants +0.05 to +0.06 (at quick-mesh scatter, but two runs agree). Not the expected mechanism: body lift did not fall; the floor gained 0.11-0.13 and the rear wing lost 0.05. Exit speed rose to 51-57 m/s because the deck band shrank. v47 confirms the first variant on the standard mesh with the exit band lengthened to keep exit air under car speed.
+
+## Sidepod ramp on the standard mesh (v47): not adopted
+
+Standard mesh, 1250 iterations, averaged over 650-1250.
+
+| | v46 (car) | v47 (pod ramp, exit band x 1900-3050) |
+|---|---|---|
+| floor | 0.880 | 0.914 |
+| rear wing | 0.625 | 0.532 |
+| body | -0.410 | -0.403 |
+| total ClA | 1.081 | 1.031 |
+| CdA | 1.002 | 1.009 |
+| sample std | 0.078 | 0.099 |
+
+The floor gain is real but small (+0.03, against +0.13 on the quick mesh) and the rear wing loses 0.09 (quick mesh: 0.05). Net -0.05; pod stations stay as they are. This is the second time the quick mesh has mis-ranked a change whose effect runs through the rear wing (cooling in v45 the other way): it under-resolves the air arriving at the rear wing. From here, changes upstream of the rear wing are judged on the standard mesh only; the quick mesh is kept for floor-only and wing-section questions.
