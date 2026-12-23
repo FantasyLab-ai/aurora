@@ -530,3 +530,24 @@ Reference s13 (exit 8 degrees up, 29 m/s). A first attempt at these three ran wi
 | s20 | 8 deg up, rear half of deck only | 72 m/s | 0.979 | 0.536 | 1.035 |
 
 The trend is monotonic in angle: the flatter the exit air leaves, the more the rear wing makes (+0.11 from 8 degrees to horizontal, twice quick-mesh scatter). s20's 72 m/s is above car speed and not achievable by a radiator duct; it is a sensitivity only. In this model exit speed follows from angle (same flow through the same deck area), so angle and speed are not separated. v46 confirms the horizontal exit on the standard mesh.
+
+## Horizontal cooling exit confirmed on the standard mesh; anchor v46
+
+Standard mesh, 1250 iterations, averaged over iterations 650-1250.
+
+| | v45 (exit 8 deg up, 29 m/s) | v46 (exit horizontal, 42 m/s) |
+|---|---|---|
+| front wing | 0.455 | 0.456 |
+| floor | 0.858 | 0.880 |
+| rear wing | 0.568 | 0.625 |
+| body | -0.417 | -0.410 |
+| cooling exit | -0.024 | -0.037 |
+| wheels (front / rear) | -0.180 / -0.256 | -0.179 / -0.254 |
+| total ClA | 1.004 | 1.081 |
+| CdA | 1.013 | 1.002 |
+| sample std | 0.074 | 0.078 |
+| gap to benchmark | 12.86 % | 12.66 % |
+
+The gain is +0.077, about one sample standard deviation, and it has the same sign and the same owner (rear wing) as on the quick mesh (+0.11). Adopted: `cfd.cooling.exit_angle_deg: 0`, anchor v46.
+
+Limits. The exit is a flow boundary on the upward-facing rear deck with the velocity vector imposed, so 42 m/s horizontal is what rear-facing louvres would have to deliver; there is no duct or radiator loss model behind it to say that speed is reachable. Angle and speed are still tied together (same flow, smaller projected area). s23-s25 on the quick mesh try to separate them.
