@@ -566,3 +566,5 @@ Reference s21 (horizontal, 42 m/s): 1.025, rear wing 0.563.
 At a fixed horizontal direction the rear wing does not care about exit speed (0.561-0.564 from 38 to 72 m/s). Direction is the lever, not speed. 6 degrees down is +0.05 (at quick-mesh scatter) but needs 63 m/s, above car speed, so it is not adopted. The exit study is closed at horizontal.
 
 Onset flow at the rear wing (v46): 86 % of car speed, arriving 8 degrees downward (v45: 10 degrees). The main plane is set at 5 degrees, so it works at negative incidence. s26/s27 raise it to 9 degrees.
+
+s26/s27 (main plane 9 degrees, flap unchanged) were rejected by the legality gate: the rear wing already fills RV-RW-PROFILES top to bottom, so a steeper main plane lifts the flap out of the roof. Legal trades found by search: main 7 / flap 22.5 and main 9 / flap 16.5 (flap was 27.5). Queued as s28_rw_7_22p5 and s28_rw_9_16p5.
