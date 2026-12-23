@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v44_sill   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
+aero_anchor: v45_cooling   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -93,7 +93,7 @@ cfd:
   skip: []                      # part-name fragments left out of the CFD model, for diagnostic runs only
   include: []                    # extra parts for the CFD model. The exhaust tailpipe was tried here: no measurable effect (cv37_tailpipe), and as a thin-walled open tube it made the next two runs unstable, so it is left out
   cooling:                      # cooling air through the sidepods as flow boundaries (no internal duct modelled): in through a window on the pod front face, out through the pod's rear deck
-    on: false                   # screening switch until confirmed on the standard mesh
+    on: true                    # confirmed on the standard mesh (v45): total 1.00 against 0.94 with sealed pods
     inlet_y: [400, 610]         # window on the pod front face [mm]: 210 x 210 = 44 100 mm2 against 43 333 needed (tools/cooling_apertures.py) and 80 000 allowed (C3.16.9)
     inlet_z: [215, 425]
     exit_x: [2150, 3050]        # band of the pod's upper surface used as the exit: 118 900 mm2 against 200 000 allowed for louvres (C3.16.11); exit speed 29 m/s, 58 % of car speed

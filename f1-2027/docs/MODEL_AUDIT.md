@@ -498,3 +498,22 @@ s19 (inlet 76 400 mm2, 19.8 m/s): total 0.876, floor 0.803: no recovery, so over
 | 76 400 mm2 inlet (s19) | 0.876 | 0.803 | 1.098 |
 
 Conclusion: taking the cooling air into the pod costs 0.12-0.15 ClA in this model, independent of inlet position and size on the pod face; the exit jet over the rear deck gives some back. The mechanism is not identified. v45_cooling confirms on the standard mesh.
+
+## Cooling confirmed on the standard mesh; anchor v45 (23 Dec)
+
+v45_cooling: the v44 car with cooling air on (43 600 mm2 inlet, rear-deck exit), 1250 iterations, averaged 650-1250.
+
+| | v44 sealed | v45 cooling |
+|---|---|---|
+| front wing | 0.452 | 0.455 |
+| floor | 0.971 | 0.858 |
+| rear wing | 0.503 | 0.568 |
+| body + openings | -0.528 | -0.441 |
+| wheels | -0.463 | -0.436 |
+| total ClA | 0.935 | 1.004 |
+| CdA | 0.999 | 1.013 |
+| front balance | 53 % | 48 % |
+| sample std | 0.117 | 0.074 |
+| gap to benchmark | 13.13 % | 12.86 % |
+
+The quick mesh said cooling costs 0.12-0.15; the standard mesh says it gains 0.07 (inside scatter of zero). The floor loss is there on both meshes (-0.11), but on the standard mesh the rear wing and body gain more. The history is also steadier (no drift). Cooling is switched on in car.yaml and v45 is the anchor: it is the more complete car and it is not slower. The quick mesh is therefore not a reliable judge of cooling changes in absolute terms; s20-s22 use it only to rank exit arrangements against s13.
