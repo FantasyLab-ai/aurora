@@ -23,8 +23,8 @@
     },
     {
       "area": "Cooling",
-      "level": "serious",
-      "text": "The sidepods are closed: no air goes through radiators or brake ducts. Inlets and exits are sized against the rules (54 % of the legal inlet is enough) but not yet cut into the shape."
+      "level": "warning",
+      "text": "Cooling air now flows in through the sidepod front and out of the rear deck in the airflow simulation (v45, v46), but as imposed flows: there is no radiator, duct or pressure-loss model behind them, and brake ducts are still closed."
     },
     {
       "area": "Rule parts with private FIA shapes",
@@ -45,7 +45,7 @@
         "Ride-height and rake map from CFD rather than the low-order model",
         "Straight Mode (wings open) in CFD",
         "Tyre deformation and contact-patch squirt",
-        "Cooling flow through radiators and brake ducts",
+        "Radiator and duct pressure loss (cooling air is an imposed flow); brake-duct flow",
         "Transient (DES) runs and wake of a car ahead",
         "Correlation against a wind tunnel or a published full-car model (tool checks done on a wing section, a diffuser body and wheels only)"
       ]

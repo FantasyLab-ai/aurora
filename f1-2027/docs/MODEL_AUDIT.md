@@ -551,3 +551,18 @@ Standard mesh, 1250 iterations, averaged over iterations 650-1250.
 The gain is +0.077, about one sample standard deviation, and it has the same sign and the same owner (rear wing) as on the quick mesh (+0.11). Adopted: `cfd.cooling.exit_angle_deg: 0`, anchor v46.
 
 Limits. The exit is a flow boundary on the upward-facing rear deck with the velocity vector imposed, so 42 m/s horizontal is what rear-facing louvres would have to deliver; there is no duct or radiator loss model behind it to say that speed is reachable. Angle and speed are still tied together (same flow, smaller projected area). s23-s25 on the quick mesh try to separate them.
+
+## Exit speed against exit direction (quick mesh, s23-s25)
+
+Reference s21 (horizontal, 42 m/s): 1.025, rear wing 0.563.
+
+| run | exit | exit speed | total ClA | rear wing | floor | CdA |
+|---|---|---|---|---|---|---|
+| s24 | horizontal, band x 1700-3050 | 38 m/s | 1.031 | 0.561 | 0.888 | 1.074 |
+| s21 | horizontal, band x 2150-3050 | 42 m/s | 1.025 | 0.563 | 0.884 | 1.066 |
+| s25 | horizontal, band x 2450-3050 | 72 m/s | 1.018 | 0.564 | 0.917 | 1.036 |
+| s23 | 6 deg down | 63 m/s | 1.075 | 0.623 | 0.924 | 1.051 |
+
+At a fixed horizontal direction the rear wing does not care about exit speed (0.561-0.564 from 38 to 72 m/s). Direction is the lever, not speed. 6 degrees down is +0.05 (at quick-mesh scatter) but needs 63 m/s, above car speed, so it is not adopted. The exit study is closed at horizontal.
+
+Onset flow at the rear wing (v46): 86 % of car speed, arriving 8 degrees downward (v45: 10 degrees). The main plane is set at 5 degrees, so it works at negative incidence. s26/s27 raise it to 9 degrees.
