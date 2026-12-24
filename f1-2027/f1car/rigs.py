@@ -113,6 +113,30 @@ def brake_stop(car=None, regs=None, v0_kph=330, v1_kph=80):
                 temp_rise_K=dict(front=e_f / 2 / (mf * bt["disc_cp"]), rear=e_r / 2 / (mr * bt["disc_cp"])))
 
 
+def braking_dive(car=None, regs=None, speeds=(330, 300, 250, 200, 150, 100), static=None, anti_dive=0.0):
+    """Plank clearance at peak braking, quasi-static: aero load plus longitudinal load transfer on springs and tyres.
+    anti_dive is the share of the transferred load the front links carry directly, which removes that share of the
+    spring travel but none of the tyre squash. Damper transient overshoot is not modelled (optimistic)."""
+    car, regs = car or load_car(), regs or load_regs()
+    if static:
+        car = dict(car, wheels=dict(car["wheels"], front_ride_height=static[0], rear_ride_height=static[1]))
+    veh = Vehicle(car, regs)
+    ch, ty, w = car["chassis"], car["tyres"], car["wheels"]
+    cf = 1 / ch["wheel_rate_front"] + 1 / ty["vertical_stiffness_front"]
+    cr = 1 / ch["wheel_rate_rear"] + 1 / ty["vertical_stiffness_rear"]
+    rows = []
+    for kph in speeds:
+        v = kph / 3.6
+        base = platform(car, speeds=(kph,))[0]
+        a = veh.ax_brake_max(v) + 0.5 * RHO * veh.aero["corner"]["CdA"] * v * v / veh.m
+        dfz = veh.m * a * veh.h / veh.L                                   # axle load moved rear to front
+        rf = base["rh_front"] - 1e3 * dfz / 2 * ((1 - anti_dive) / ch["wheel_rate_front"] + 1 / ty["vertical_stiffness_front"])
+        rr = base["rh_rear"] + 1e3 * dfz / 2 * cr
+        rows.append(dict(kph=kph, decel_g=a / G, rh_front=rf, rh_rear=rr,
+                         plank_clearance=rf + (rr - rf) * 730.0 / car["datums"]["XR"] - 10.0))
+    return rows
+
+
 def straight(car=None, regs=None, ers_kw=300):
     veh = Vehicle(car, regs)
     lim = veh.limits()
@@ -143,6 +167,9 @@ def main():
     for r in platform():
         print(f"  {r['kph']:3d} km/h  rh {r['rh_front']:5.1f}/{r['rh_rear']:5.1f} mm  ClA {r['ClA']:.2f}  balance {r['balance']:.3f}  "
               f"downforce {r['downforce_N'] / 1e3:5.1f} kN  plank clearance {r['plank_clearance']:5.1f} mm")
+    print("\nBRAKING DIVE (peak braking, static 18.5/48 = the CFD attitude at 180 km/h)")
+    for r in braking_dive(static=(18.5, 48.0)):
+        print(f"  {r['kph']:3d} km/h  {r['decel_g']:.2f} g  rh {r['rh_front']:5.1f}/{r['rh_rear']:5.1f} mm  plank clearance {r['plank_clearance']:5.1f} mm")
     print("\nSEVEN-POST"); [print(f"  {k}: {v}") for k, v in seven_post().items()]
     print("\nBRAKE STOP"); [print(f"  {k}: {v}") for k, v in brake_stop().items()]
     print("\nSTRAIGHT LINE"); [print(f"  {k}: {v:.2f}") for k, v in straight().items()]
