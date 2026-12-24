@@ -868,3 +868,23 @@ All eight pass; one test added (24 tests). Honest limits: the disc dimensions an
 catalogue-level values from memory, not read from the standard; the heave element motion ratio (0.6) is assumed
 because the inboard front suspension is not yet laid out; the bump factor of 3 is a judgement, and at 82 % against
 an 85 % stop the margin on it is thin; disc fatigue under repeated braking is not checked; the part is not in CAD.
+
+## Floor mouth and throat re-checked at 15 mm front (s36-s39, quick mesh)
+
+The earlier optimum for the tunnel mouth (lead height 100 mm) and throat (0 mm) was found at a 20 mm front
+ride height. Re-checked at 15 / 45 mm with the anti-dive links, quick mesh (scatter 0.03-0.05):
+
+| Run | Change | Total ClA | Floor | Rear wing | Body | Front share |
+|---|---|---|---|---|---|---|
+| s36_ref_antidive | reference (lead 100, throat 0) | 0.949 | 0.797 | 0.578 | -0.443 | 52 % |
+| s37_lead130 | mouth lead height 130 mm | 0.933 | 0.775 | 0.569 | -0.418 | 52 % |
+| s38_lead70 | mouth lead height 70 mm | 0.984 | 0.863 | 0.603 | -0.495 | 49 % |
+| s39_throat5 | throat raised 5 mm | 0.920 | 0.794 | 0.558 | -0.436 | 53 % |
+
+- Lead height is monotonic over 130 / 100 / 70 mm (0.933 / 0.949 / 0.984); the floor alone gains 0.066 at
+  70 mm, part of it handed back by the body above. The total gain (0.035) is at the edge of the quick-mesh
+  scatter, so it is a candidate, not a result: standard-mesh run v55_lead70 decides.
+- Raising the throat loses; throat stays at 0.
+- Caution on the reference: s36 reads 0.949 where s31 (same settings, old wishbone mounts) read 1.108. The
+  standard mesh saw no such loss from the links (v48 1.256, v53 1.289). The quick mesh is therefore not
+  trustworthy for the absolute level across a suspension change; only the within-study ranking is used.
