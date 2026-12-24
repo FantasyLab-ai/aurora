@@ -629,3 +629,10 @@ Reference s21 (front 20 / rear 45 mm): 1.025.
 | h_20_60 | 20 / 60 | 1.005 | 0.850 | 0.496 | 0.553 | 1.069 |
 
 Front height: about +0.013 ClA per mm lower, monotonic over 30 -> 12 mm. Rear: 45 mm is the best of three. Not adopted: needs the standard mesh and a grounding check (plank and front wing under braking dive) first. h_8_45 and h_12_55 queued.
+
+| run | front / rear mm | total ClA | floor | front wing | rear wing | CdA |
+|---|---|---|---|---|---|---|
+| h_8_45 | 8 / 45 | 1.026 | 0.788 | 0.525 | 0.607 | 1.055 |
+| h_12_55 | 12 / 55 | 1.028 | 0.789 | 0.522 | 0.609 | 1.054 |
+
+Past 12 / 45 the floor drops from 0.97 to 0.79 in both directions (lower front, or higher rear), while the wings keep gaining: the floor stalls once the nose-down attitude passes roughly 35 mm over the wheelbase. So 12 / 45 is a narrow peak on this mesh, with a cliff 4 mm away. v48 checks it on the standard mesh.
