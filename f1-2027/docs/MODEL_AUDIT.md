@@ -804,3 +804,24 @@ Not done: the stop itself is not designed as a part (stack, housing, fasteners),
 against the chassis structure, damper transients and kerbs are not modelled, and anti-dive changes brake feel and
 front grip over bumps, which nothing here measures. Benchmark gap unchanged at 12.08 % (the lap model does not use
 these). v53 re-runs 15 / 45 on the standard mesh with the moved links.
+
+## Anchor v53: the car with the anti-dive links (26 Dec)
+
+Standard mesh, 15 / 45 mm, settled average over iterations 650-1250. Same body as v48; only the two moved
+front wishbone mounts and the tie rod differ.
+
+| | v48 | v53 |
+|---|---|---|
+| Front wing | 0.489 | 0.489 |
+| Floor | 1.011 | 1.025 |
+| Rear wing | 0.565 | 0.574 |
+| Body | −0.334 | −0.333 |
+| Total ClA | 1.256 | 1.289 |
+| CdA | 1.010 | 0.994 |
+| Front share | 53.8 % | 52.8 % |
+| Sample std | 0.060 | 0.063 |
+| Gap | 12.08 % | 11.79 % |
+
+Reading: the moved links cost nothing. The +0.033 is inside the run-to-run resolution (about 0.08), so this is a
+repeat of v48, not a gain; every component agrees within 0.015. v53 becomes the anchor because it is the geometry
+the car file now describes. The 0.3-point change in gap is noise-level and should be read that way.
