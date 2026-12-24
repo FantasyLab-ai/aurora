@@ -38,7 +38,7 @@ def platform(car=None, speeds=(100, 150, 200, 250, 300, 330), mode="corner"):
                 break
             rf, rr = 0.5 * (rf + nf), 0.5 * (rr + nr)
         rows.append(dict(kph=kph, rh_front=rf, rh_rear=rr, ClA=a["ClA"], balance=a["balance_front"], downforce_N=down,
-                         plank_clearance=min(rf, rr) - 10.0))            # the plank is 10 mm below Z = 0 (C3.6.1)
+                         plank_clearance=rf + (rr - rf) * 730.0 / car["datums"]["XR"] - 10.0))   # plank underside is 10 mm below Z = 0 (C3.6.1); its lowest point is its front end, 730 mm behind the front axle
     return rows
 
 

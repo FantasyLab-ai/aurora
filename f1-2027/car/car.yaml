@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v46_exit_flat   # CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
+aero_anchor: v48_rh15   # v48 = v46 run at 15 / 45 mm ride height (was 20 / 45). CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)
@@ -14,7 +14,7 @@ wheels:
   tyre_shoulder: 45.0           # mm; rounded tyre shoulders. Square-edged tyres gave 1.7x the wind-tunnel lift and drag of an isolated wheel (tools/wheel_check.py); 45 mm brings lift within 6 %. Estimated radius, not a Pirelli dimension
   front_origin_y: 600
   rear_origin_y: 522
-  front_ride_height: 40    # ground to Z=0 reference plane at the front axle; set by plank clearance under load
+  front_ride_height: 40    # static, ground to Z=0 reference plane at the front axle. NOT consistent with the CFD attitude (15 / 45 at 180 km/h needs 18.5 / 48 static): see MODEL_AUDIT "Ride height adopted"; kept so the benchmark basis does not move
   rear_ride_height: 60
 mass:
   car_excl_tyres_kg: 726.0     # target: on the qualifying limit, made up with ballast

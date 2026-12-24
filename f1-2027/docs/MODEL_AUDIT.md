@@ -638,3 +638,30 @@ Front height: about +0.013 ClA per mm lower, monotonic over 30 -> 12 mm. Rear: 4
 Past 12 / 45 the floor drops from 0.97 to 0.79 in both directions (lower front, or higher rear), while the wings keep gaining: the floor stalls once the nose-down attitude passes roughly 35 mm over the wheelbase. So 12 / 45 is a narrow peak on this mesh, with a cliff 4 mm away. v48 checks it on the standard mesh.
 
 v48_rh12 (standard mesh, 12 / 45) diverged at iteration 281: floating point exception in the pressure solver, 55 highly skewed cells in the mesh. No result. Replaced by v48_rh15 (15 / 45), which is also the more usable setting, away from the cliff.
+
+## Ride height adopted: 15 / 45 mm, anchor v48 (25 Dec)
+
+Standard mesh, 1250 iterations, averaged over 650-1250. Same mesh settings and cell count as v46 (3.10 M against 3.11 M).
+
+| | v46 (20 / 45) | v48 (15 / 45) |
+|---|---|---|
+| front wing | 0.456 | 0.489 |
+| floor | 0.880 | 1.011 |
+| rear wing | 0.625 | 0.565 |
+| body | -0.410 | -0.334 |
+| wheels (front / rear) | -0.179 / -0.254 | -0.169 / -0.270 |
+| total ClA | 1.081 | 1.256 |
+| CdA | 1.002 | 1.010 |
+| front balance | 44 % | 54 % |
+| sample std | 0.078 | 0.060 |
+| gap to benchmark | 12.66 % | 12.08 % |
+
++0.175, more than twice the sample standard deviation, steady history (1.21-1.32 over the last 250 iterations). The first reading at 650 iterations was 1.43 and did not hold. The quick mesh predicted +0.065 for this step: it under-read the floor again.
+
+What it costs:
+
+- Balance. 54 % of the downforce is now on the front axle against a 44-45 % target. The lap model already charges for this (12.08 % is with the imbalance). v49 takes the front flaps back to 2 / 3 degrees to rebalance.
+- Grounding (`f1car.rigs.platform`, static heights set so the car sits at 15 / 45 at 180 km/h: 18.5 / 48 mm). Plank clearance 13.8 mm at 100 km/h, 11.4 at 180, 8.5 at 250, 4.4 at 330. Positive everywhere in steady running; braking dive and kerbs not yet checked. The rig's clearance formula used min(front, rear) - 10, which ignored that the plank's lowest point is its front end 730 mm behind the axle; corrected.
+- The floor-stall cliff seen on the quick mesh at 8 / 45 is at the 330 km/h attitude (7.8 / 38.6). On a straight that sheds downforce and drag, which is not a loss, but it is unverified on the standard mesh (the 12 mm run diverged).
+
+Basis issue found, not fixed: car.yaml's static ride heights (40 / 60) never matched the attitude the CFD runs at. Setting them to the consistent 18.5 / 48 moves the benchmark car's calibration as well (its ClA 5.35 -> 5.62) and shifts every gap figure up by about 0.9 points (v46 13.58 %, v48 13.06 %). The improvement from v46 to v48 is 0.5-0.6 points on either basis. The static heights are left at 40 / 60 so the gap series stays comparable; re-basing is a separate, explicit step.
