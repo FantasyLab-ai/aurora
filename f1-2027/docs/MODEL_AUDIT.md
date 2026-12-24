@@ -686,3 +686,26 @@ this car does not yet have: a front heave (third) spring with a bump stop that s
 anti-dive, and they accept light skid-block contact. **Open:** design the heave element and anti-dive geometry;
 until then the 15 / 45 result holds for mid-speed corners and is unproven for the heaviest braking zones.
 Not modelled: damper transients, kerbs, tyre squash growth with speed.
+
+## Front-wing trim at 15 / 45 mm (v49): not adopted (26 Dec)
+
+Aim: move the front share of downforce from 54 % back toward 44-45 % by cutting the two rear front-wing flaps
+from 4.0 / 5.5 deg to 2.0 / 3.0 deg. Standard mesh, settled average over iterations 650-1250.
+
+| | v48 | v49 (trimmed) |
+|---|---|---|
+| Front wing | 0.489 | 0.414 |
+| Floor | 1.011 | 0.931 |
+| Rear wing | 0.565 | 0.545 |
+| Body | −0.334 | −0.362 |
+| Total ClA | 1.256 | 1.042 |
+| CdA | 1.010 | 1.004 |
+| Front share | 53.8 % | 51.1 % |
+| Sample std | 0.060 | 0.095 |
+| Benchmark gap | 12.08 % | 12.66 % |
+
+Reading: the trim took 0.075 off the front wing as intended, but the floor lost 0.08 with it and the rear wing did
+not gain. The front share moved only 2.7 points for a 0.21 loss in total. The first reading at 650 iterations
+(1.304, rear wing 0.685) was wrong again; third time a first reading has overstated. Conclusion: on this car the
+front wing loading feeds the floor, so balance has to come from adding rear load, not from removing front load.
+Anchor stays v48.
