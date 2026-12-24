@@ -733,3 +733,26 @@ ground under braking even earlier than 15 mm does (see the braking-dive section)
 gain came with the lower rear, so the next run isolates rear height at 15 mm front (v51, 15 / 42).
 Operational note: this run was repeated from iteration 650 after the disk filled; solver files of closed meshing
 trials (fms_*) were removed to make room.
+
+## Rear ride height at 15 mm front (v51, 15 / 41 mm): not adopted (26 Dec)
+
+Aim: v50 (11 / 42) loaded the rear wing more; test whether a lower rear alone does that. 15 / 42 diverged twice
+about 20 iterations after the switch to second order (stable at first order, so a bad cell in that mesh), so the
+test was run at 15 / 41. Standard mesh, settled average over iterations 650-1250.
+
+| | v48 (15 / 45) | v51 (15 / 41) | v50 (11 / 42) |
+|---|---|---|---|
+| Front wing | 0.489 | 0.474 | 0.501 |
+| Floor | 1.011 | 0.943 | 0.959 |
+| Rear wing | 0.565 | 0.579 | 0.632 |
+| Body | −0.334 | −0.373 | −0.366 |
+| Total ClA | 1.256 | 1.136 | 1.259 |
+| CdA | 1.010 | 1.002 | 0.983 |
+| Front share | 53.8 % | 51.7 % | 50.4 % |
+| Sample std | 0.060 | 0.073 | 0.066 |
+| Gap | 12.08 % | 12.35 % | 11.65 % |
+
+Reading: lowering the rear alone costs the floor 0.07 (less rake, less expansion) and barely helps the rear wing.
+The v50 result therefore came from the lower front, not the lower rear: the floor wants rake of about 30 mm and
+the lowest front height the plank allows. Rear height stays 45 mm. The three runs also show the size of what can
+be resolved: differences under about 0.08 in total ClA are not distinguishable on this mesh.
