@@ -79,6 +79,22 @@ class Corner:
         return rack, self.pose(0.0, rack)
 
 
+def anti_dive_slope(car):
+    """Side-view slope (tan) of the line from the front contact patch to the instant centre of the front wishbones.
+    Positive = instant centre behind the axle and above the ground = anti-dive for outboard brakes.
+    Anti-dive share = slope * wheelbase / CoG height * front share of brake force."""
+    f = car["suspension"]["front"]
+    def axis(a, b, o):                                       # wishbone inner axis slope dz/dx, carried through the outer joint
+        m = (f[b][2] - f[a][2]) / (f[b][0] - f[a][0])
+        return m, f[o][2] - m * f[o][0]
+    (ml, cl), (mu, cu) = axis("lower_inner_front", "lower_inner_rear", "lower_outer"), axis("upper_inner_front", "upper_inner_rear", "upper_outer")
+    if abs(ml - mu) < 1e-9:
+        return ml
+    x = (cu - cl) / (ml - mu); z = ml * x + cl
+    ground = -car["wheels"]["front_ride_height"]
+    return (z - ground) / (x - f["wheel_centre"][0])
+
+
 def kc_report(car=None, regs=None, axle="front"):
     car, regs = car or load_car(), regs or load_regs()
     c = Corner(car["suspension"][axle])

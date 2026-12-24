@@ -139,6 +139,7 @@ chassis:
   roll_stiffness_front_share: 0.56
   brake_efficiency: 0.97       # how close the brake balance gets to ideal over a stop
   wheel_rate_front: 300000     # N/m at the wheel, heave (springs + heave element); set by plank clearance at 330 km/h
+  front_heave_stop: {engage_mm: 3.5, rate: 600000}   # bump stop on the front heave element: engages 3.5 mm of wheel travel below static (just past the 180 km/h attitude) and adds 600 N/mm per wheel; sized by rigs.braking_dive
   wheel_rate_rear: 250000
   damping_ratio: 0.55
 suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, at Legality Setup
@@ -148,12 +149,12 @@ suspension:        # right-hand side hardpoints [x, y, z] in the car frame, mm, 
     wheel_centre: [0, 767, 317.5]
     camber_deg: -3.0
     lower_inner_front: [-160, 185, 215]
-    lower_inner_rear: [220, 205, 205]
+    lower_inner_rear: [220, 205, 213]    # raised 8 mm and the upper rear lowered 7 mm (26 Dec): wishbone axes converge behind the axle for about 40 % anti-dive
     upper_inner_front: [-130, 215, 400]
-    upper_inner_rear: [230, 235, 385]
+    upper_inner_rear: [230, 235, 378]
     lower_outer: [8, 642, 224]
     upper_outer: [-2, 628, 436]        # caster 2.7 deg keeps steer-induced ride height change inside C10.2.6(b)
-    tie_rod_inner: [-105, 175, 242]     # height tuned for zero bump steer
+    tie_rod_inner: [-105, 175, 244.7]   # height tuned for zero bump steer (re-tuned with the anti-dive hardpoints)
     tie_rod_outer: [-98, 634, 262]
     pushrod_outer: [8, 597, 236]
     pushrod_inner: [95, 170, 420]

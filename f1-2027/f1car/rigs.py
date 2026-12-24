@@ -15,6 +15,7 @@ from . import load_car, load_regs
 from .massbudget import rollup
 from .aero import car_aero, cfd_anchored
 from .dynamics import Vehicle, RHO, G
+from .suspension import anti_dive_slope
 
 
 def front_travel(force, ch):
@@ -122,10 +123,10 @@ def brake_stop(car=None, regs=None, v0_kph=330, v1_kph=80):
                 temp_rise_K=dict(front=e_f / 2 / (mf * bt["disc_cp"]), rear=e_r / 2 / (mr * bt["disc_cp"])))
 
 
-def braking_dive(car=None, regs=None, speeds=(330, 300, 250, 200, 150, 100), static=None, anti_dive=0.0):
+def braking_dive(car=None, regs=None, speeds=(330, 300, 250, 200, 150, 100), static=None, anti_dive=None):
     """Plank clearance at peak braking, quasi-static: aero load plus longitudinal load transfer on springs and tyres.
     anti_dive is the share of the transferred load the front links carry directly, which removes that share of the
-    spring travel but none of the tyre squash. Damper transient overshoot is not modelled (optimistic)."""
+    spring travel but none of the tyre squash; by default it comes from the wishbone hardpoints. Damper transient overshoot is not modelled (optimistic)."""
     car, regs = car or load_car(), regs or load_regs()
     if static:
         car = dict(car, wheels=dict(car["wheels"], front_ride_height=static[0], rear_ride_height=static[1]))
@@ -139,11 +140,15 @@ def braking_dive(car=None, regs=None, speeds=(330, 300, 250, 200, 150, 100), sta
         base = platform(car, speeds=(kph,))[0]
         a = veh.ax_brake_max(v) + 0.5 * RHO * veh.aero["corner"]["CdA"] * v * v / veh.m
         dfz = veh.m * a * veh.h / veh.L                                   # axle load moved rear to front
+        if anti_dive is None:
+            wf, wr = veh.axle_loads(v, "corner")
+            share = (wf + dfz) / (wf + wr)                                # ideal brake balance at this stop
+            anti_dive = max(0.0, anti_dive_slope(car) * veh.L / veh.h * share)
         f0 = base["front_aero_per_wheel_N"]                               # springs see aero + the part of the transfer the links do not carry
         rf = base["rh_front"] - 1e3 * (front_travel(f0 + dfz / 2 * (1 - anti_dive), ch) - front_travel(f0, ch)
                                        + dfz / 2 / ty["vertical_stiffness_front"])
         rr = base["rh_rear"] + 1e3 * dfz / 2 * cr
-        rows.append(dict(kph=kph, decel_g=a / G, rh_front=rf, rh_rear=rr,
+        rows.append(dict(kph=kph, decel_g=a / G, anti_dive=anti_dive, rh_front=rf, rh_rear=rr,
                          plank_clearance=rf + (rr - rf) * 730.0 / car["datums"]["XR"] - 10.0))
     return rows
 
@@ -179,8 +184,8 @@ def main():
         print(f"  {r['kph']:3d} km/h  rh {r['rh_front']:5.1f}/{r['rh_rear']:5.1f} mm  ClA {r['ClA']:.2f}  balance {r['balance']:.3f}  "
               f"downforce {r['downforce_N'] / 1e3:5.1f} kN  plank clearance {r['plank_clearance']:5.1f} mm")
     print("\nBRAKING DIVE (peak braking, static 18.5/48 = the CFD attitude at 180 km/h)")
-    for r in braking_dive(static=(18.5, 48.0)):
-        print(f"  {r['kph']:3d} km/h  {r['decel_g']:.2f} g  rh {r['rh_front']:5.1f}/{r['rh_rear']:5.1f} mm  plank clearance {r['plank_clearance']:5.1f} mm")
+    for r in braking_dive(static=(18.5, 48.0), speeds=(330, 250, 180)):
+        print(f"  {r['kph']:3d} km/h  {r['decel_g']:.2f} g  anti-dive {r['anti_dive'] * 100:.0f} %  rh {r['rh_front']:5.1f}/{r['rh_rear']:5.1f} mm  plank clearance {r['plank_clearance']:5.1f} mm")
     print("\nSEVEN-POST"); [print(f"  {k}: {v}") for k, v in seven_post().items()]
     print("\nBRAKE STOP"); [print(f"  {k}: {v}") for k, v in brake_stop().items()]
     print("\nSTRAIGHT LINE"); [print(f"  {k}: {v:.2f}") for k, v in straight().items()]

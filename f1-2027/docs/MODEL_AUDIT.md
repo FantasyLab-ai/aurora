@@ -777,3 +777,30 @@ mesh, so balance from the quick mesh is indicative only.
 Later / gentler roof (same day): s34 (half step gentler) 1.093, floor 0.881, rear wing 0.616; s35 (full step
 gentler) 1.100, floor 0.903, rear wing 0.603; baseline 1.108. All within scatter (0.03-0.05). The baseline
 parabola sits on a plateau: gentler changes nothing, steeper loses. Diffuser roof study closed.
+
+## Front heave bump stop and anti-dive adopted (26 Dec)
+
+Closes the open item from the braking-dive section. Two changes in `car/car.yaml`:
+
+1. **Anti-dive geometry.** Front lower wishbone rear inner mount raised 8 mm (z 205 -> 213), upper rear inner mount
+   lowered 7 mm (z 385 -> 378). The wishbone axes now converge behind the axle above the ground;
+   `suspension.anti_dive_slope` gives 46 % anti-dive at the ideal brake balance (it was −5 %, slightly pro-dive).
+   Tie-rod inner height re-tuned 242 -> 244.7 mm for zero bump steer. Roll centre rises 47 -> 68 mm.
+   C10.3.1, C10.2.6b, C10.3.4 still pass; bodywork legality gate passes.
+2. **Bump stop on the front heave element.** Engages after 3.5 mm of wheel travel below static (just past the
+   180 km/h attitude, so the mid-speed platform is unchanged) and adds 600 N/mm per wheel.
+
+Plank clearance at peak braking, static 18.5 / 48 mm (`rigs.braking_dive`):
+
+| From | Before | Now |
+|---|---|---|
+| 330 km/h (4.2 g) | −1.1 mm | 2.7 mm |
+| 300 km/h | 0.9 mm | 4.1 mm |
+| 250 km/h | 4.1 mm | 6.3 mm |
+
+Steady running: 15.0 / 44.9 mm at 180 km/h (unchanged), 8.8 / 38.5 at 330 km/h (was 7.8). Doubling the stop rate
+to 1200 N/mm gains only 0.4 mm: what is left is tyre squash, which no spring removes.
+Not done: the stop itself is not designed as a part (stack, housing, fasteners), the moved mounts are not checked
+against the chassis structure, damper transients and kerbs are not modelled, and anti-dive changes brake feel and
+front grip over bumps, which nothing here measures. Benchmark gap unchanged at 12.08 % (the lap model does not use
+these). v53 re-runs 15 / 45 on the standard mesh with the moved links.
