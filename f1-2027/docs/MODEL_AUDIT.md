@@ -825,3 +825,24 @@ front wishbone mounts and the tie rod differ.
 Reading: the moved links cost nothing. The +0.033 is inside the run-to-run resolution (about 0.08), so this is a
 repeat of v48, not a gain; every component agrees within 0.015. v53 becomes the anchor because it is the geometry
 the car file now describes. The 0.3-point change in gap is noise-level and should be read that way.
+
+## 13 / 43 mm (v54): not adopted; the floor is at the edge of stall below 15 mm (27 Dec)
+
+Standard mesh, anti-dive links, settled average over iterations 650-1250.
+
+| | v53 (15 / 45) | v54 (13 / 43) | v50 (11 / 42, old links) |
+|---|---|---|---|
+| Floor | 1.025 | 0.888 | 0.959 |
+| Rear wing | 0.574 | 0.577 | 0.632 |
+| Body | −0.333 | −0.422 | −0.366 |
+| Total ClA | 1.289 | 1.064 | 1.259 |
+| Sample std | 0.063 | 0.108 | 0.066 |
+| Gap | 11.79 % | 12.56 % | 11.65 % |
+
+Reading: 2 mm lower loses 0.22, and the run is unsteady: the history falls from 1.2 to 0.9-1.0 over the window and
+never settles (std 0.108, the highest of any anchor-quality run). v50 at 11 / 42 also drifted down in its last 200
+iterations. Together with the quick-mesh map (peak at 12 mm, collapse at 8 mm) this says the floor is close to
+stall anywhere below 15 mm and which side it lands on is not repeatable on this mesh. 15 / 45 stays: it has now
+given 1.256 and 1.289 on two meshes with a steady history. A lower front is not a usable gain with this floor.
+What a team would do next is make the floor tolerant of low ride height (edge sealing, mouth feed) rather than
+chase the height; that is the same floor-mouth energy problem (0.68 inner / 0.38 outer) already recorded.
