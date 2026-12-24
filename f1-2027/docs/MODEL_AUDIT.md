@@ -665,3 +665,24 @@ What it costs:
 - The floor-stall cliff seen on the quick mesh at 8 / 45 is at the 330 km/h attitude (7.8 / 38.6). On a straight that sheds downforce and drag, which is not a loss, but it is unverified on the standard mesh (the 12 mm run diverged).
 
 Basis issue found, not fixed: car.yaml's static ride heights (40 / 60) never matched the attitude the CFD runs at. Setting them to the consistent 18.5 / 48 moves the benchmark car's calibration as well (its ClA 5.35 -> 5.62) and shifts every gap figure up by about 0.9 points (v46 13.58 %, v48 13.06 %). The improvement from v46 to v48 is 0.5-0.6 points on either basis. The static heights are left at 40 / 60 so the gap series stays comparable; re-basing is a separate, explicit step.
+
+## Braking dive at the 15 / 45 mm ride height (26 Dec)
+
+New check `rigs.braking_dive`: aero-settled ride height plus the load moved to the front axle at peak braking,
+taken on springs and tyres, quasi-static. Static setting 18.5 / 48 mm (the setting that gives 15 / 45 at 180 km/h).
+
+| From | Peak decel | Front ride height | Plank clearance, no anti-dive | With 50 % anti-dive |
+|---|---|---|---|---|
+| 330 km/h | 4.2 g | −2.1 mm | **−1.1 mm (contact)** | +0.7 mm |
+| 300 km/h | 3.9 g | 0.4 mm | 0.9 mm | n/a |
+| 250 km/h | 3.3 g | 4.2 mm | 4.1 mm | 5.6 mm |
+| 200 km/h | 2.8 g | 7.5 mm | 6.9 mm | n/a |
+| 100 km/h | 2.2 g | 12.2 mm | 10.9 mm | n/a |
+
+Reading: the adopted ride height is not safe under braking above about 300 km/h without help. Anti-dive front
+geometry alone (50 %) leaves under 1 mm, which a damper overshoot or any bump removes. Raising the static front to
+24 mm gives 2.6 mm at 330 km/h but gives away the front height that produced the gain. What real cars do, and what
+this car does not yet have: a front heave (third) spring with a bump stop that stiffens sharply at high load, plus
+anti-dive, and they accept light skid-block contact. **Open:** design the heave element and anti-dive geometry;
+until then the 15 / 45 result holds for mid-speed corners and is unproven for the heaviest braking zones.
+Not modelled: damper transients, kerbs, tyre squash growth with speed.
