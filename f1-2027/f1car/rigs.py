@@ -17,6 +17,15 @@ from .aero import car_aero, cfd_anchored
 from .dynamics import Vehicle, RHO, G
 
 
+def front_travel(force, ch):
+    """Front wheel travel [m] from the static position under an added per-wheel load [N]. Linear at the wheel rate
+    until the heave bump stop engages (chassis.front_heave_stop: engage_mm of travel, then rate added), if fitted."""
+    k1, stop = ch["wheel_rate_front"], ch.get("front_heave_stop")
+    if not stop or force <= k1 * stop["engage_mm"] / 1e3:
+        return force / k1
+    return stop["engage_mm"] / 1e3 + (force - k1 * stop["engage_mm"] / 1e3) / (k1 + stop["rate"])
+
+
 def platform(car=None, speeds=(100, 150, 200, 250, 300, 330), mode="corner"):
     car = car or load_car()
     mb, ch, ty, w = rollup(car), car["chassis"], car["tyres"], car["wheels"]
@@ -32,12 +41,12 @@ def platform(car=None, speeds=(100, 150, 200, 250, 300, 330), mode="corner"):
             a = dict(ClA=af + ar, balance_front=af / (af + ar) if abs(af + ar) > 1e-6 else 0.0)
             down = q * a["ClA"]
             ff, fr = q * af / 2, q * ar / 2                                      # per wheel
-            nf = w["front_ride_height"] - 1e3 * ff * (1 / ch["wheel_rate_front"] + 1 / ty["vertical_stiffness_front"])
+            nf = w["front_ride_height"] - 1e3 * (front_travel(ff, ch) + ff / ty["vertical_stiffness_front"])
             nr = w["rear_ride_height"] - 1e3 * fr * (1 / ch["wheel_rate_rear"] + 1 / ty["vertical_stiffness_rear"])
             if abs(nf - rf) + abs(nr - rr) < 0.02:
                 break
             rf, rr = 0.5 * (rf + nf), 0.5 * (rr + nr)
-        rows.append(dict(kph=kph, rh_front=rf, rh_rear=rr, ClA=a["ClA"], balance=a["balance_front"], downforce_N=down,
+        rows.append(dict(kph=kph, front_aero_per_wheel_N=ff, rh_front=rf, rh_rear=rr, ClA=a["ClA"], balance=a["balance_front"], downforce_N=down,
                          plank_clearance=rf + (rr - rf) * 730.0 / car["datums"]["XR"] - 10.0))   # plank underside is 10 mm below Z = 0 (C3.6.1); its lowest point is its front end, 730 mm behind the front axle
     return rows
 
@@ -130,7 +139,9 @@ def braking_dive(car=None, regs=None, speeds=(330, 300, 250, 200, 150, 100), sta
         base = platform(car, speeds=(kph,))[0]
         a = veh.ax_brake_max(v) + 0.5 * RHO * veh.aero["corner"]["CdA"] * v * v / veh.m
         dfz = veh.m * a * veh.h / veh.L                                   # axle load moved rear to front
-        rf = base["rh_front"] - 1e3 * dfz / 2 * ((1 - anti_dive) / ch["wheel_rate_front"] + 1 / ty["vertical_stiffness_front"])
+        f0 = base["front_aero_per_wheel_N"]                               # springs see aero + the part of the transfer the links do not carry
+        rf = base["rh_front"] - 1e3 * (front_travel(f0 + dfz / 2 * (1 - anti_dive), ch) - front_travel(f0, ch)
+                                       + dfz / 2 / ty["vertical_stiffness_front"])
         rr = base["rh_rear"] + 1e3 * dfz / 2 * cr
         rows.append(dict(kph=kph, decel_g=a / G, rh_front=rf, rh_rear=rr,
                          plank_clearance=rf + (rr - rf) * 730.0 / car["datums"]["XR"] - 10.0))
