@@ -636,3 +636,5 @@ Front height: about +0.013 ClA per mm lower, monotonic over 30 -> 12 mm. Rear: 4
 | h_12_55 | 12 / 55 | 1.028 | 0.789 | 0.522 | 0.609 | 1.054 |
 
 Past 12 / 45 the floor drops from 0.97 to 0.79 in both directions (lower front, or higher rear), while the wings keep gaining: the floor stalls once the nose-down attitude passes roughly 35 mm over the wheelbase. So 12 / 45 is a narrow peak on this mesh, with a cliff 4 mm away. v48 checks it on the standard mesh.
+
+v48_rh12 (standard mesh, 12 / 45) diverged at iteration 281: floating point exception in the pressure solver, 55 highly skewed cells in the mesh. No result. Replaced by v48_rh15 (15 / 45), which is also the more usable setting, away from the cliff.
