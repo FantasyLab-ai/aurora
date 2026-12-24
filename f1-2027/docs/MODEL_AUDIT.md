@@ -846,3 +846,25 @@ stall anywhere below 15 mm and which side it lands on is not repeatable on this 
 given 1.256 and 1.289 on two meshes with a steady history. A lower front is not a usable gain with this floor.
 What a team would do next is make the floor tolerant of low ride height (edge sealing, mouth feed) rather than
 chase the height; that is the same floor-mouth energy problem (0.68 inner / 0.38 outer) already recorded.
+
+## Front heave bump stop as a part (27 Dec; `f1car/joints/heave_stop.py`)
+
+The stop adopted on 26 Dec is now a sized part: ten disc springs, DIN 2093 series A size 31.5 x 16.3 x 1.75,
+stacked 2 in parallel x 5 in series on a 16 mm guide pin; a shoulder on the pin stops each disc at 85 % of flat;
+the cap the stack bears on is held by 4 x M5 class 12.9 into the 7075 heave element body.
+
+| Check | Value | Limit |
+|---|---|---|
+| Stack rate at the element | 3180 N/mm (572 N/mm per wheel) | car file asks 3333 (600); within 15 % |
+| Working force, peak braking from 330 km/h | 2.8 kN, 25 % of travel | < 75 % |
+| Bump case, 3 x working | 8.4 kN, 82 % of travel | before the 85 % solid stop |
+| Disc edge stress at the solid stop | 2280 MPa | 2600 MPa |
+| Stack length / diameter | 0.67 | < 3 |
+| Cap separation reserve at the bump load | 5.2 | >= 1.25 |
+| Bolt reserve to proof | 1.38 | >= 1.25 |
+| Thread strip reserve in the body | 1.61 | >= 1.25 |
+
+All eight pass; one test added (24 tests). Honest limits: the disc dimensions and the 2600 MPa allowable are
+catalogue-level values from memory, not read from the standard; the heave element motion ratio (0.6) is assumed
+because the inboard front suspension is not yet laid out; the bump factor of 3 is a judgement, and at 82 % against
+an 85 % stop the margin on it is thin; disc fatigue under repeated braking is not checked; the part is not in CAD.
