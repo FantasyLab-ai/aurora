@@ -756,3 +756,20 @@ Reading: lowering the rear alone costs the floor 0.07 (less rake, less expansion
 The v50 result therefore came from the lower front, not the lower rear: the floor wants rake of about 30 mm and
 the lowest front height the plank allows. Rear height stays 45 mm. The three runs also show the size of what can
 be resolved: differences under about 0.08 in total ClA are not distinguishable on this mesh.
+
+## Diffuser roof: earlier and steeper is worse (s31-s33, quick mesh, 26 Dec)
+
+Aim: load the rear of the floor more to move balance rearward. The standard-mesh run of the full shape (v52)
+diverged from the first 100 iterations with a normal-looking mesh (cause not found; its records were removed).
+Quick mesh, 15 / 45 mm:
+
+| Roof | Floor | Rear wing | Total ClA | Front share |
+|---|---|---|---|---|
+| s31 baseline parabola | 0.907 | 0.610 | 1.108 | 49 % |
+| s32 halfway to steep | 0.874 | 0.597 | 1.075 | 51 % |
+| s33 early / steep (70 mm at XR−600, 130 at XR−300) | 0.841 | 0.567 | 1.012 | 53 % |
+
+Reading: a steady loss, three times the quick-mesh scatter end to end, and the balance moves the wrong way: the
+steeper roof separates sooner and feeds a worse wake to the rear wing. The other direction (later, gentler) is
+queued as s34 / s35. Note the quick mesh reads the 15 / 45 reference at 49 % front against 54 % on the standard
+mesh, so balance from the quick mesh is indicative only.
