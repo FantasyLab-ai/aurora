@@ -615,3 +615,17 @@ Standard mesh, 1250 iterations, averaged over 650-1250.
 | sample std | 0.078 | 0.099 |
 
 The floor gain is real but small (+0.03, against +0.13 on the quick mesh) and the rear wing loses 0.09 (quick mesh: 0.05). Net -0.05; pod stations stay as they are. This is the second time the quick mesh has mis-ranked a change whose effect runs through the rear wing (cooling in v45 the other way): it under-resolves the air arriving at the rear wing. From here, changes upstream of the rear wing are judged on the standard mesh only; the quick mesh is kept for floor-only and wing-section questions.
+
+## Ride-height map from CFD (quick mesh, 24 Dec)
+
+Reference s21 (front 20 / rear 45 mm): 1.025.
+
+| run | front / rear mm | total ClA | floor | front wing | rear wing | CdA |
+|---|---|---|---|---|---|---|
+| h_30_45 | 30 / 45 | 0.868 | 0.780 | 0.423 | 0.559 | 1.031 |
+| s21 | 20 / 45 | 1.025 | 0.884 | 0.470 | 0.563 | 1.066 |
+| h_12_45 | 12 / 45 | 1.125 | 0.972 | 0.504 | 0.570 | 1.060 |
+| h_20_35 | 20 / 35 | 0.892 | 0.861 | 0.449 | 0.490 | 1.035 |
+| h_20_60 | 20 / 60 | 1.005 | 0.850 | 0.496 | 0.553 | 1.069 |
+
+Front height: about +0.013 ClA per mm lower, monotonic over 30 -> 12 mm. Rear: 45 mm is the best of three. Not adopted: needs the standard mesh and a grounding check (plank and front wing under braking dive) first. h_8_45 and h_12_55 queued.
