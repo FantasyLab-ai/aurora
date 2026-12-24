@@ -773,3 +773,7 @@ Reading: a steady loss, three times the quick-mesh scatter end to end, and the b
 steeper roof separates sooner and feeds a worse wake to the rear wing. The other direction (later, gentler) is
 queued as s34 / s35. Note the quick mesh reads the 15 / 45 reference at 49 % front against 54 % on the standard
 mesh, so balance from the quick mesh is indicative only.
+
+Later / gentler roof (same day): s34 (half step gentler) 1.093, floor 0.881, rear wing 0.616; s35 (full step
+gentler) 1.100, floor 0.903, rear wing 0.603; baseline 1.108. All within scatter (0.03-0.05). The baseline
+parabola sits on a plateau: gentler changes nothing, steeper loses. Diffuser roof study closed.
