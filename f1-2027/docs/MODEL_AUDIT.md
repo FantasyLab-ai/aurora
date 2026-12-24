@@ -888,3 +888,11 @@ ride height. Re-checked at 15 / 45 mm with the anti-dive links, quick mesh (scat
 - Caution on the reference: s36 reads 0.949 where s31 (same settings, old wishbone mounts) read 1.108. The
   standard mesh saw no such loss from the links (v48 1.256, v53 1.289). The quick mesh is therefore not
   trustworthy for the absolute level across a suspension change; only the within-study ranking is used.
+
+## Lower floor mouth on the standard mesh (v55, lead 70 mm): not confirmed, not adopted
+
+Settled average over iterations 650-1250: total ClA 1.258 (std 0.056), floor 1.003, rear wing 0.559,
+front share 53.5 %, gap 12.0 %. Anchor v53: 1.289, floor 1.025, rear wing 0.574. The difference (-0.03) is
+inside the standard-mesh resolution (0.08), so the quick-mesh gain (+0.035, s38) is not real. Mouth lead
+height stays at 100 mm. Mouth energy is unchanged (inner 0.70, outer 0.37): the mouth height does not
+address the wheel-wake air at the outer mouth. This closes the mouth/throat settings at 15 mm front.
