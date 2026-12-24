@@ -709,3 +709,27 @@ not gain. The front share moved only 2.7 points for a 0.21 loss in total. The fi
 (1.304, rear wing 0.685) was wrong again; third time a first reading has overstated. Conclusion: on this car the
 front wing loading feeds the floor, so balance has to come from adding rear load, not from removing front load.
 Anchor stays v48.
+
+## High-speed attitude on the standard mesh (v50, 11 / 42 mm): floor holds (26 Dec)
+
+Question: the quick mesh showed the floor stalling near 8 mm front. Does the car lose its floor as it sinks with
+speed? 11 / 42 mm is roughly the attitude at 250 km/h. Standard mesh, settled average over iterations 650-1250.
+
+| | v48 (15 / 45) | v50 (11 / 42) |
+|---|---|---|
+| Front wing | 0.489 | 0.501 |
+| Floor | 1.011 | 0.959 |
+| Rear wing | 0.565 | 0.632 |
+| Total ClA | 1.256 | 1.259 |
+| CdA | 1.010 | 0.983 |
+| Front share | 53.8 % | 50.4 % |
+| Sample std | 0.060 | 0.066 |
+| Gap if used as the anchor | 12.08 % | 11.65 % |
+
+Reading: no stall at 11 mm; total is unchanged within noise, the floor gives up 0.05 and the rear wing gains 0.07,
+so the balance moves rearward and drag falls. Caveat: the last 200 iterations sit lower (1.16-1.22) than the mean,
+so the run may still be drifting down. Not adopted as the anchor: 11 mm at 180 km/h would put the plank on the
+ground under braking even earlier than 15 mm does (see the braking-dive section). What it suggests: the rear wing
+gain came with the lower rear, so the next run isolates rear height at 15 mm front (v51, 15 / 42).
+Operational note: this run was repeated from iteration 650 after the disk filled; solver files of closed meshing
+trials (fms_*) were removed to make room.
