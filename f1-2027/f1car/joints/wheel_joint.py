@@ -72,6 +72,23 @@ def thermal(axle, car=None, regs=None):
                 cold_clamp_share=(r["clamp_kN"] * 1e3 - d_f) / (r["clamp_kN"] * 1e3 / CLAMP_MARGIN))   # hot wheel fitted, then cooled by HUB_DT: clamp left / clamp at which the seat opens
 
 
+IND_STEP, IND_TOL, BAND_W = 0.30, 0.10, 4.0             # axial clearance between the home nut face and the pawls' inboard edge; its tolerance; width of the painted band on the axle nose [mm]
+
+
+def indicator(axle, car=None, regs=None):
+    """C10.9.5. A nut short of its seat stands further outboard, so it holds the pawls down and covers the band on the axle nose.
+    What the fitter can see is geometry (mm of travel); what holds the wheel is clamp, which builds over the last fraction of a millimetre."""
+    r = analyse(axle, car, regs)
+    d3 = D - 1.2269 * PITCH
+    a_axle, a_seat = math.pi / 4 * (d3 ** 2 - BORE ** 2), math.pi * (SEAT_RO ** 2 - SEAT_RI ** 2)
+    c = GRIP / (E_TI * a_axle) + GRIP / (E_MG * a_seat) + FLANGE_C               # joint compliance [mm/N]
+    wind = r["clamp_kN"] * 1e3 * c                                               # nut travel from first contact to full clamp [mm]
+    worst = IND_STEP + IND_TOL                                                   # largest shortfall at which the pawls can still spring out
+    return dict(windup_mm=wind, windup_deg=360 * wind / PITCH, detect_mm=worst, detect_deg=360 * worst / PITCH,
+                clamp_share_undetected=max(0.0, 1 - worst / wind),               # clamp, as a share of design, of the loosest nut that still shows "home"
+                seat_open_share=1 / CLAMP_MARGIN, band_hidden_turns=(BAND_W + IND_STEP) / PITCH)
+
+
 def fitting(car=None, regs=None):
     car, regs = car or load_car(), regs or load_regs()
     veh = design_vehicle(car, regs)
@@ -137,7 +154,12 @@ def main():
     ok &= f["od_ok"] and f["len_ok"] and f["prevail_reserve"] >= 1.25
     print(f"fitting: {f['turns']:.1f} turns to seat; nut {NUT_OD:.0f} mm diameter x {NUT_LEN:.0f} mm long (C10.9.1 limits 105 x 75): {'OK' if f['od_ok'] and f['len_ok'] else 'FAIL'}")
     print(f"  thread hand: right-hand on the left of the car, left-hand on the right (paddock convention); nut inertia under peak braking gives {f['inertial_Nm']:.2f} N m against {PREVAIL_NM:.0f} N m ratchet prevailing torque (reserve {f['prevail_reserve']:.1f}), so hand is not what holds the nut")
-    print("  C10.9.5 indicator: the three pawls only spring out flush with the nut face when the nut is fully home; a nut short of its seat leaves them depressed and a 4 mm orange band on the axle nose showing")
+    for axle in ("front", "rear"):
+        i = indicator(axle)
+        ok &= i["detect_mm"] < i["windup_mm"]                                     # a nut that has not reached the seat can never show "home"
+        print(f"  C10.9.5 indicator, {axle}: nut travels {i['windup_mm']:.2f} mm ({i['windup_deg']:.0f} deg) from first contact to full clamp; pawls spring out and the green band clears the nut only within {i['detect_mm']:.2f} mm ({i['detect_deg']:.0f} deg) of home; "
+              f"the loosest nut that still shows home holds {100 * i['clamp_share_undetected']:.0f} % of design clamp (seat opens below {100 * i['seat_open_share']:.0f} %); band fully hidden when {i['band_hidden_turns']:.1f} turns short")
+    print("    so the indicator proves seating and engaged retention, not clamp: between those two figures only the gun's torque-and-angle record shows a shortfall, and the retention stage (C10.9.4) keeps the nut on. A step tight enough to prove clamp (0.12 mm) is smaller than the nut's own heat growth (0.16 mm)")
     print("wheel joint:", "PASS" if ok else "FAIL")
     return ok
 

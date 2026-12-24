@@ -442,7 +442,7 @@ Conclusion: the rear wing is hurt by a fuller chassis but not helped by a slimme
 | axle bending | at the outer bearing seat (72 mm diameter): static reserve with clamp 2.18 / 2.02; rotating-bending fatigue 2.70 / 2.50 at 60 % of the limit moment, treated as endless life | none |
 | thread hand | right-hand on the left of the car, left-hand on the right (paddock convention). Nut inertia under peak braking is 0.16 N m against 15 N m ratchet prevailing torque, so the retention, not the hand, holds the nut | recorded |
 | C10.9.1 | nut 96 mm diameter x 62 mm long against limits 105 x 75 | complies |
-| C10.9.5 | pawls sit flush only when the nut is home; otherwise an orange band on the axle nose shows | description only, not drawn |
+| C10.9.5 | a nut short of its seat stands further outboard: it holds the pawls down and covers a 4 mm green band on the axle nose (the earlier description had the band the wrong way round) | checked 24 Dec: the nut turns 50-54 degrees (0.70-0.75 mm) from first contact to full clamp; the indicator shows home only within 0.40 mm (29 degrees), so an unseated or cross-threaded nut can never show home, but a nut at 43-47 % of design clamp can (the seat opens below 83 %). The indicator proves seating and retention, not clamp; clamp relies on the wheel gun's torque-and-angle record. A step tight enough to prove clamp (0.12 mm) is smaller than the aluminium nut's heat growth (0.16 mm). Not drawn in CAD |
 
 Assumptions not from published data: hub temperature rise 110 K, flange compliance, fatigue load at 60 % of limit, fillet stress concentration 1.6, strength kept at 150 C (7075 0.80, magnesium 0.85).
 
