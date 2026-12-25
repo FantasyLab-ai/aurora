@@ -223,7 +223,15 @@ def cfd_anchored(car=None):
         f_, r_ = f_ * kf, r_ * kr
         tot = f_ + r_ if abs(f_ + r_) > 1e-6 else 1e-6
         out[m] = dict(ClA=tot, CdA=lo[m]["CdA"] * kd, balance_front=f_ / tot)
-    return out, dict(case=c["case"], front_scale=kf, rear_scale=kr, CdA_scale=kd)
+    info = dict(case=c["case"], front_scale=kf, rear_scale=kr, CdA_scale=kd)
+    # Straight Mode from its own CFD run when there is one (`aero_anchor_straight`), instead of the low-order ratio
+    fs = ROOT / "results" / f"cfd_{car.get('aero_anchor_straight', '')}.json"
+    if fs.exists():
+        s = json.loads(fs.read_text())
+        ts = s["components"]["total"]
+        out["straight"] = dict(ClA=ts["ClA"], CdA=ts["CdA"] + s.get("skin_friction_CdA", 0.0), balance_front=ts["ClA_front_axle"] / ts["ClA"])
+        info["straight_case"] = s["case"]
+    return out, info
 
 
 def ride_height_map(car=None, fronts=(15, 25, 35, 45), rears=(35, 55, 75, 95)):
