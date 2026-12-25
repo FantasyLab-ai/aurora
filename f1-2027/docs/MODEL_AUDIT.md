@@ -923,3 +923,24 @@ model's corner-to-straight ratio by the corner-mode CFD result. v56 runs the car
   cancels. A car this front-heavy at top speed would be unstable in fast kinks and under braking onset; the
   lap model does not penalise it. v57 opens the front flaps further.
 - Remaining straight-line drag: wheels 0.40, body 0.32, cooling inlet 0.10, wings 0.07 together.
+
+## Straight Mode with the front flaps opened further (v57): not adopted
+
+Front `straight` settings main 0 deg, flaps -3 / -4 deg (v56: 2 / 1 / 2 deg); rear as v56. Standard mesh,
+settled average over iterations 650-1250, std 0.089.
+
+| | v56 | v57 |
+|---|---|---|
+| Front wing ClA / CdA | 0.479 / 0.040 | 0.255 / 0.025 |
+| Floor ClA | 1.009 | 0.921 |
+| Rear wheels CdA | 0.201 | 0.227 |
+| Total ClA | 0.970 | 0.587 |
+| CdA incl. skin friction | 0.955 | 0.988 |
+| Front share | 76.5 % | 64.7 % |
+| Gap if used as the straight anchor | 11.64 % | 11.74 % |
+
+The front wing halves its load and saves 0.015 of its own drag, but total drag does not fall (the rear wheels
+and floor take it back; the 0.03 difference is near the resolution) and 0.38 of downforce is lost. The balance
+improves to 65 % front but is still far forward, because the rear of the car carries almost nothing with the
+rear wing open. v56 stays as the straight anchor. The front-heavy Straight Mode balance remains an open item:
+it cannot be fixed from the front wing alone, and the lap model does not yet penalise it.
