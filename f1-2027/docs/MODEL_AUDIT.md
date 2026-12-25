@@ -896,3 +896,30 @@ front share 53.5 %, gap 12.0 %. Anchor v53: 1.289, floor 1.025, rear wing 0.574.
 inside the standard-mesh resolution (0.08), so the quick-mesh gain (+0.035, s38) is not real. Mouth lead
 height stays at 100 mm. Mouth energy is unchanged (inner 0.70, outer 0.37): the mouth height does not
 address the wheel-wake air at the outer mouth. This closes the mouth/throat settings at 15 mm front.
+
+## Straight Mode run in CFD for the first time (v56): drag lower than assumed; anchor added
+
+Until now Straight Mode (both wings opened) was never run in CFD: the vehicle model scaled the low-order
+model's corner-to-straight ratio by the corner-mode CFD result. v56 runs the car with the wings at their
+`straight` settings (15 / 45 mm, standard mesh, settled average over iterations 650-1250, std 0.068).
+
+| | Corner (v53) | Straight (v56) | Straight as assumed before |
+|---|---|---|---|
+| Total ClA | 1.289 | 0.970 | 1.074 |
+| CdA (pressure) | 0.994 | 0.862 | - |
+| CdA incl. skin friction | 1.088 | 0.955 | 1.003 |
+| Front share | 52.8 % | 76.5 % | 58.8 % |
+| Front wing ClA / CdA | 0.489 / 0.037 | 0.479 / 0.040 | |
+| Rear wing ClA / CdA | 0.574 / 0.087 | 0.241 / 0.032 | |
+| Rear wheels CdA | 0.267 | 0.201 | |
+| Floor ClA | 1.025 | 1.009 | |
+
+- Drag falls 12 % with the wings open, not the 8 % assumed. Of the 0.133 saved, 0.055 is the rear wing itself
+  and 0.066 the rear wheels behind it; the floor keeps its load (the assumed 10 % floor loss does not occur).
+- `aero_anchor_straight: v56_straight_mode` now feeds the vehicle model directly. Gap 11.79 -> 11.64 %.
+  This is a measurement replacing an assumption, not a design gain.
+- Finding: the front wing does not unload in Straight Mode (0.479 against 0.489), so the balance goes to
+  76.5 % front. The `straight` front settings raise the main plane 1 -> 2 deg while lowering the flaps, which
+  cancels. A car this front-heavy at top speed would be unstable in fast kinks and under braking onset; the
+  lap model does not penalise it. v57 opens the front flaps further.
+- Remaining straight-line drag: wheels 0.40, body 0.32, cooling inlet 0.10, wings 0.07 together.
