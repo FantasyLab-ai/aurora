@@ -988,3 +988,21 @@ clean air. It sits in slow air beside the rear tyre contact patch, and it costs 
 and rear wing more than it adds. Not adopted; the part stays in the code, switched off.
 What this says about the car: the air between the rear tyre and the diffuser wall is low
 energy, which is the same region the floor edge loss maps flag.
+
+## What front and rear aero load are each worth in the lap model (balance sweep)
+
+`python tools/balance_sweep.py` varies our car's corner-mode front and rear axle loads separately
+(current: front 0.681, rear 0.608, gap 11.64 %).
+
+| Change | Gap |
+|---|---|
+| rear +0.05 / +0.10 / +0.20 | 11.32 / 11.05 / 10.80 % |
+| front +0.10 | 11.58 % |
+| front -0.10 / -0.20 | 11.80 / 12.44 % |
+| same total moved to 45 % front | 11.62 % |
+
+Reading: at today's level the rear axle limits, so the first 0.10 of rear load is worth ten times
+the same on the front. Past about +0.15 at the rear the front becomes the limit and the gain fades.
+Moving load from front to rear at the same total is worth nothing. So balance is not the car's
+problem; the level is, and it has to be added rear first, then front to match (the front wing has
+0.9 in hand, see the wing-alone table).
