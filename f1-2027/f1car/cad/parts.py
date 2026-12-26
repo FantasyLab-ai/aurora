@@ -291,6 +291,19 @@ def aero_parts(car, rv):
             lower = lower.fuse(sill)
         lower = lower.clean()
     P["lower_engine_cover"] = (lower, C["carbon"])
+    # Behind the diffuser kick the floor rises but the body bottoms above were drawn flat at Z = 69: the sill and the
+    # sidepod tails hung 18-25 mm into the diffuser tunnel over the last 300 mm (found when v67 / v68 blew up in the
+    # one-cell slot between them and the roof).  Trim all bodywork to 4 mm above the tunnel roof's underside.
+    tr = car["floor"].get("tunnel_rear")
+    if tr and car.get("body", {}).get("clip_to_floor", True):
+        pts = [(XR + x, z + 4.0) for x, z in tr if x >= -700]
+        poly = [(pts[0][0], -200.0)] + pts + [(pts[-1][0], -200.0)]
+        keep_out = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+            [cq.Vector(x, -900, z) for x, z in poly], close=True)), cq.Vector(0, 1800, 0))
+        for nm in ("sidepod_R", "sidepod_L", "lower_engine_cover", "engine_cover"):
+            sh, col = P[nm]
+            if sh.BoundingBox().xmax > pts[0][0]:
+                P[nm] = (sh.cut(keep_out).clean(), col)
     return P
 
 

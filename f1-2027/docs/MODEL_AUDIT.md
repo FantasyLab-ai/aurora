@@ -1104,3 +1104,16 @@ Method note: single-run verdicts before v62 (for example the sidepod ramp v47 an
 mouth v55) were made against a resolution of 0.08 that is really 0.14, so they are weaker than
 recorded. `tools/extend_run.sh NAME 2450` now runs a case on to a longer average, to measure how
 far the 600-iteration mean wanders.
+
+## Bodywork hanging into the diffuser tunnel (found after v67 / v68 diverged)
+
+- v67 (15 / 53 mm) and v68 (same, mesh skewness limit 6) both blew up. v68 still had 29 highly skew faces, so the
+  skewness limit was not the cause. The blow-up was traced cell by cell to x = 3.08 m, y = 0.19 m, z = 0.14 m: a slot
+  one cell (5 mm) thick between a `body` face and a `floor` face.
+- Cause: behind the diffuser kick the floor rises (underside 75 mm at XR - 450, 130 mm at XR - 150) but the groove-fill
+  sill, the lower engine cover edge and the sidepod tails were drawn with flat bottoms at Z = 69-72. From x = 2960 to
+  3250 they hung 18-25 mm below the tunnel roof, inside the diffuser, with a 3-35 mm slot above them.
+- This has been in every run since the sill was added, and the sidepod tail part since before that. It is a plausible
+  source of the 0.14 run-to-run scatter (flow in the slot can switch) as well as of the divergences.
+- Fix: all bodywork is trimmed to 4 mm above the tunnel roof's underside (`body.clip_to_floor`, on by default).
+  Tests 24 pass. v69 re-runs the 15 / 52 mm reference with the fix; a second run 1 mm apart follows.
