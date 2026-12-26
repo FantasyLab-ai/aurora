@@ -963,3 +963,28 @@ benchmark car held at the setup it was calibrated with. Median gap over the ten 
   downforce is on the front axle against 45 % of the weight. Load added at the rear is worth more lap time than
   load added at the front; front load beyond the rear's capacity is not used. Aero work should be judged on rear
   axle load, not only on the total.
+
+## Rear Lip winglets (C3.14.3) tried on the standard mesh (v58): no gain, not adopted
+
+The rules require a "Rear Lip" on each rear upright and the car had none. A two-element
+winglet (200 mm + 100 mm chord, 106 mm span, between the tyre inner face and the diffuser
+wall, 58 mm above the ground) was added as an optional part (`wheels.rear_lip`) with its
+own force region. The legal volume RV-RWH-LIP is an FIA CAD file that is not public, so
+the part's legality cannot be checked.
+
+Settled reading (iterations 650-1250), 15/45 mm ride height:
+
+| | v53 (current car) | v58 (with lip) |
+|---|---|---|
+| Total ClA | 1.289 | 1.147 (std 0.038) |
+| Floor | 1.025 | 0.955 |
+| Rear wing | 0.574 | 0.511 |
+| Rear lip itself | - | 0.008 |
+| Front share | 52.8 % | 59 % |
+| Lap gap | 11.79 % | 12.49 % |
+
+The winglet carries almost nothing: 0.008 against roughly 0.06 expected from its area in
+clean air. It sits in slow air beside the rear tyre contact patch, and it costs the floor
+and rear wing more than it adds. Not adopted; the part stays in the code, switched off.
+What this says about the car: the air between the rear tyre and the diffuser wall is low
+energy, which is the same region the floor edge loss maps flag.
