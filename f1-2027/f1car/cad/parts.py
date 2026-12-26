@@ -382,6 +382,22 @@ def corner_parts(car, regs, axle):
         outer = [e for e in tyre.Edges() if e.geomType() == "CIRCLE" and abs(e.radius() - od / 2) < 0.5]
         tyre = tyre.fillet(sh, outer)
     P["tyre"], P["rim"] = (tyre, C["tyre"]), (rim, C["rim"])
+    lip = car["wheels"].get(f"{axle}_lip")
+    if lip:
+        # Wheel "Lip" bodywork (C3.14.3): winglets carried on the upright, inboard of the tyre, up to two sections in any plane.
+        # The Rear Lip is mandatory.  Its legal volume (RV-RWH-LIP) is an FIA CAD file and not public, so this is sized from
+        # what the text gives (lower part of the wheel, below Zw = -170) and kept well inside the gap to the diffuser wall.
+        # elements: [x of leading edge from the wheel centre, z of leading edge from the wheel centre, chord, incidence deg, camber]
+        (ya, yb), tc = lip["y"], lip.get("tc", 0.09)
+        xi = np.linspace(0, 1, 15)
+        for n, (dx, dz, ch, inc, cam) in enumerate(lip["elements"]):
+            a = np.radians(inc)
+            xs = wc[0] + dx + xi * ch * np.cos(a) + cam * ch * 4 * xi * (1 - xi) * np.sin(a)
+            zs = wc[2] + dz + xi * ch * np.sin(a) - cam * ch * 4 * xi * (1 - xi) * np.cos(a)
+            t = np.maximum(naca_t(xi, tc) * ch, 1.0)
+            up = [(xs[i], ya, zs[i] + 0.35 * t[i]) for i in range(len(xi))]
+            lo = [(xs[i], ya, zs[i] - 0.65 * t[i]) for i in range(len(xi) - 1, 0, -1)]
+            P[f"lip_{n}"] = (cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(*q) for q in up + lo], close=True)), V(0, yb - ya, 0)), C["carbon"])
     out = {}
     for k, (s, col) in P.items():
         out[f"{axle}_{k}_R"], out[f"{axle}_{k}_L"] = (s, col), (mirror(s), col)

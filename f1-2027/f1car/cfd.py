@@ -19,9 +19,10 @@ U, RHO, NU = 50.0, 1.2, 1.5e-5
 SINK = 0.008                       # tyres are pressed this far into the ground plane
 REGIONS = {"frontWing": ("front_wing",), "rearWing": ("rear_wing",), "floor": ("floor", "diffuser", "plank"),
            "frontWheel": ("front_tyre", "front_rim"), "rearWheel": ("rear_tyre", "rear_rim"),
+           "rearLip": ("rear_lip",),      # winglets on the rear upright (C3.14.3): stationary, carried by the wheel, own force component
            "body": ()}             # everything else that is wetted
 SKIP = ("fuel_cell", "radiator", "brake", "axle", "upright")   # inside bodywork or inside the wheel
-LEVELS = {"frontWing": (6, 7), "rearWing": (6, 7), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "body": (4, 5)}
+LEVELS = {"frontWing": (6, 7), "rearWing": (6, 7), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "rearLip": (5, 6), "body": (4, 5)}
 
 COOL = ("coolIn", "coolOut")      # cooling air: taken in through a window on the sidepod front face, blown out through the pod's rear deck
 
@@ -86,7 +87,7 @@ def write_stl(car, regs, path, parts=None, only=None):
                     groups[key].append(np.stack([to_ground(t[m][:, i]) for i in range(3)], 1))
                 continue
             z = v[:, 2] + rf + (rr - rf) * v[:, 0] / L                   # into the ground frame (ground = 0)
-            if reg in ("frontWheel", "rearWheel"):
+            if reg in ("frontWheel", "rearWheel", "rearLip"):
                 axle = "front" if reg == "frontWheel" else "rear"
                 wc = car["suspension"][axle]["wheel_centre"]
                 zc = wc[2] + rf + (rr - rf) * wc[0] / L
@@ -116,6 +117,7 @@ def write_stl(car, regs, path, parts=None, only=None):
                               exit_area_m2=float(np.linalg.norm(area["coolOut"])), U_out=(fo * d * q / float(area["coolOut"] @ d)).tolist(), flow_m3s_per_side=q)
     else:
         write_stl.cool = None
+    write_stl.empty = [r for r, tl in groups.items() if not tl]
     return n
 
 
@@ -146,7 +148,7 @@ def setup(name="baseline", cores=4, iters=700, car=None, only=None, slab=None, g
         ntri, only = 2 * len(P), ("body",)
     else:
         ntri = write_stl(car, regs, case / "constant/triSurface/car.stl", parts=parts, only=only)
-    used = [r for r in REGIONS if not only or r in only]
+    used = [r for r in REGIONS if (not only or r in only) and (profile is not None or r not in getattr(write_stl, "empty", ()))]
     cool = None if profile else write_stl.cool
     (case / "cooling.json").write_text(json.dumps(cool))
     if cool:
