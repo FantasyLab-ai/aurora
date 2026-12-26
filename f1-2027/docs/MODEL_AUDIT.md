@@ -1024,3 +1024,18 @@ against 11.79 % on the same basis. The total is just inside the 0.08 this mesh r
 rear-axle load moved by the same amount and it is the rear the lap model pays for. Not adopted on
 one point: v61 runs 15 / 60 mm to see whether the trend continues. Adopting a taller rear also
 needs the ride-height and plank checks re-run at the new static setting.
+
+## Rake trend (v61, 15 / 60 mm): gain does not continue; rake not adopted
+
+Settled: total 1.150 (std 0.087), floor 0.890, rear wing 0.621, front share 53 %, gap 12.28 %.
+Rear ride height on the standard mesh at 15 mm front now reads:
+
+| Rear, mm | 41 | 45 | 45 (v48) | 52 | 60 |
+|---|---|---|---|---|---|
+| Total ClA | 1.136 | 1.289 | 1.256 | 1.353 | 1.150 |
+
+A broad best between 45 and 52 mm, falling away on both sides. The 52 mm point is 0.064 above
+45 mm, inside the 0.08 resolution, so the reference stays at 45 mm. The floor loses 0.16 at 60 mm:
+the diffuser stops holding at that height. Open weakness: neighbouring points differ by up to 0.2,
+so case-to-case repeatability is being measured directly with v62 (15 / 46 mm, a 1 mm change that
+should read the same as v53).
