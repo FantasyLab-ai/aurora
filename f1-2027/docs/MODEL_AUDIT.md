@@ -1064,3 +1064,19 @@ with a spread (standard deviation) of 0.07. Consequences:
 - The scatter sits in the floor (0.94-1.05) and rear wing (0.51-0.62) together, which points at the
   diffuser flow switching between two states rather than at random mesh error.
 - From here a design change is judged on two runs 1 mm apart, not one.
+
+## Rake adopted: 15 / 52 mm (v60 + v63), anchor moved to v60
+
+Two runs 1 mm apart, as the repeatability rule requires:
+
+| Pair | Total ClA | Front share | Gap (old basis) |
+|---|---|---|---|
+| 15 / 45 and 15 / 46 (v53, v62) | 1.289, 1.152 | 53 %, 55 % | 11.79, 12.14 % |
+| 15 / 52 and 15 / 51 (v60, v63) | 1.353, 1.355 | 50 %, 50 % | 11.30, 11.25 % |
+
+Both rake runs sit above the reference band (1.23 +/- 0.07) and agree with each other to 0.002.
+The gain is at the rear axle (rear wing 0.62-0.64 against 0.54-0.57). `aero_anchor` is now
+v60_rh15_52 and new runs default to 15 / 52 mm. Benchmark: 11.30 % (was quoted 11.64 %, fair
+figure about 11.8 %). Open: the Straight Mode anchor (v56) was run at 15 / 45; the static ride
+heights, plank clearance at top speed and the heave-stop engagement have not been re-derived for
+the taller rear; 60 mm is clearly too high (v61 1.150), so the margin above 52 mm is not known.
