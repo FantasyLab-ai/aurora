@@ -1,0 +1,200 @@
+[
+ {
+  "front_weight": 0.45,
+  "roll_share": 0.4,
+  "gap_pct": 12.25,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.45,
+  "roll_share": 0.48,
+  "gap_pct": 11.894,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.45,
+  "roll_share": 0.56,
+  "gap_pct": 11.638,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.45,
+  "roll_share": 0.62,
+  "gap_pct": 11.587,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.45,
+  "roll_share": 0.68,
+  "gap_pct": 11.587,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.45,
+  "roll_share": 0.74,
+  "gap_pct": 11.587,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.44,
+  "roll_share": 0.4,
+  "gap_pct": 12.197,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.44,
+  "roll_share": 0.48,
+  "gap_pct": 11.86,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.44,
+  "roll_share": 0.56,
+  "gap_pct": 11.593,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.44,
+  "roll_share": 0.62,
+  "gap_pct": 11.565,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.44,
+  "roll_share": 0.68,
+  "gap_pct": 11.565,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.44,
+  "roll_share": 0.74,
+  "gap_pct": 11.565,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.46,
+  "roll_share": 0.4,
+  "gap_pct": 12.312,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.46,
+  "roll_share": 0.48,
+  "gap_pct": 11.934,
+  "limiting_axle_100_160_220_280": [
+   "rear",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.46,
+  "roll_share": 0.56,
+  "gap_pct": 11.704,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.46,
+  "roll_share": 0.62,
+  "gap_pct": 11.663,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.46,
+  "roll_share": 0.68,
+  "gap_pct": 11.663,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ },
+ {
+  "front_weight": 0.46,
+  "roll_share": 0.74,
+  "gap_pct": 11.663,
+  "limiting_axle_100_160_220_280": [
+   "front",
+   "rear",
+   "rear",
+   "rear"
+  ]
+ }
+]

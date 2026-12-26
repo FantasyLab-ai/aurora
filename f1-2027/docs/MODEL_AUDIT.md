@@ -944,3 +944,22 @@ and floor take it back; the 0.03 difference is near the resolution) and 0.38 of 
 improves to 65 % front but is still far forward, because the rear of the car carries almost nothing with the
 rear wing open. v56 stays as the straight anchor. The front-heavy Straight Mode balance remains an open item:
 it cannot be fixed from the front wing alone, and the lap model does not yet penalise it.
+
+## Mechanical setup sweep in the lap model (`tools/setup_sweep.py`): no real gain; car is rear-limited
+
+Front roll-stiffness share 0.40-0.74 and front weight fraction 0.44 / 0.45 / 0.46 (the legal band), our car only,
+benchmark car held at the setup it was calibrated with. Median gap over the ten circuits:
+
+| Front weight | share 0.40 | 0.48 | 0.56 (car) | 0.62 | 0.68+ |
+|---|---|---|---|---|---|
+| 0.44 | 12.20 | 11.86 | 11.59 | 11.57 | 11.57 |
+| 0.45 (car) | 12.25 | 11.89 | 11.64 | 11.59 | 11.59 |
+| 0.46 | 12.31 | 11.93 | 11.70 | 11.66 | 11.66 |
+
+- Best case 11.57 against 11.64: 0.07 points, below what the model can be trusted to. Not adopted. (Putting 0.62
+  into car.yaml also moves the benchmark car, which shares the default and gains more from it, and it fails the
+  anti-roll bar sizing check; both reverted.)
+- What the sweep does show: our car is rear-axle limited at every speed above 100 km/h, because 53 % of the
+  downforce is on the front axle against 45 % of the weight. Load added at the rear is worth more lap time than
+  load added at the front; front load beyond the rear's capacity is not used. Aero work should be judged on rear
+  axle load, not only on the total.
