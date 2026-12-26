@@ -1089,3 +1089,18 @@ against 0.496; floor 1.063 (not hurt); rear wing 0.617; front share 55 %; gap 11
 model returns nothing for it. Useful finding all the same: at this rake the front wing can be
 loaded without costing the floor, so front load is available the moment rear load is found.
 Follow-up v65: the same flaps at 15 / 56 mm, since rake moves load rearward.
+
+## Front flaps 6 / 8 deg with more rake (v65, v66): no lap gain, not adopted
+
+v65 (15 / 56 mm) diverged at iteration 451 and gave no reading. v66 (15 / 55 mm) settled at total
+1.427 (std 0.043), front wing 0.592, floor 1.036, rear wing 0.639, front share 55 %, gap 11.37 %.
+So with v64 (1.470, 55 %, 11.26 %) the flaps are worth about +0.09 total on two runs, all at the
+front, and 3 mm more rake does not move the balance back. Lap gap is unchanged from the reference
+(11.30 / 11.25 %). A setup check in the lap model with the v64 aero (front weight 0.45 / 0.46, roll
+share 0.48-0.64) found at best 11.17 %, at a roll share the anti-roll bar sizing does not support.
+Not adopted. The car needs rear load before the front wing's reserve is worth anything.
+
+Method note: single-run verdicts before v62 (for example the sidepod ramp v47 and the lower floor
+mouth v55) were made against a resolution of 0.08 that is really 0.14, so they are weaker than
+recorded. `tools/extend_run.sh NAME 2450` now runs a case on to a longer average, to measure how
+far the 600-iteration mean wanders.

@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 export WM_PROJECT_DIR=/usr/share/openfoam PYTHONPATH=.
 cd cfd_runs/$NAME
 rm -f done
-sed -i 's/endTime 650;/endTime 1250;/' system/controlDict
+sed -i "s/endTime [0-9]*;/endTime ${2:-1250};/" system/controlDict      # optional second argument: iterate to that count instead of 1250
 mpirun --allow-run-as-root --oversubscribe -np 4 simpleFoam -parallel >> log.simpleFoam 2>&1
 touch done
 cd ../..
