@@ -1080,3 +1080,12 @@ v60_rh15_52 and new runs default to 15 / 52 mm. Benchmark: 11.30 % (was quoted 1
 figure about 11.8 %). Open: the Straight Mode anchor (v56) was run at 15 / 45; the static ride
 heights, plank clearance at top speed and the heave-stop engagement have not been re-derived for
 the taller rear; 60 mm is clearly too high (v61 1.150), so the margin above 52 mm is not known.
+
+## Front flaps 6 / 8 deg at 15 / 52 mm (v64): more downforce, no lap time; not adopted yet
+
+Settled: total 1.470 (std 0.041) against the reference pair 1.353 / 1.355; front wing 0.587
+against 0.496; floor 1.063 (not hurt); rear wing 0.617; front share 55 %; gap 11.26 % against
+11.30 / 11.25 %. The extra 0.09 is all on the front axle, which the rear cannot match, so the lap
+model returns nothing for it. Useful finding all the same: at this rake the front wing can be
+loaded without costing the floor, so front load is available the moment rear load is found.
+Follow-up v65: the same flaps at 15 / 56 mm, since rake moves load rearward.
