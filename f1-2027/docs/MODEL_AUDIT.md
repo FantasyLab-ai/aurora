@@ -1039,3 +1039,28 @@ A broad best between 45 and 52 mm, falling away on both sides. The 52 mm point i
 the diffuser stops holding at that height. Open weakness: neighbouring points differ by up to 0.2,
 so case-to-case repeatability is being measured directly with v62 (15 / 46 mm, a 1 mm change that
 should read the same as v53).
+
+## Repeatability of the standard mesh (v62, 15 / 46 mm): 0.14, not 0.08
+
+A 1 mm change in rear ride height, which should read the same as the reference:
+
+| | v53 (15 / 45) | v62 (15 / 46) |
+|---|---|---|
+| Total ClA | 1.289 | 1.152 (std 0.073) |
+| Floor | 1.025 | 0.938 |
+| Rear wing | 0.574 | 0.536 |
+| Front share | 53 % | 55 % |
+| Gap | 11.79 % | 12.14 % |
+
+So case-to-case repeatability is about 0.14 in total ClA (0.35 points of gap), nearly twice the
+0.08 used until now. The six settled runs at or within 1 mm of the reference attitude with small or
+no geometry change (v48 1.256, v53 1.289, v55 1.258, v58 1.147, v59 1.305, v62 1.152) average 1.23
+with a spread (standard deviation) of 0.07. Consequences:
+
+- The reference car is best stated as 1.23 +/- 0.07, not 1.289. v53 sits on the high side, so the
+  quoted 11.64 % gap is about 0.2 points flattering; about 11.8 % is the fair figure.
+- None of v55, v58, v59, v60 is distinguishable from the reference on a single run. The rear lip
+  (v58) is not shown to hurt, only shown not to carry load itself (0.008).
+- The scatter sits in the floor (0.94-1.05) and rear wing (0.51-0.62) together, which points at the
+  diffuser flow switching between two states rather than at random mesh error.
+- From here a design change is judged on two runs 1 mm apart, not one.
