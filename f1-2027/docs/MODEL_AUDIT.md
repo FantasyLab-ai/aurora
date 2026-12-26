@@ -1015,3 +1015,12 @@ Settled (650-1250): total 1.305 (std 0.066) against 1.289; floor 1.033 against 1
 read 1.457, another case of the first pass overstating. The difference is a fifth of what this
 mesh can resolve, so it is not adopted. The legal volume leaves only a small ramp (wetted area
 +0.02 m2), which is why it does little.
+
+## More rake on the standard mesh (v60, 15 / 52 mm): promising, trend being confirmed with v61
+
+Settled (650-1250): total 1.353 (std 0.058) against 1.289; floor 1.046 against 1.025; rear wing
+0.617 against 0.574; front share 50 % against 53 %; rear-axle load 0.68 against 0.61; gap 11.30 %
+against 11.79 % on the same basis. The total is just inside the 0.08 this mesh resolves, but the
+rear-axle load moved by the same amount and it is the rear the lap model pays for. Not adopted on
+one point: v61 runs 15 / 60 mm to see whether the trend continues. Adopting a taller rear also
+needs the ride-height and plank checks re-run at the new static setting.
