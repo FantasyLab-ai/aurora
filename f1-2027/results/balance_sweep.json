@@ -1,82 +1,82 @@
 [
  {
   "case": "as drawn",
-  "front": 0.681,
-  "rear": 0.608,
-  "total": 1.289,
-  "front_share": 0.528,
-  "gap_pct": 11.638
+  "front": 0.676,
+  "rear": 0.676,
+  "total": 1.353,
+  "front_share": 0.5,
+  "gap_pct": 11.297
  },
  {
   "case": "front -0.05",
-  "front": 0.631,
-  "rear": 0.608,
-  "total": 1.239,
-  "front_share": 0.509,
-  "gap_pct": 11.698
+  "front": 0.626,
+  "rear": 0.676,
+  "total": 1.303,
+  "front_share": 0.481,
+  "gap_pct": 11.439
  },
  {
   "case": "front -0.10",
-  "front": 0.581,
-  "rear": 0.608,
-  "total": 1.189,
-  "front_share": 0.488,
-  "gap_pct": 11.803
+  "front": 0.576,
+  "rear": 0.676,
+  "total": 1.253,
+  "front_share": 0.46,
+  "gap_pct": 11.758
  },
  {
   "case": "front -0.15",
-  "front": 0.531,
-  "rear": 0.608,
-  "total": 1.139,
-  "front_share": 0.466,
-  "gap_pct": 12.078
+  "front": 0.526,
+  "rear": 0.676,
+  "total": 1.203,
+  "front_share": 0.438,
+  "gap_pct": 12.085
  },
  {
   "case": "front -0.20",
-  "front": 0.481,
-  "rear": 0.608,
-  "total": 1.089,
-  "front_share": 0.441,
-  "gap_pct": 12.442
+  "front": 0.476,
+  "rear": 0.676,
+  "total": 1.153,
+  "front_share": 0.413,
+  "gap_pct": 12.447
  },
  {
   "case": "rear +0.05",
-  "front": 0.681,
-  "rear": 0.658,
-  "total": 1.339,
-  "front_share": 0.508,
-  "gap_pct": 11.316
+  "front": 0.676,
+  "rear": 0.726,
+  "total": 1.403,
+  "front_share": 0.482,
+  "gap_pct": 11.059
  },
  {
   "case": "rear +0.10",
-  "front": 0.681,
-  "rear": 0.708,
-  "total": 1.389,
-  "front_share": 0.49,
-  "gap_pct": 11.052
+  "front": 0.676,
+  "rear": 0.776,
+  "total": 1.453,
+  "front_share": 0.466,
+  "gap_pct": 10.938
  },
  {
   "case": "rear +0.20",
-  "front": 0.681,
-  "rear": 0.808,
-  "total": 1.489,
-  "front_share": 0.457,
-  "gap_pct": 10.804
+  "front": 0.676,
+  "rear": 0.876,
+  "total": 1.553,
+  "front_share": 0.436,
+  "gap_pct": 10.809
  },
  {
   "case": "front +0.10",
-  "front": 0.781,
-  "rear": 0.608,
-  "total": 1.389,
-  "front_share": 0.562,
-  "gap_pct": 11.578
+  "front": 0.776,
+  "rear": 0.676,
+  "total": 1.453,
+  "front_share": 0.534,
+  "gap_pct": 11.195
  },
  {
   "case": "same total, 45 % front",
-  "front": 0.58,
-  "rear": 0.709,
-  "total": 1.289,
+  "front": 0.609,
+  "rear": 0.744,
+  "total": 1.353,
   "front_share": 0.45,
-  "gap_pct": 11.621
+  "gap_pct": 11.445
  }
 ]
