@@ -3,7 +3,7 @@
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
 aero_anchor: v77_clip_tyre_ramp   # v77 = v69 plus the ramp ahead of the rear tyre (v77 1.469, v78 1.448 against v69 1.404, v70 1.379). Earlier: v69 = v60 with bodywork trimmed to the diffuser roof (v69 1.404, v70 1.379 against v60 1.353, v63 1.355). Earlier: 15 / 52 mm rake adopted on two runs 1 mm apart (v60 1.353, v63 1.355) against the 15 / 45 pair (v53 1.289, v62 1.152). Earlier note:   # v48 = v46 run at 15 / 45 mm ride height (was 20 / 45). CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
-aero_anchor_straight: v75_straight_rh15_52   # Straight Mode level, drag and balance from its own CFD run instead of the low-order ratio
+aero_anchor_straight: v79_straight_ramp   # Straight Mode level, drag and balance from its own CFD run instead of the low-order ratio
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
   XC: 1740         # rear of cockpit (XA + 1890; C2.3.5 allows 1830 .. 2030)

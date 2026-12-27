@@ -1221,3 +1221,15 @@ The ramp ahead of the rear tyre (`floor.tyre_ramp`), a single inconclusive run o
 - Gain of +0.065 and +0.069 on the two runs, against an identical-case repeat error of 0.005 (v76). Adopted: `aero_anchor: v77_clip_tyre_ramp`.
 - Benchmark median gap 11.01 % (was 11.20 %). Front share 48 %. 24 tests pass.
 - Open: the straight-line anchor (v75) is still the car without the ramp. v79 runs Straight Mode with it.
+
+## Straight Mode on the car with the tyre ramp (v79): adopted, gap 10.88 %
+
+| | v75 (no ramp) | v79 (ramp) |
+|---|---|---|
+| Total ClA | 1.016 | 1.036 |
+| CdA | 0.901 | 0.862 |
+| Floor | 1.052 | 1.074 |
+| Rear wing | 0.272 | 0.257 |
+
+- `aero_anchor_straight: v79_straight_ramp`, so both anchors are the same car again. Benchmark median gap 10.88 % (11.01 % with the mixed pair). 24 tests pass.
+- Caution: the 4 % lower drag is one run. In corner trim the ramp added 2 % drag on both runs, so part of this drop may be mesh scatter. A repeat 1 mm apart would settle it.
