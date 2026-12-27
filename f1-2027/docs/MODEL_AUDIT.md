@@ -1155,3 +1155,10 @@ its top. Result on the trimmed car (results/slot_audit.json):
   anything. `body.chassis_seal` adds a sill that fills it (1.1 litres exposed); off until a CFD pair is run.
 - Rear lower wishbone rear leg: 6-10 mm above the diffuser roof at its inboard end (x 3500-3540). Left as is.
 - Sidepod and lower engine cover: flagged only where they sink into the floor skin as intended.
+
+### Front flaps 6 / 8 deg on the trimmed car (v72): no lap gain, not adopted
+
+- Settled total 1.502, the highest reading so far (front wing 0.587, floor 1.105, rear wing 0.630), scatter 0.037.
+- Gap 11.04 % against 11.06 %: the extra 0.09 is all on the front axle (54 % front) and the lap model cannot use it.
+  Same verdict as v64 on the old geometry. The front load is available whenever rear load is found to match it.
+- The trimmed floor has now read 1.107, 1.089 and 1.105 in three runs at 51-52 mm (old geometry: 1.046, 1.033, 1.063).
