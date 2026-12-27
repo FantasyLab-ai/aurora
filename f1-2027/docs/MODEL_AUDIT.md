@@ -1233,3 +1233,16 @@ The ramp ahead of the rear tyre (`floor.tyre_ramp`), a single inconclusive run o
 
 - `aero_anchor_straight: v79_straight_ramp`, so both anchors are the same car again. Benchmark median gap 10.88 % (11.01 % with the mixed pair). 24 tests pass.
 - Caution: the 4 % lower drag is one run. In corner trim the ramp added 2 % drag on both runs, so part of this drop may be mesh scatter. A repeat 1 mm apart would settle it.
+
+## Lower floor mouth on the current car (v80): not adopted
+
+`floor.tunnel_lead: [660, 70]` (leading edge 70 mm instead of 100) on the trimmed car with the tyre ramp, 15 / 52 mm.
+
+| | v77 (100 mm) | v80 (70 mm) |
+|---|---|---|
+| Total ClA | 1.469 | 1.438 |
+| Floor | 1.168 | 1.138 |
+| Rear wing | 0.627 | 0.614 |
+| CdA | 1.033 | 1.027 |
+
+A loss of 0.03, all in the floor, the same direction as the single run on the old geometry (v55). One run, but there is no gain to confirm. The 100 mm mouth stays.
