@@ -1162,3 +1162,9 @@ its top. Result on the trimmed car (results/slot_audit.json):
 - Gap 11.04 % against 11.06 %: the extra 0.09 is all on the front axle (54 % front) and the lap model cannot use it.
   Same verdict as v64 on the old geometry. The front load is available whenever rear load is found to match it.
 - The trimmed floor has now read 1.107, 1.089 and 1.105 in three runs at 51-52 mm (old geometry: 1.046, 1.033, 1.063).
+
+### Chassis-to-floor sill (v73): no gain, left off
+
+- Settled total 1.356 (floor 1.065, rear wing 0.635), gap 11.24 %, against 1.404 / 1.379 for the reference pair.
+  Slightly lower, inside the scatter; the wedge under the chassis is not costing anything measurable. The switch
+  stays off. One run only.
