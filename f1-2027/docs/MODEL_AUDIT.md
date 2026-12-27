@@ -1191,3 +1191,20 @@ its top. Result on the trimmed car (results/slot_audit.json):
 - `aero_anchor_straight: v75_straight_rh15_52`. Benchmark gap 11.20 % (was 11.06 % with the mixed anchors): the
   earlier figure flattered the car by 0.14 pt because its straight-line drag came from a lower-rake car.
 - One run. The front-heavy Straight Mode balance (72 %) is still not penalised by the lap model.
+
+## Repeat of the reference case (v76): the reference is not a lucky reading
+
+v76 is v69 again with nothing changed (trimmed car, 15 / 52 mm), run on to 1850 iterations and saved every 50.
+
+| Window | Samples | Mean total ClA | Scatter of samples |
+|---|---|---|---|
+| 650 - 1250 | 12 | 1.399 | 0.059 |
+| 1250 - 1850 | 12 | 1.399 | 0.047 |
+| v69, 650 - 1250 | 25 | 1.404 | |
+
+Parts over the whole run: front wing 0.495, floor 1.109, rear wing 0.615 (v69: 0.495, 1.107, 0.619).
+
+- An identical case reproduces to 0.005, and the 600-iteration average does not drift between windows. The third window (to 2450) was not run: the two agree.
+- So the 0.14 case-to-case scatter measured earlier is not solver noise. It comes from the mesh changing when the geometry moves (v70, 1 mm lower at the rear, reads 1.379).
+- v73 (chassis sill, 1.356) and v74 (earlier roof, 1.359) are therefore real small losses of about 0.04, not unlucky draws.
+- Limit: this says nothing about how right the absolute level is, only that the same mesh gives the same answer.
