@@ -1176,3 +1176,18 @@ its top. Result on the trimmed car (results/slot_audit.json):
 - With v73 this is the second change in a row reading 1.36 with floor 1.06, against 1.10 for the three trimmed
   reference-shape runs. Body lift by strip (v69): sidepod tops -0.20, engine cover top -0.20, suspension roughly
   neutral. No single shape switch left in the model has moved the total by more than the scatter since the rake.
+
+### Straight Mode on the same car as the corner anchor (v75): adopted, gap 11.20 %
+
+| | v56 (15 / 45, old geometry) | v75 (15 / 52, trimmed) |
+|---|---|---|
+| Total ClA | 0.970 | 1.016 |
+| CdA | 0.862 | 0.901 |
+| Front share | 76.5 % | 72.1 % |
+| Rear wing | 0.241 | 0.272 |
+
+- Settled readings. The taller rear costs 0.04 of straight-line drag (+4.5 %). Drag saved by opening the wings is
+  now 0.114 (1.015 -> 0.901, 11 %) instead of the 0.133 taken from the mixed pair.
+- `aero_anchor_straight: v75_straight_rh15_52`. Benchmark gap 11.20 % (was 11.06 % with the mixed anchors): the
+  earlier figure flattered the car by 0.14 pt because its straight-line drag came from a lower-rake car.
+- One run. The front-heavy Straight Mode balance (72 %) is still not penalised by the lap model.
