@@ -1,6 +1,6 @@
 """Front heave bump stop: the part behind chassis.front_heave_stop, sized to the bolt.
 
-A stack of disc springs (DIN 2093 series A, 31.5 x 16.3 x 1.75) on a guide pin inside the front heave element. The
+A stack of disc springs (DIN 2093 series A, 31.5 x 16.3 x 1.75; 7 sets of 3) on a guide pin inside the front heave element. The
 stack is clear of its seat until the front wheels have moved engage_mm; from there it adds its rate.
 
 Checks:
@@ -19,7 +19,7 @@ from ..dynamics import Vehicle, RHO
 
 DE, DI, T, H0 = 31.5, 16.3, 1.75, 0.70                    # disc outer / inner diameter, thickness, free cone height [mm]
 E, NU = 206000.0, 0.3                                     # 51CrV4 spring steel
-PARALLEL, SERIES = 2, 5                                   # 2 discs nested, 5 such pairs alternated
+PARALLEL, SERIES = 3, 7                                   # 3 discs nested, 7 such sets alternated (was 2 x 5: with the v69 aero level the 3 x bump load reached the 85 % shoulder)
 SOLID_STOP = 0.85                                         # a shoulder on the guide pin stops each disc at 85 % of flat, so the discs never go flat
 MOTION_RATIO = 0.6                                        # heave element travel per mm of wheel travel (both wheels together)
 BUMP_FACTOR = 3.0                                         # kerb / bump load over the quasi-static braking load

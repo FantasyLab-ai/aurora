@@ -1133,3 +1133,6 @@ far the 600-iteration mean wanders.
 - Both trimmed runs solved; neither of the two old-geometry runs at 53 mm did. A trimmed run at 53 mm or more has not
   been made yet, so the divergence fix is likely but not shown.
 - The pair differs by 0.025, the old pair by 0.002: two pairs are too few to say whether the scatter has changed.
+- Knock-on: with the higher aero level the front heave bump stop's 3 x bump load reached the 85 % shoulder
+  (share 0.850). Stack resized from 5 sets of 2 discs to 7 sets of 3 (same disc): rate 3407 N/mm against 3333 asked,
+  bump load now uses 55 % of travel, stack 41.7 mm long (length / diameter 1.3). All eight checks pass.
