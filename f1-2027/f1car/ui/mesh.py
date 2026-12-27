@@ -10,8 +10,9 @@ def build():
     pos, idx, parts, nv, ni = [], [], [], 0, 0
     for group, items in G.items():
         for name, (shape, colour) in items.items():
-            tol = 0.5 if "wing_element" in name else (2.5 if group == "fasteners" else 1.5)
-            verts, faces = shape.tessellate(tol, 0.35)
+            # linear tolerance in mm and angular tolerance in rad: fine enough that tyres, fillets and wing sections read as curves
+            tol, ang = (0.3, 0.08) if "wing_element" in name else ((2.0, 0.3) if group == "fasteners" else (0.6, 0.1))
+            verts, faces = shape.tessellate(tol, ang)
             if not faces:
                 continue
             v = np.array([p.toTuple() for p in verts], dtype="<f4")

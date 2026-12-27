@@ -254,7 +254,7 @@ function drawLive() {
 
 // ---------------------------------------------------------------- 3D car
 V.car = async el => {
-  el.innerHTML = `<h1>3D car</h1><p class="sub">Every part in the CAD model, straight from the same geometry the CFD and the mass budget use. Drag to orbit, scroll or pinch to zoom, click or tap a part for its details.</p><div id="view3d"><p class="muted pad" id="v3msg">Loading the model…</p></div>`;
+  el.innerHTML = `<h1>3D car</h1><p class="sub">Every part in the CAD model, straight from the same geometry the CFD and the mass budget use. Paint, carbon, rubber and metal finishes and the yellow tyre markings are for display only. Drag to orbit, scroll or pinch to zoom, click or tap a part for its details.</p><div id="view3d"><p class="muted pad" id="v3msg">Loading the model…</p></div>`;
   const host = $("#view3d");
   if (!S.vendor) return ($("#v3msg").innerHTML = "The 3D library is not installed. Run <code>tools/fetch_ui_vendor.sh</code> once, then reload.");
   if (!S.mesh) return ($("#v3msg").innerHTML = "No 3D model yet. Use Run → Rebuild 3D model, then come back.");
@@ -266,18 +266,63 @@ V.car = async el => {
   const rnd = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   const size = () => { const w = host.clientWidth; return innerWidth <= 760 ? [w, Math.round(Math.min(w * 0.82, innerHeight * 0.55))] : [w, host.clientHeight]; };   // phone: the picture gets its own block, controls sit below it
   rnd.setPixelRatio(Math.min(devicePixelRatio, 2)); rnd.setSize(...size()); host.replaceChildren(rnd.domElement); cam.aspect = size()[0] / size()[1]; cam.updateProjectionMatrix();
-  scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 1.5));
-  const sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-3000, 6000, 4000); scene.add(sun);
-  const fill = new THREE.DirectionalLight(0x9fc4ff, 0.8); fill.position.set(4000, 2000, -5000); scene.add(fill);
-  const grid = new THREE.GridHelper(9000, 36, 0x3a3d42, 0x24272b); grid.position.set(1400, -30, 0); scene.add(grid);
+  rnd.toneMapping = THREE.ACESFilmicToneMapping; rnd.toneMappingExposure = 1.05; rnd.shadowMap.enabled = true; rnd.shadowMap.type = THREE.PCFSoftShadowMap;
+  { // studio reflections, built here so no extra file is needed: a dark room with a few bright light panels, baked into an environment map
+    const room = new THREE.Scene(), box = (w, h, d, x, y, z, c, k) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: new THREE.Color(c).multiplyScalar(k), side: THREE.BackSide })); m.position.set(x, y, z); room.add(m); return m; };
+    box(40, 20, 40, 0, 8, 0, 0x2a2d33, 1); box(40, 0.2, 40, 0, -2, 0, 0x15171a, 1);
+    for (const [w, d, x, y, z, k] of [[18, 6, 0, 17.5, 0, 9], [5, 12, -14, 17.5, 8, 6], [5, 12, 14, 17.5, -8, 6]]) box(w, 0.2, d, x, y, z, 0xffffff, k).material.side = THREE.DoubleSide;
+    for (const [x, z, k] of [[-19.5, 0, 3], [19.5, 0, 2], [0, 19.5, 2.5], [0, -19.5, 1.5]]) box(x ? 0.2 : 14, 6, x ? 14 : 0.2, x, 7, z, 0xdfe8ff, k).material.side = THREE.DoubleSide;
+    const pm = new THREE.PMREMGenerator(rnd); scene.environment = pm.fromScene(room, 0.03).texture; pm.dispose();
+  }
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x30343a, 0.35));
+  const sun = new THREE.DirectionalLight(0xffffff, 2.0); sun.position.set(-1500, 6000, 3200); sun.target.position.set(1500, 0, 0); scene.add(sun, sun.target);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 4; sun.shadow.radius = 5;
+  Object.assign(sun.shadow.camera, { left: -3600, right: 3600, top: 2400, bottom: -2400, near: 500, far: 12000 }); sun.shadow.camera.updateProjectionMatrix();
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(9000, 64), new THREE.MeshStandardMaterial({ color: 0x0e0f11, roughness: 0.6, metalness: 0.1 })); ground.rotation.x = -Math.PI / 2; ground.position.set(1500, -1, 0); ground.receiveShadow = true; scene.add(ground);
+  const grid = new THREE.GridHelper(9000, 36, 0x2c2f33, 0x202326); grid.position.set(1400, 0, 0); grid.material.transparent = true; grid.material.opacity = 0.5; scene.add(grid);
+  // Surface finish by what the part is made of (the CAD colour says which): painted bodywork, bare carbon, rubber, machined metal
+  const same = (c, r, g, b) => Math.abs(c[0] - r) + Math.abs(c[1] - g) + Math.abs(c[2] - b) < 0.02;
+  const finish = p => {
+    const c = p.colour, col = new THREE.Color().setRGB(...c, THREE.SRGBColorSpace);
+    if (same(c, 0.07, 0.07, 0.07)) return new THREE.MeshStandardMaterial({ color: 0x0b0b0c, roughness: 0.88, metalness: 0, envMapIntensity: 0.55 });                    // tyre rubber
+    if (same(c, 0.05, 0.25, 0.55) || same(c, 0.95, 0.55, 0.1)) return new THREE.MeshPhysicalMaterial({ color: col, roughness: 0.38, metalness: 0.25, clearcoat: 1, clearcoatRoughness: 0.06 });   // paint under lacquer
+    if (same(c, 0.13, 0.13, 0.15) || same(c, 0.2, 0.2, 0.25)) return new THREE.MeshPhysicalMaterial({ color: 0x141518, roughness: 0.42, metalness: 0.35, clearcoat: 0.7, clearcoatRoughness: 0.25 });   // lacquered carbon
+    if (same(c, 0.25, 0.22, 0.22)) return new THREE.MeshStandardMaterial({ color: col, roughness: 0.7, metalness: 0.3 });                                            // carbon brake disc
+    if (same(c, 0.5, 0.35, 0.2)) return new THREE.MeshStandardMaterial({ color: col, roughness: 0.8, metalness: 0 });                                                // plank
+    if (same(c, 0.6, 0.6, 0.63)) return new THREE.MeshStandardMaterial({ color: 0x2b2d31, roughness: 0.32, metalness: 0.9 });                                        // forged wheel, dark finish
+    const metal = [[0.62, 0.64, 0.68], [0.75, 0.77, 0.8], [0.55, 0.5, 0.45], [0.8, 0.45, 0.2], [0.75, 0.3, 0.2]].some(m => same(c, ...m));
+    return new THREE.MeshStandardMaterial({ color: col, roughness: metal ? 0.3 : 0.55, metalness: metal ? 0.9 : 0.15 });
+  };
+  // Smooth shading across the joins between CAD faces, sharp where the surface really turns a corner (more than 38 degrees)
+  const shade = (v, idx) => {
+    const nt = idx.length / 3, fn = new Float32Array(nt * 3), by = new Map(), out = new Float32Array(nt * 9), pos = new Float32Array(nt * 9), keys = new Array(nt * 3), cos = Math.cos(38 * Math.PI / 180);
+    for (let t = 0; t < nt; t++) {
+      const a = idx[t * 3] * 3, b = idx[t * 3 + 1] * 3, c = idx[t * 3 + 2] * 3;
+      const ux = v[b] - v[a], uy = v[b + 1] - v[a + 1], uz = v[b + 2] - v[a + 2], wx = v[c] - v[a], wy = v[c + 1] - v[a + 1], wz = v[c + 2] - v[a + 2];
+      fn[t * 3] = uy * wz - uz * wy; fn[t * 3 + 1] = uz * wx - ux * wz; fn[t * 3 + 2] = ux * wy - uy * wx;          // length = twice the area, so big faces count for more
+      for (let k = 0; k < 3; k++) { const o = idx[t * 3 + k] * 3, key = Math.round(v[o] * 20) + "," + Math.round(v[o + 1] * 20) + "," + Math.round(v[o + 2] * 20); let l = by.get(key); if (!l) by.set(key, l = []); l.push(t); keys[t * 3 + k] = l; pos.set(v.subarray(o, o + 3), t * 9 + k * 3); }
+    }
+    for (let t = 0; t < nt; t++) {
+      const ax = fn[t * 3], ay = fn[t * 3 + 1], az = fn[t * 3 + 2], al = Math.hypot(ax, ay, az) || 1;
+      for (let k = 0; k < 3; k++) {
+        let x = 0, y = 0, z = 0;
+        for (const u of keys[t * 3 + k]) { const bx = fn[u * 3], by2 = fn[u * 3 + 1], bz = fn[u * 3 + 2], bl = Math.hypot(bx, by2, bz) || 1; if ((ax * bx + ay * by2 + az * bz) / (al * bl) > cos) { x += bx; y += by2; z += bz; } }
+        const l = Math.hypot(x, y, z) || 1, o = t * 9 + k * 3; out[o] = x / l; out[o + 1] = y / l; out[o + 2] = z / l;
+      }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("normal", new THREE.BufferAttribute(out, 3)); return g;
+  };
   const groups = {}, meshes = [];
   for (const p of meta.parts) {
-    const g = new THREE.BufferGeometry(), v = new Float32Array(p.nv * 3);
+    const v = new Float32Array(p.nv * 3);
     for (let i = 0; i < p.nv; i++) { const o = (p.v0 + i) * 3; v[i * 3] = P[o]; v[i * 3 + 1] = P[o + 2]; v[i * 3 + 2] = P[o + 1]; }       // car X, Z, Y -> scene x, y, z
-    g.setAttribute("position", new THREE.BufferAttribute(v, 3)); g.setIndex(new THREE.BufferAttribute(I.slice(p.i0, p.i0 + p.ni), 1)); g.computeVertexNormals();
-    const metal = ["steel", "alu", "ti"].some(() => p.group === "fasteners" || p.group === "powertrain");
-    const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(...p.colour), roughness: metal ? 0.45 : 0.55, metalness: metal ? 0.6 : 0.15, side: THREE.DoubleSide }));
+    const idx = Int32Array.from(I.subarray(p.i0, p.i0 + p.ni)); for (let t = 0; t < idx.length; t += 3) { const s = idx[t + 1]; idx[t + 1] = idx[t + 2]; idx[t + 2] = s; }   // the axis swap mirrors the part, so turn each triangle back to face outwards
+    const m = new THREE.Mesh(shade(v, idx), finish(p)); m.material.side = THREE.DoubleSide; m.castShadow = m.receiveShadow = p.group !== "fasteners";
     m.userData = p; (groups[p.group] ??= new THREE.Group()).add(m); meshes.push(m);
+    if (/_tyre_/.test(p.name)) {            // compound marking on both sidewalls: display only, not part of the CAD
+      m.geometry.computeBoundingBox(); const bb = m.geometry.boundingBox, R = (bb.max.x - bb.min.x) / 2, cx = (bb.max.x + bb.min.x) / 2, cy = (bb.max.y + bb.min.y) / 2;
+      for (const z of [bb.min.z - 0.6, bb.max.z + 0.6]) { const r = new THREE.Mesh(new THREE.RingGeometry(R * 0.775, R * 0.8, 96), new THREE.MeshStandardMaterial({ color: 0xf2c230, roughness: 0.7, side: THREE.DoubleSide })); r.position.set(cx, cy, z); groups[p.group].add(r); }
+    }
   }
   Object.values(groups).forEach(g => scene.add(g));
   { const k = Math.max(1, 1.3 / cam.aspect); cam.position.set(1500 - 6700 * k, 350 + 2550 * k, 5600 * k); }      // narrow screen: stand further back so the whole car fits
