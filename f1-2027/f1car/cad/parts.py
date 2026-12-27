@@ -291,6 +291,11 @@ def aero_parts(car, rv):
             lower = lower.fuse(sill)
         lower = lower.clean()
     P["lower_engine_cover"] = (lower, C["carbon"])
+    # The survival cell's underside sits 2 mm above the floor's top on the centreline and curves away to 14 mm at
+    # y = 200: a wedge-shaped slot along both sides from the cell's nose to the engine cover (tools/slot_audit.py).
+    # Real cars seat the chassis on the floor.  A sill fills the wedge; switch for a back-to-back CFD pair.
+    if car.get("body", {}).get("chassis_seal"):
+        P["chassis_floor_seal"] = (box((880, -205, 69), (XC + 40, 205, 100)), C["carbon"])
     # Behind the diffuser kick the floor rises but the body bottoms above were drawn flat at Z = 69: the sill and the
     # sidepod tails hung 18-25 mm into the diffuser tunnel over the last 300 mm (found when v67 / v68 blew up in the
     # one-cell slot between them and the roof).  Trim all bodywork to 4 mm above the tunnel roof's underside.

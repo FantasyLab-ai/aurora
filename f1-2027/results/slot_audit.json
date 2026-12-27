@@ -1,0 +1,132 @@
+{
+ "floor_edge_R": {
+  "under": 6,
+  "slot": 0,
+  "expected": true,
+  "under_x": [
+   2800,
+   2800
+  ],
+  "under_y": [
+   690,
+   698
+  ],
+  "under_depth_mm": 3.0
+ },
+ "floor_diffuser_fences_R": {
+  "under": 38,
+  "slot": 0,
+  "expected": true,
+  "under_x": [
+   3085,
+   3535
+  ],
+  "under_y": [
+   266,
+   306
+  ],
+  "under_depth_mm": 167.1
+ },
+ "floor_sidewall_R": {
+  "under": 11,
+  "slot": 2,
+  "expected": true,
+  "under_x": [
+   3065,
+   3522
+  ],
+  "under_y": [
+   345,
+   353
+  ],
+  "under_depth_mm": 157.1,
+  "slot_x": [
+   3277,
+   3277
+  ],
+  "slot_y": [
+   345,
+   353
+  ]
+ },
+ "floor_corner_R": {
+  "under": 17,
+  "slot": 0,
+  "expected": true,
+  "under_x": [
+   2848,
+   2905
+  ],
+  "under_y": [
+   510,
+   706
+  ],
+  "under_depth_mm": 20.3
+ },
+ "plank": {
+  "under": 37,
+  "slot": 0,
+  "expected": true,
+  "under_x": [
+   730,
+   3050
+  ],
+  "under_y": [
+   17,
+   125
+  ],
+  "under_depth_mm": 100.0
+ },
+ "sidepod_R": {
+  "under": 0,
+  "slot": 50,
+  "expected": false,
+  "slot_x": [
+   1310,
+   2981
+  ],
+  "slot_y": [
+   223,
+   593
+  ]
+ },
+ "lower_engine_cover": {
+  "under": 0,
+  "slot": 123,
+  "expected": false,
+  "slot_x": [
+   1760,
+   3340
+  ],
+  "slot_y": [
+   87,
+   490
+  ]
+ },
+ "survival_cell": {
+  "under": 0,
+  "slot": 14,
+  "expected": false,
+  "slot_x": [
+   880,
+   2240
+  ],
+  "slot_y": [
+   33,
+   169
+  ]
+ },
+ "rear_lower_wishbone_rear_leg_R": {
+  "under": 0,
+  "slot": 20,
+  "expected": false,
+  "slot_x": [
+   3500,
+   3543
+  ],
+  "slot_y": [
+   121,
+   129
+  ]
+ }
+}

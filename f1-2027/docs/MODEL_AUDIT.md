@@ -1143,3 +1143,15 @@ far the 600-iteration mean wanders.
 - Settled total 1.261 (floor 0.976, rear wing 0.642), gap 11.67 %, against 1.404 / 1.379 at 52 / 51 mm. The reading
   was still falling at the end (1.37 at 650, 1.16 at 1150, 1.00 at 1175; scatter 0.105, twice the usual), so the flow
   under the floor is not steady at this height. 52 mm stays; with v61 (60 mm, 1.150) the optimum is near 51-52 mm.
+
+### Slot audit of the whole car (tools/slot_audit.py)
+
+Probes the floor on a 40 mm grid and tests every other part for surface below the floor's underside or 1-8 mm above
+its top. Result on the trimmed car (results/slot_audit.json):
+
+- Under the floor: only the parts meant to be there (plank, diffuser fences, sidewall, floor corner and edge).
+- Chassis: the survival cell's underside is 2 mm above the floor's top on the centreline and curves away to 14 mm at
+  y = 200, from x = 880 to the engine cover at about 1780: a wedge-shaped slot along both sides. Not yet shown to cost
+  anything. `body.chassis_seal` adds a sill that fills it (1.1 litres exposed); off until a CFD pair is run.
+- Rear lower wishbone rear leg: 6-10 mm above the diffuser roof at its inboard end (x 3500-3540). Left as is.
+- Sidepod and lower engine cover: flagged only where they sink into the floor skin as intended.
