@@ -1136,3 +1136,10 @@ far the 600-iteration mean wanders.
 - Knock-on: with the higher aero level the front heave bump stop's 3 x bump load reached the 85 % shoulder
   (share 0.850). Stack resized from 5 sets of 2 discs to 7 sets of 3 (same disc): rate 3407 N/mm against 3333 asked,
   bump load now uses 55 % of travel, stack 41.7 mm long (length / diameter 1.3). All eight checks pass.
+
+### More rake on the trimmed car (v71, 15 / 56 mm): not adopted
+
+- Solved to 1250 iterations where the old geometry blew up at 53 and 56 mm (one run).
+- Settled total 1.261 (floor 0.976, rear wing 0.642), gap 11.67 %, against 1.404 / 1.379 at 52 / 51 mm. The reading
+  was still falling at the end (1.37 at 650, 1.16 at 1150, 1.00 at 1175; scatter 0.105, twice the usual), so the flow
+  under the floor is not steady at this height. 52 mm stays; with v61 (60 mm, 1.150) the optimum is near 51-52 mm.
