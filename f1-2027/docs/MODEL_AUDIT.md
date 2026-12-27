@@ -1117,3 +1117,19 @@ far the 600-iteration mean wanders.
   source of the 0.14 run-to-run scatter (flow in the slot can switch) as well as of the divergences.
 - Fix: all bodywork is trimmed to 4 mm above the tunnel roof's underside (`body.clip_to_floor`, on by default).
   Tests 24 pass. v69 re-runs the 15 / 52 mm reference with the fix; a second run 1 mm apart follows.
+
+### Result: trimmed bodywork adopted (v69 + v70)
+
+| Run | Rear ride | Geometry | Total ClA | Floor | Rear wing | Gap |
+|---|---|---|---|---|---|---|
+| v60 | 52 | old | 1.353 | 1.046 | 0.617 | 11.30 |
+| v63 | 51 | old | 1.355 | 1.033 | 0.642 | 11.25 |
+| v69 | 52 | trimmed | 1.404 | 1.107 | 0.619 | 11.06 |
+| v70 | 51 | trimmed | 1.379 | 1.089 | 0.620 | 11.17 |
+
+- Settled readings (650-1250). The floor gains 0.06 in both runs; the total gains 0.04 on the pair mean (1.39 against
+  1.354). Small, but both runs agree and the fix is a correction of a geometry fault, so it is adopted:
+  `aero_anchor: v69_clip_rh15_52`. Benchmark gap 11.06 %.
+- Both trimmed runs solved; neither of the two old-geometry runs at 53 mm did. A trimmed run at 53 mm or more has not
+  been made yet, so the divergence fix is likely but not shown.
+- The pair differs by 0.025, the old pair by 0.002: two pairs are too few to say whether the scatter has changed.
