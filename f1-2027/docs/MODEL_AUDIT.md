@@ -1168,3 +1168,11 @@ its top. Result on the trimmed car (results/slot_audit.json):
 - Settled total 1.356 (floor 1.065, rear wing 0.635), gap 11.24 %, against 1.404 / 1.379 for the reference pair.
   Slightly lower, inside the scatter; the wedge under the chassis is not costing anything measurable. The switch
   stays off. One run only.
+
+### Earlier-rising diffuser roof (v74): no gain, not adopted
+
+- Roof 66 mm at XR - 600 against 53.5, same 240 mm exit; legal. Settled total 1.359 (floor 1.059, rear wing 0.635),
+  gap 11.28 %, against 1.404 / 1.379. One run, slightly lower, inside the scatter: the parabolic roof stays.
+- With v73 this is the second change in a row reading 1.36 with floor 1.06, against 1.10 for the three trimmed
+  reference-shape runs. Body lift by strip (v69): sidepod tops -0.20, engine cover top -0.20, suspension roughly
+  neutral. No single shape switch left in the model has moved the total by more than the scatter since the rake.
