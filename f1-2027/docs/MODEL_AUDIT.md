@@ -1208,3 +1208,16 @@ Parts over the whole run: front wing 0.495, floor 1.109, rear wing 0.615 (v69: 0
 - So the 0.14 case-to-case scatter measured earlier is not solver noise. It comes from the mesh changing when the geometry moves (v70, 1 mm lower at the rear, reads 1.379).
 - v73 (chassis sill, 1.356) and v74 (earlier roof, 1.359) are therefore real small losses of about 0.04, not unlucky draws.
 - Limit: this says nothing about how right the absolute level is, only that the same mesh gives the same answer.
+
+## Tyre ramp on the trimmed car (v77 + v78): adopted, gap 11.01 %
+
+The ramp ahead of the rear tyre (`floor.tyre_ramp`), a single inconclusive run on the old geometry (v59), re-tested under the two-run rule.
+
+| Run | Ride height | Total ClA | Floor | Rear wing | CdA | Matching reference |
+|---|---|---|---|---|---|---|
+| v77 | 15 / 52 | 1.469 | 1.168 | 0.627 | 1.033 | v69: 1.404, floor 1.107, CdA 1.015 |
+| v78 | 15 / 51 | 1.448 | 1.123 | 0.648 | 0.996 | v70: 1.379, floor 1.089, CdA 1.004 |
+
+- Gain of +0.065 and +0.069 on the two runs, against an identical-case repeat error of 0.005 (v76). Adopted: `aero_anchor: v77_clip_tyre_ramp`.
+- Benchmark median gap 11.01 % (was 11.20 %). Front share 48 %. 24 tests pass.
+- Open: the straight-line anchor (v75) is still the car without the ramp. v79 runs Straight Mode with it.
