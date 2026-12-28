@@ -1338,3 +1338,15 @@ The front wing responds in proportion (+0.044 for half the flap) and the front s
 Both pairs improve, the front wing reads the same in both (0.539, 0.540) and the front share is 49-50 %. The flaps are adopted in `car.yaml`; the corner anchor moves to v87 (the run at the reference ride height), so the benchmark gap is 10.79 %. Straight Mode has its own flap setting and is unchanged (anchor v79). Tests: 24 pass.
 
 The two runs at 51 mm both read a better lap gap than their partners at 52 mm (10.82 against 10.88, 10.61 against 10.79). v89 runs the adopted car at 50 mm to see whether the reference ride height should move down.
+
+## Rear ride height on the adopted car (v89): reference moves to 15 / 51, gap 10.65 %
+
+| Rear ride height | Run | Total ClA | Floor | Rear wing | CdA | Front share | Lap gap (straight anchor v79) |
+|---|---|---|---|---|---|---|---|
+| 52 mm | v87 | 1.488 | 1.136 | 0.635 | 1.022 | 49 % | 10.79 % |
+| 51 mm | v88 | 1.548 | 1.185 | 0.639 | 1.014 | 50 % | 10.61 % |
+| 50 mm | v89 | 1.552 | 1.224 | 0.633 | 1.024 | 50 % | 10.60 % |
+
+Two neighbouring ride heights agree at 1.55 and the run at 52 mm is the low one, through the floor. The reference ride height moves to 15 / 51: it has a good reading on each side one millimetre away. The corner anchor is v88. So that both anchors are at the same ride height, the Straight Mode anchor moves to v85 (15 / 51, CdA 0.877 against 0.862 for v79), which costs 0.04 points. Benchmark gap on that matched basis: 10.65 %. Tests: 24 pass. The queue's default ride height is now 15 / 51.
+
+Not re-derived: the static ride heights and plank clearance at top speed for a 51 mm rear (open item carried from 15 / 52).
