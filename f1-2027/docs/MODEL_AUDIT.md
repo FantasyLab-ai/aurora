@@ -1317,3 +1317,13 @@ Two runs with the ramp read 0.862 and 0.877, both below the 0.901 without it. Th
 | v86 (flaps 6 / 8 deg) | 1.551 | 0.587 | 1.167 | 0.609 | 1.009 | 53 % | 10.85 % |
 
 The flaps add 0.09 at the front wing and take nothing from the floor; total downforce is the highest settled reading so far and drag is 0.024 lower. The lap model gives back almost all of it because the front share moves from 48 % to 53 %, outside the 48-50 % it wants. A gain of 0.03 points on one run is not an adoption. v87 tries flaps half-way (5 / 6.75 deg): about half the load at a front share near 50 %, where the balance penalty should be small. The full 6 / 8 setting becomes usable as soon as something adds 0.08 or more at the rear axle.
+
+## Front flaps half-way (v87): small gain on one run, second run started
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap, same basis |
+|---|---|---|---|---|---|---|---|
+| v77 (flaps 4 / 5.5 deg) | 1.469 | 0.495 | 1.168 | 0.627 | 1.033 | 48 % | 10.88 % |
+| v87 (flaps 5 / 6.75 deg) | 1.488 | 0.539 | 1.136 | 0.635 | 1.022 | 49 % | 10.79 % |
+| v86 (flaps 6 / 8 deg) | 1.551 | 0.587 | 1.167 | 0.609 | 1.009 | 53 % | 10.85 % |
+
+The front wing responds in proportion (+0.044 for half the flap) and the front share lands at 49 %, inside the window the lap model wants. The floor reads 0.03 lower than on either neighbour, which is within the case-to-case scatter, so the total is up by only 0.02. The lap gap improves by 0.09 points, which is small enough that it needs the second run: v88 repeats the setting at 15 / 51 for comparison with v78.
