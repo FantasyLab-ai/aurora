@@ -1298,3 +1298,13 @@ Narrowing loses 0.02 of downforce and 0.016 of drag: the same lap time within 0.
 | v84 (+ winglets) | 1.207 | 0.984 | 0.546 | 0.014 | 0.982 | 57 % | 12.21 % |
 
 The winglets carry almost nothing themselves (0.014) and cost the floor 0.18 and the rear wing 0.08. The flow also stops being steady: the reading swings between 1.14 and 1.42 over the averaging window (standard deviation 0.10, against about 0.02 for v77). The pair sits in the air leaving the tyre ramp and the diffuser's outer edge and breaks it up. As drawn they are a clear loss, far outside the case-to-case scatter, so no second run is needed. The rules expect a rear lip (C3.14.3), so the part stays open: a version further inboard and higher, out of the ramp's outflow, is a later candidate.
+
+## Straight Mode repeated one millimetre lower (v85): the drag drop holds
+
+| | Ride height | Total ClA | Floor | Rear wing | CdA |
+|---|---|---|---|---|---|
+| v75 (no tyre ramp) | 15 / 52 | 1.016 | 1.052 | 0.272 | 0.901 |
+| v79 (ramp, straight anchor) | 15 / 52 | 1.036 | 1.074 | 0.257 | 0.862 |
+| v85 (ramp) | 15 / 51 | 1.104 | 1.117 | 0.286 | 0.877 |
+
+Two runs with the ramp read 0.862 and 0.877, both below the 0.901 without it. The drop in straight-line drag with the ramp is therefore real, about 3 % rather than the 4 % of the single run. The mean of the two (0.870) is 0.008 above the anchor, worth about 0.03 points of lap gap: the anchor stays on v79 and the 10.88 % is not flattered by more than that. Downforce in Straight Mode is less steady than in corner trim (standard deviation about 0.1) and has no effect in the lap model.
