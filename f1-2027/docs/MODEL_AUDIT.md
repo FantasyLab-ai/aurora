@@ -1308,3 +1308,12 @@ The winglets carry almost nothing themselves (0.014) and cost the floor 0.18 and
 | v85 (ramp) | 15 / 51 | 1.104 | 1.117 | 0.286 | 0.877 |
 
 Two runs with the ramp read 0.862 and 0.877, both below the 0.901 without it. The drop in straight-line drag with the ramp is therefore real, about 3 % rather than the 4 % of the single run. The mean of the two (0.870) is 0.008 above the anchor, worth about 0.03 points of lap gap: the anchor stays on v79 and the 10.88 % is not flattered by more than that. Downforce in Straight Mode is less steady than in corner trim (standard deviation about 0.1) and has no effect in the lap model.
+
+## Steeper front flaps on the car with the tyre ramp (v86): more load, same lap time
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap, same basis |
+|---|---|---|---|---|---|---|---|
+| v77 (flaps 4 / 5.5 deg) | 1.469 | 0.495 | 1.168 | 0.627 | 1.033 | 48 % | 10.88 % |
+| v86 (flaps 6 / 8 deg) | 1.551 | 0.587 | 1.167 | 0.609 | 1.009 | 53 % | 10.85 % |
+
+The flaps add 0.09 at the front wing and take nothing from the floor; total downforce is the highest settled reading so far and drag is 0.024 lower. The lap model gives back almost all of it because the front share moves from 48 % to 53 %, outside the 48-50 % it wants. A gain of 0.03 points on one run is not an adoption. v87 tries flaps half-way (5 / 6.75 deg): about half the load at a front share near 50 %, where the balance penalty should be small. The full 6 / 8 setting becomes usable as soon as something adds 0.08 or more at the rear axle.
