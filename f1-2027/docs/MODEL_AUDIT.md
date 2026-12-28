@@ -1246,3 +1246,23 @@ The ramp ahead of the rear tyre (`floor.tyre_ramp`), a single inconclusive run o
 | CdA | 1.033 | 1.027 |
 
 A loss of 0.03, all in the floor, the same direction as the single run on the old geometry (v55). One run, but there is no gain to confirm. The 100 mm mouth stays.
+
+## Sidepod top falling away earlier (v81): not adopted
+
+Pod top 530 / 400 / 220 mm at x 2050 / 2300 / 2900 (was 555 / 465 / 265), on the current car.
+
+| | v77 | v81 |
+|---|---|---|
+| Total ClA | 1.469 | 1.420 |
+| Rear wing | 0.627 | 0.554 |
+| Floor | 1.168 | 1.163 |
+| Body | -0.349 | -0.339 |
+| CdA | 1.033 | 1.000 |
+
+The body lift barely moved (+0.01) and the rear wing lost 0.07: the steeper downwash lowers the angle of the air reaching the wing. Lap gap on the same basis 11.06 % against 11.01 %. Not adopted.
+
+## What the lap model wants (sweep on the current car)
+
+- Corner balance: lap time is flat between 48 % and 50 % front and rises either side (+0.21 % at 44 %, +0.18 % at 52 %). The car is at 48 %, so new load has to arrive roughly half on each axle. This is why the front-flap load (+0.09 at the front, v72) bought no lap time.
+- Drag: -0.05 CdA is worth 0.18 % in Straight Mode and 0.14 % in Corner Mode.
+- Straight Mode balance and downforce: no effect in this model (limit of the model, not a finding about the car).
