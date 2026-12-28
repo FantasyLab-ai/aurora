@@ -1327,3 +1327,14 @@ The flaps add 0.09 at the front wing and take nothing from the floor; total down
 | v86 (flaps 6 / 8 deg) | 1.551 | 0.587 | 1.167 | 0.609 | 1.009 | 53 % | 10.85 % |
 
 The front wing responds in proportion (+0.044 for half the flap) and the front share lands at 49 %, inside the window the lap model wants. The floor reads 0.03 lower than on either neighbour, which is within the case-to-case scatter, so the total is up by only 0.02. The lap gap improves by 0.09 points, which is small enough that it needs the second run: v88 repeats the setting at 15 / 51 for comparison with v78.
+
+## Front flaps half-way confirmed (v88): adopted, gap 10.79 %
+
+| Rear ride height | Flaps 4 / 5.5 deg | Flaps 5 / 6.75 deg | Change in total ClA | Lap gap before -> after |
+|---|---|---|---|---|
+| 52 mm | v77: 1.469 | v87: 1.488 | +0.019 | 10.88 -> 10.79 % |
+| 51 mm | v78: 1.448 | v88: 1.548 | +0.100 | 10.82 -> 10.61 % |
+
+Both pairs improve, the front wing reads the same in both (0.539, 0.540) and the front share is 49-50 %. The flaps are adopted in `car.yaml`; the corner anchor moves to v87 (the run at the reference ride height), so the benchmark gap is 10.79 %. Straight Mode has its own flap setting and is unchanged (anchor v79). Tests: 24 pass.
+
+The two runs at 51 mm both read a better lap gap than their partners at 52 mm (10.82 against 10.88, 10.61 against 10.79). v89 runs the adopted car at 50 mm to see whether the reference ride height should move down.

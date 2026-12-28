@@ -2,7 +2,7 @@
 # Car Coordinate System per C2.1.1: X rearwards, Y to driver's right, Z up, mm.
 # We place the X origin at the front axle plane (XF = 0).
 name: AURORA-27
-aero_anchor: v77_clip_tyre_ramp   # v77 = v69 plus the ramp ahead of the rear tyre (v77 1.469, v78 1.448 against v69 1.404, v70 1.379). Earlier: v69 = v60 with bodywork trimmed to the diffuser roof (v69 1.404, v70 1.379 against v60 1.353, v63 1.355). Earlier: 15 / 52 mm rake adopted on two runs 1 mm apart (v60 1.353, v63 1.355) against the 15 / 45 pair (v53 1.289, v62 1.152). Earlier note:   # v48 = v46 run at 15 / 45 mm ride height (was 20 / 45). CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
+aero_anchor: v87_ramp_fw_5_675   # v87 = v77 with front flaps 5 / 6.75 deg (v87 1.488 / v88 1.548 against v77 1.469 / v78 1.448; lap gap better on both pairs). Earlier: v77 = v69 plus the ramp ahead of the rear tyre (v77 1.469, v78 1.448 against v69 1.404, v70 1.379). Earlier: v69 = v60 with bodywork trimmed to the diffuser roof (v69 1.404, v70 1.379 against v60 1.353, v63 1.355). Earlier: 15 / 52 mm rake adopted on two runs 1 mm apart (v60 1.353, v63 1.355) against the 15 / 45 pair (v53 1.289, v62 1.152). Earlier note:   # v48 = v46 run at 15 / 45 mm ride height (was 20 / 45). CFD case (results/cfd_<name>.json) that sets the aero level used by the vehicle model; v43 = v39b plus the rule-audit fixes (mirrors, 77 mm headrest, 10 mm front endplates); 1250 iterations, averaged over the last 600. Total 0.96 against 1.03 for v39b without those parts
 aero_anchor_straight: v79_straight_ramp   # Straight Mode level, drag and balance from its own CFD run instead of the low-order ratio
 datums:            # X position of each regulation plane, in the XF = 0 frame
   XA: -150         # forward limit of survival cell (front axle as far aft in the tub as C2.3.4 allows)
@@ -74,7 +74,7 @@ wings:             # camber-line definitions, mm and degrees; element = [chord, 
     le_z_rise: 50               # the volume's floor rises from Z = 60 on the centreline to 115 at the tip
     endplate_line: [[-1060, 600], [-380, 668]]   # endplate angled about 6 deg outwards (outwash), adopted with the floor vanes after v23
     le_x_inboard: -1236         # relative to XF; the leading edge follows RS-FW-SECTION outboard
-    corner:   [[240, 1.0, 0.05], [140, 4.0, 0.06], [100, 5.5, 0.06]]   # flaps 4 / 5.5 deg (v39b, from 2 / 3): the designed experiment's largest effect; standard mesh total 0.95 -> 1.03 with the rear wing in cleaner air
+    corner:   [[240, 1.0, 0.05], [140, 5.0, 0.06], [100, 6.75, 0.06]]   # flaps 5 / 6.75 deg (v87, v88): front share 49-50 %; 6 / 8 (v86) gave more load but 53 % front. Earlier: flaps 4 / 5.5 deg (v39b, from 2 / 3): the designed experiment's largest effect; standard mesh total 0.95 -> 1.03 with the rear wing in cleaner air
     root_incidence_scale: 0.3   # flaps at 30 % angle on the centreline: CFD showed the wing's upwash costs the floor 0.24 ClA
     root_blend: 0.6             # fraction of the half span over which the flaps reach full angle
     straight: [[240, 2.0, 0.06], [140, 1.0, 0.08], [100, 2.0, 0.08]]
