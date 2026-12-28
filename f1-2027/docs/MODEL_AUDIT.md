@@ -1359,3 +1359,13 @@ Not re-derived: the static ride heights and plank clearance at top speed for a 5
 | v90 (17 / 51) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % |
 
 Raising the front does not feed the floor: the air at the mouth is unchanged (outer energy 0.38) and the floor reads the same. Downforce is 0.02 lower and drag 0.02 lower, which the lap model scores as 0.05 points worse: inside the scatter, so no change. v91 runs 13 / 51 to close the question from the other side.
+
+## Front 2 mm lower (v91): the floor stalls. Front stays at 15 mm; margin noted
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v91 (13 / 51) | 1.170 | 0.546 | 0.925 | 0.602 | 1.011 | 52 % | 12.15 % |
+| v88 (15 / 51, reference) | 1.548 | 0.540 | 1.185 | 0.639 | 1.014 | 50 % | 10.65 % |
+| v90 (17 / 51) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % |
+
+At 13 mm the front wing gains almost nothing (+0.006) and the floor loses 0.26; the flow is unsteady and still falling at the end of the window (1.27 down to about 1.1). The front ride height therefore has a flat top from 15 to 17 mm and a cliff 2 mm below the reference. This is a robustness problem, not only a setup result: under braking the front drops by several millimetres (the heave stop engages 3.5 mm below static), so the car as drawn would lose a fifth of its downforce at the start of every braking zone. The lap model does not see this because it uses one aero map point per mode. Open item: either run the front at 17 mm (0.05 points slower on the model, 4 mm of margin) or find what stalls at 13 mm (the floor mouth is the suspect: lead edge height 100 mm at x 660) and cure it.
