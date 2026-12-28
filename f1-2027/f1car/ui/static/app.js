@@ -132,7 +132,7 @@ V.aero = el => {
       <div id="comp"></div><h2 style="margin-top:16px">Convergence of total ClA</h2><div id="conv"></div>
       <p class="muted">${(c.cells || 0).toLocaleString()} cells, ${c.iterations} iterations, last three saves vary by ${f(c.spread, 3)}.</p></div>
   </div>
-  <div class="card stack"><h2>Pressure and flow pictures, ${esc(c.name)}</h2><div class="imgs">${c.images.length ? c.images.map(i => `<img src="img/${esc(i)}" alt="${esc(i)}">`).join("") : '<p class="muted">No pictures saved for this case.</p>'}</div></div>`;
+  <div class="card stack"><h2>Pressure and flow pictures, ${esc(c.name)}</h2><div class="imgs">${c.images.length ? c.images.map(i => `<img src="img/${esc(i)}" alt="${esc(i)}" onerror="this.remove()">`).join("") : '<p class="muted">No pictures saved for this case.</p>'}</div></div>`;
   line($("#dev"), fc.map(x => ({ label: x.name.replace(/_.*/, ""), value: x.components.total.ClA, tip: `<b>${esc(x.name)}</b>ClA ${f(x.components.total.ClA, 3)}<br>CdA ${f(x.components.total.CdA, 3)}` })), { height: 200 });
   compBars($("#comp"), c);
   const h = Object.entries(c.history);
