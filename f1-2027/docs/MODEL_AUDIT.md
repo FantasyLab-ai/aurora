@@ -1289,3 +1289,12 @@ The extra 80 mm of ramp inboard removes the whole floor gain: the floor reads as
 | 440 mm (v83) | 1.445 | 1.149 | 1.017 | 10.90 % |
 
 Narrowing loses 0.02 of downforce and 0.016 of drag: the same lap time within 0.02 points. The adopted width sits at the top of a flat curve; the ramp is done.
+
+## Rear wheel lip winglets on the current car (v84): not adopted
+
+| | Total ClA | Floor | Rear wing | Winglets | CdA | Front share | Lap gap, same basis |
+|---|---|---|---|---|---|---|---|
+| v77 (current car) | 1.469 | 1.168 | 0.627 | none | 1.033 | 48 % | 10.88 % |
+| v84 (+ winglets) | 1.207 | 0.984 | 0.546 | 0.014 | 0.982 | 57 % | 12.21 % |
+
+The winglets carry almost nothing themselves (0.014) and cost the floor 0.18 and the rear wing 0.08. The flow also stops being steady: the reading swings between 1.14 and 1.42 over the averaging window (standard deviation 0.10, against about 0.02 for v77). The pair sits in the air leaving the tyre ramp and the diffuser's outer edge and breaks it up. As drawn they are a clear loss, far outside the case-to-case scatter, so no second run is needed. The rules expect a rear lip (C3.14.3), so the part stays open: a version further inboard and higher, out of the ramp's outflow, is a later candidate.
