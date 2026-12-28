@@ -1350,3 +1350,12 @@ The two runs at 51 mm both read a better lap gap than their partners at 52 mm (1
 Two neighbouring ride heights agree at 1.55 and the run at 52 mm is the low one, through the floor. The reference ride height moves to 15 / 51: it has a good reading on each side one millimetre away. The corner anchor is v88. So that both anchors are at the same ride height, the Straight Mode anchor moves to v85 (15 / 51, CdA 0.877 against 0.862 for v79), which costs 0.04 points. Benchmark gap on that matched basis: 10.65 %. Tests: 24 pass. The queue's default ride height is now 15 / 51.
 
 Not re-derived: the static ride heights and plank clearance at top speed for a 51 mm rear (open item carried from 15 / 52).
+
+## Front 2 mm higher (v90): no gain, front stays at 15 mm
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v88 (15 / 51, reference) | 1.548 | 0.540 | 1.185 | 0.639 | 1.014 | 50 % | 10.65 % |
+| v90 (17 / 51) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % |
+
+Raising the front does not feed the floor: the air at the mouth is unchanged (outer energy 0.38) and the floor reads the same. Downforce is 0.02 lower and drag 0.02 lower, which the lap model scores as 0.05 points worse: inside the scatter, so no change. v91 runs 13 / 51 to close the question from the other side.
