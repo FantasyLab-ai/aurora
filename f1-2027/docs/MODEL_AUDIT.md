@@ -1279,3 +1279,13 @@ Ramp inner edge moved inboard from y 360 to 280 mm.
 | CdA | 1.033 | 1.004 | 1.015 |
 
 The extra 80 mm of ramp inboard removes the whole floor gain: the floor reads as it does with no ramp. The ramp's gain is therefore sensitive to its width, and the inboard part appears to block air that the diffuser's upper side needs. v83 narrows it to 440 mm to see the trend from the other side.
+
+## Narrower tyre ramp (v83): no change, 360 mm stays
+
+| Ramp inner edge | Total ClA | Floor | CdA | Lap gap, same basis |
+|---|---|---|---|---|
+| 280 mm (v82) | 1.411 | 1.110 | 1.004 | 11.02 % |
+| 360 mm (v77, adopted) | 1.469 | 1.168 | 1.033 | 10.88 % |
+| 440 mm (v83) | 1.445 | 1.149 | 1.017 | 10.90 % |
+
+Narrowing loses 0.02 of downforce and 0.016 of drag: the same lap time within 0.02 points. The adopted width sits at the top of a flat curve; the ramp is done.
