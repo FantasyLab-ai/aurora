@@ -1266,3 +1266,16 @@ The body lift barely moved (+0.01) and the rear wing lost 0.07: the steeper down
 - Corner balance: lap time is flat between 48 % and 50 % front and rises either side (+0.21 % at 44 %, +0.18 % at 52 %). The car is at 48 %, so new load has to arrive roughly half on each axle. This is why the front-flap load (+0.09 at the front, v72) bought no lap time.
 - Drag: -0.05 CdA is worth 0.18 % in Straight Mode and 0.14 % in Corner Mode.
 - Straight Mode balance and downforce: no effect in this model (limit of the model, not a finding about the car).
+
+## Wider tyre ramp (v82): not adopted
+
+Ramp inner edge moved inboard from y 360 to 280 mm.
+
+| | v77 (360) | v82 (280) | v69 (no ramp) |
+|---|---|---|---|
+| Total ClA | 1.469 | 1.411 | 1.404 |
+| Floor | 1.168 | 1.110 | 1.107 |
+| Rear wing | 0.627 | 0.622 | 0.619 |
+| CdA | 1.033 | 1.004 | 1.015 |
+
+The extra 80 mm of ramp inboard removes the whole floor gain: the floor reads as it does with no ramp. The ramp's gain is therefore sensitive to its width, and the inboard part appears to block air that the diffuser's upper side needs. v83 narrows it to 440 mm to see the trend from the other side.
