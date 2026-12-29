@@ -1471,3 +1471,15 @@ Flow comparison (`tools/field_stations.py`, healthy v98 against stalled v97; spe
 So the two states differ in where the front wheel's wake goes. In the healthy flow the air ahead of the mouth sweeps outwards and holds the wake outboard as a closed pocket; the tunnel's outer half then runs on good air. In the stalled flow that outward sweep is weak, the wake is drawn down and in, and the outer half of the tunnel runs on air with a third of the energy. The floor's own suction and the outward sweep feed each other, which is why the change is a switch and not a slope. Nothing upstream of 0.4 m differs, so the front wing's own flow is not visibly changed; what tips the balance at the lower front height is still not identified.
 
 v99 separates the two parts that move with ride height: the car at 13 / 51 with the front wing raised 2.6 mm (back to the height above ground it has at 15 mm). If the floor holds, the trigger is the wing's ground clearance; if it stalls, the trigger is the floor and bib themselves, and the cure is a device that pushes the wheel wake outboard (the board slats ahead of the mouth).
+
+## Front wing raised at 13 / 51 (v99): the floor still stalls. The trigger is the floor's own front end
+
+| | Total ClA | Front wing | Floor | Rear wing | Lap gap |
+|---|---|---|---|---|---|
+| v91 (13 / 51) | 1.170 | 0.546 | 0.925 | 0.602 | 12.15 % |
+| v99 (13 / 51, front wing +2.6 mm) | 1.134 | 0.541 | 0.915 | 0.575 | 12.40 % |
+| v98 (16 / 51, reference) | 1.560 | 0.535 | 1.225 | 0.611 | 10.63 % |
+
+With the wing back at the ground clearance it has on the healthy car the floor stalls exactly as before (decay from 1.35 to about 1.05). The wing's height is therefore not the trigger. What is left that moves with ride height is the floor's own front end: the boards and slats behind the front tyre, the foot plate and the mouth. The flow comparison says the healthy state depends on an outward sweep ahead of the mouth that keeps the wheel wake outboard, and the present slats are near-horizontal plates that lift air but do not turn it outwards (C3.5.5 c forbids outward-facing surfaces behind X = 825, which is why the earlier vanes were removed).
+
+v100 tries the one legal way to add outward turning: an upright vane in the 175 mm ahead of X = 825 where that rule does not apply (`floor.board_fore_vane`, tried once on the coarse mesh at 20 / 45 as cv45 without a clear answer), on the stalled 13 / 51 car. If the floor holds at 13 mm the vane is a cure and is then run at the reference for its cost.
