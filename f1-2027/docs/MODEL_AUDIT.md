@@ -1410,3 +1410,15 @@ Restoring the tunnel throat's ground gap does not bring the floor back, and the 
 | v91, v94 (13 mm, stalled) | 2.1, 2.0, 2.5 |
 
 The gap under the plank is resolved by only two or three 7.8 mm cells, and lowering the front by 1 to 2 mm takes a further stretch from three cells to two. Two cells with wall functions on both walls cannot carry the flow under the plank, so the cliff may be numerical: the mesh, not the car. This is an inference from the cell counts; v95 tests it by repeating 13 / 51 with 3.9 mm cells in the lowest 50 mm under the hull (`hull_level=6`, now a queue option). If the floor comes back, every absolute floor number so far carries this under-resolution, and the reference must be repeated on the finer mesh before anything else is compared.
+
+## Finer mesh under the hull at 13 / 51 (v95): the floor still stalls. The mesh suspicion is withdrawn
+
+| | Cells | Total ClA | Floor | Rear wing | CdA | Lap gap |
+|---|---|---|---|---|---|---|
+| v91 (13 / 51, standard mesh) | 3.12 M | 1.170 | 0.925 | 0.602 | 1.011 | 12.15 % |
+| v95 (13 / 51, 3.9 mm cells under the hull) | 4.04 M | 1.143 | 0.905 | 0.575 | 1.011 | 12.43 % |
+| v88 (15 / 51, reference, standard mesh) | 3.12 M | 1.548 | 1.185 | 0.639 | 1.014 | 10.65 % |
+
+With twice the resolution in the lowest 50 mm under the hull the floor stalls in the same way: the run starts near 1.35, decays between iterations 750 and 900 and ends near 1.05. The cell count under the plank is therefore not what makes the floor let go at 13 mm, and the suspicion raised after v94 is withdrawn. The stall below 15 mm stands as a property of the model of this car.
+
+What is not yet known is whether the healthy state at 15 mm survives the finer mesh. All stalled runs begin near 1.3 to 1.4 and collapse only after some 800 iterations, so the reference could be the same flow sitting just on the attached side. v96 repeats the reference (15 / 51) on the fine mesh. If it holds, the cliff is real and sits between 14 and 15 mm; if it stalls too, 10.65 % was measured on a state the finer mesh does not support and the benchmark figure must be restated.
