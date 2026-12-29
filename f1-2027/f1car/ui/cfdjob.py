@@ -9,7 +9,7 @@ import shutil, subprocess, sys
 from .. import ROOT, cfd, load_car
 
 
-def run(name, regions="all", rf=25, rr=42, overrides=None, coarse=False):
+def run(name, regions="all", rf=25, rr=42, overrides=None, coarse=False, hull_level=None):
     car = load_car()
     car["wheels"]["front_ride_height"], car["wheels"]["rear_ride_height"] = float(rf), float(rr)
     for path, value in (overrides or {}).items():
@@ -18,7 +18,7 @@ def run(name, regions="all", rf=25, rr=42, overrides=None, coarse=False):
             node = node[k]
         node[keys[-1]] = value
     only = None if regions == "all" else tuple(regions.split(",")) if isinstance(regions, str) else tuple(regions)
-    cfd.setup(name, car=car, iters=650, only=only, coarse=coarse)
+    cfd.setup(name, car=car, iters=650, only=only, coarse=coarse, hull_level=hull_level)      # hull_level 6: 3.9 mm cells in the lowest 50 mm under the hull (mesh check of the ride-height cliff, v95)
     case = ROOT / "cfd_runs" / name
     shutil.copy(ROOT / "tools" / "Allrun2", case / "Allrun2")
     subprocess.run(["bash", str(case / "Allrun2")], check=True)

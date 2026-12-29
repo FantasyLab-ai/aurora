@@ -20,9 +20,9 @@ def save(q):
     Q.write_text(json.dumps(q, indent=1))
 
 
-def add(name, regions="all", why="", overrides=None, coarse=False, rf=15, rr=51):      # 15 / 51 mm: reference ride height since v88 (15 / 52 from v60, 15 / 45 from v48, 20 / 45 from v30)
+def add(name, regions="all", why="", overrides=None, coarse=False, rf=15, rr=51, hull_level=None):      # 15 / 51 mm: reference ride height since v88 (15 / 52 from v60, 15 / 45 from v48, 20 / 45 from v30)
     q = load()
-    q.append(dict(name=name, regions=regions, rf=rf, rr=rr, overrides=overrides or {}, coarse=coarse, why=why, status="queued"))
+    q.append(dict(name=name, regions=regions, rf=rf, rr=rr, overrides=overrides or {}, coarse=coarse, hull_level=hull_level, why=why, status="queued"))
     save(q)
 
 
@@ -61,7 +61,7 @@ def main():
             if bad:                                         # gate: nothing outside its legal volume is ever run
                 raise ValueError(f"outside the legal volumes: {bad}")
             run(job["name"], ",".join(job["regions"]) if isinstance(job["regions"], list) else job["regions"], job.get("rf", 25), job.get("rr", 42),
-                job.get("overrides"), job.get("coarse", False))
+                job.get("overrides"), job.get("coarse", False), job.get("hull_level"))
             status = "done"
         except ValueError as e:
             print(e); status = "illegal"

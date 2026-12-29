@@ -1392,3 +1392,21 @@ Lifting the mouth's leading edge does not bring the floor back. The strip loads 
 At 14 mm the run starts near 1.35 and decays through the averaging window to about 1.13 at the end, the same end state as 13 mm. The cliff is therefore between 14 and 15 mm: the reference has under 1 mm of margin. Two corrections to the earlier reading follow. First, the air at the mouth is as good at 14 mm as at the reference (0.67 / 0.40 against 0.63 / 0.42), so weak air from the front wing and wheel is not the cause; that suspicion from v92 is withdrawn. Second, the loss again starts at the throat (strips 3 and 4: 0.197 / 0.218 at the reference, 0.129 / 0.149 at 14 mm), where the ground gap is about 27 mm at the reference and 26.5 mm at 14 mm. A 2 % change in gap should not stall a floor, which points to a flow that is only marginally attached at the reference: the flat throat sits at the reference plane from x 1150 to 2000 and the ground gap is smallest at its front edge.
 
 Consequence: 10.65 % is measured at a point with no margin. Until the cause is cured the honest robust figure is the 17 mm one (10.70 %). v94 tests the ground-gap explanation directly: the car at 13 / 51 with the throat roof raised 2 mm, which restores the throat gap of the reference while keeping the lower front wing and nose. If the floor comes back, the cure is a slightly higher throat; if not, the cause is the attitude of the front of the car.
+
+## Raised throat at 13 / 51 (v94): not the cure. The mesh under the plank is the new suspect
+
+| | Total ClA | Floor | Rear wing | CdA | Lap gap |
+|---|---|---|---|---|---|
+| v91 (13 / 51) | 1.170 | 0.925 | 0.602 | 1.011 | 12.15 % |
+| v94 (13 / 51, throat roof +2 mm) | 1.179 | 0.931 | 0.604 | 1.015 | 12.10 % |
+| v88 (15 / 51, reference) | 1.548 | 1.185 | 0.639 | 1.014 | 10.65 % |
+
+Restoring the tunnel throat's ground gap does not bring the floor back, and the run is still falling at the end of the window (about 1.0). Three physical explanations have now failed (mouth height v92, air at the mouth v93, throat gap v94), and a cliff inside 1 mm of ride height is not what a real floor does. The meshes were therefore compared (`cell count in the lowest 45 mm, per 7.8 mm column`):
+
+| Under the plank (y 0 to 0.1 m), x from 1.10 to 1.55 m | cells across the gap |
+|---|---|
+| v90 (17 mm, healthy) | 2.0, 3.0, 3.0 |
+| v88 (15 mm, healthy) | 2.1, 2.2, 3.0 |
+| v91, v94 (13 mm, stalled) | 2.1, 2.0, 2.5 |
+
+The gap under the plank is resolved by only two or three 7.8 mm cells, and lowering the front by 1 to 2 mm takes a further stretch from three cells to two. Two cells with wall functions on both walls cannot carry the flow under the plank, so the cliff may be numerical: the mesh, not the car. This is an inference from the cell counts; v95 tests it by repeating 13 / 51 with 3.9 mm cells in the lowest 50 mm under the hull (`hull_level=6`, now a queue option). If the floor comes back, every absolute floor number so far carries this under-resolution, and the reference must be repeated on the finer mesh before anything else is compared.
