@@ -1507,3 +1507,19 @@ Ruled out so far as the trigger or cure at 13 mm: mouth height (v92), mouth infl
 Without the parts behind the front tyre the floor loses a further 0.41 and never climbs at all (0.64 to 0.91 through the whole run; the first two strips carry lift). So these parts are not what trips the stall; even in the stalled state they supply almost half of the floor's load. Read with the flow comparison, the picture is now consistent: the floor works only as far as the slats keep the front wheel's wake out of the tunnel, and at 13 to 14 mm the present slats no longer manage it fully. The stall is a shortfall of wake control, not a fault of one surface.
 
 That turns the question from "what trips it" to "how much wake control is there", which also bears on the reference: stronger slats could add both margin and load at 16 mm. v102 runs the reference (16 / 51) with each slat's rise increased by 20 mm (`board_slats: [[110, 90], [210, 110], [310, 130]]`).
+
+## Research: how the 2026 teams control the front wheel's wake (published coverage, paraphrased; not yet checked line by line)
+
+Sources: The Race (Mark Hughes on 2026 design differences; Gary Anderson on the McLaren, the Mercedes test package and the Ferrari upgrade; the McLaren / Mercedes / Red Bull comparison), PlanetF1 (McLaren MCL40), Motorsport Magazine (2026 rules preview; September 2026 piece on rake and the 2027 plank change). No ride heights in mm, rake angles or a reliable floor / wing split were found.
+
+| What the teams do | Our car | Candidate run |
+|---|---|---|
+| Three horizontal board elements; the gaps between them make the outwash the rule's 15 degree in-wash alignment was meant to stop. Ferrari added a small gurney on the middle element | three slats, plain trailing edges | gurney on the middle slat; gap study |
+| Horizontal fin on the outside of the front wing endplate pushes air down into the tyre squirt; vanes under the footplate condition what still goes inboard | none | endplate fin |
+| Inner face of the front brake duct works as a wall holding air spilling off the tyre; Mercedes slimmed the duct to feed the floor | drum deflector listed as open, never modelled | drum deflector / duct wall |
+| Deep sidepod undercut draws air off the boards along the floor edge | ramp not re-tested since the floor changed | sidepod undercut re-test |
+| Raised forward floor edge (Ferrari), wedge-shaped front floor (Red Bull, Mercedes), small ramps beside the front skid (McLaren, said to allow a lower front ride height) | flat entry with a 100 mm lead | wedge / ramps at the mouth |
+| Diffuser-wall "mousehole" on three of the four top cars | none | mousehole |
+| Front ride height drops heavily under braking; most teams added anti-dive | anti-dive not reviewed against the 2 mm stall margin | suspension review |
+
+Two points to verify against the regulation text before use: the stated limit of three board elements, and a reported 2027 change moving the plank's leading edge back 300 mm (which would allow more rake).
