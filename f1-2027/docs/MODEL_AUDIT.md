@@ -1446,3 +1446,28 @@ What the pictures show: the energy-loss maps of v95 and v96 are almost the same,
 The smaller diffuser itself works (its last four strips carry 0.043 to 0.045, close to the reference's 0.05 to 0.06, against 0.024 in v91) but the front half of the floor is as weak as in every stalled run (throat strips 0.119 / 0.132 against 0.197 / 0.218). So the diffuser is not what lets go first: the loss starts at the mouth and throat and the diffuser follows. Four single-cause explanations have now been tested and rejected (mouth height v92, air at the mouth v93, throat gap v94, mesh v95, diffuser v97). One more observation is common to all stalled runs: the body's lift grows by about 0.06 and the first floor strip behind the mouth falls to a third.
 
 Change of method: instead of a fifth guess, v98 runs the adopted car at 16 / 51 and keeps its flow field, and the stalled field of v97 is kept too, so the two can be compared cell by cell around the nose, the bib and the mouth.
+
+## 16 / 51 (v98) and the flow comparison: the front wheel's wake is what the stalled floor swallows. Reference moves to 16 / 51
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v93 (14 / 51) | 1.208 | 0.540 | 0.968 | 0.581 | 1.008 | 53 % | 12.08 % |
+| v88 (15 / 51) | 1.548 | 0.540 | 1.185 | 0.639 | 1.014 | 50 % | 10.65 % |
+| v98 (16 / 51) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v90 (17 / 51) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % |
+
+16 mm is as healthy as 15 and 17 (steady, 1.50 to 1.63 through the window). The three are equal inside the scatter, so the choice between them is made on margin: the reference moves to 16 / 51 (anchor v98, benchmark 10.63 %), which puts 2 mm instead of 1 mm between the car and the stall. The Straight Mode anchor stays v85 (15 / 51).
+
+Flow comparison (`tools/field_stations.py`, healthy v98 against stalled v97; speeds as a fraction of car speed, energy as total-pressure coefficient):
+
+| Station | Healthy (16 mm) | Stalled (13 mm) |
+|---|---|---|
+| Up to 0.4 m behind the front axle, all boxes | same | same |
+| 0.6 to 0.8 m, outer half ahead of the mouth (y 0.45 to 0.8) | reversed air, speed -0.15 to +0.08, energy -0.2: the wheel's wake sits here as a closed pocket | moving rearwards at +0.08 to +0.26 and downwards (-0.14 to -0.25): the wake is being drawn towards the floor |
+| 0.6 to 0.8 m, inner half | flows outwards at 0.15 to 0.41, energy 0.81 at 0.8 m | outwards only -0.04 to 0.22, energy 0.62 |
+| 1.5 m, outer half of the tunnel near the ground | speed 0.92, energy 0.57 | speed 0.61, energy 0.19 |
+| 1.2 m, pressure under the plank / inner tunnel | -1.45 / -1.03 | -1.03 / -0.54 |
+
+So the two states differ in where the front wheel's wake goes. In the healthy flow the air ahead of the mouth sweeps outwards and holds the wake outboard as a closed pocket; the tunnel's outer half then runs on good air. In the stalled flow that outward sweep is weak, the wake is drawn down and in, and the outer half of the tunnel runs on air with a third of the energy. The floor's own suction and the outward sweep feed each other, which is why the change is a switch and not a slope. Nothing upstream of 0.4 m differs, so the front wing's own flow is not visibly changed; what tips the balance at the lower front height is still not identified.
+
+v99 separates the two parts that move with ride height: the car at 13 / 51 with the front wing raised 2.6 mm (back to the height above ground it has at 15 mm). If the floor holds, the trigger is the wing's ground clearance; if it stalls, the trigger is the floor and bib themselves, and the cure is a device that pushes the wheel wake outboard (the board slats ahead of the mouth).

@@ -20,7 +20,7 @@ def save(q):
     Q.write_text(json.dumps(q, indent=1))
 
 
-def add(name, regions="all", why="", overrides=None, coarse=False, rf=15, rr=51, hull_level=None):      # 15 / 51 mm: reference ride height since v88 (15 / 52 from v60, 15 / 45 from v48, 20 / 45 from v30)
+def add(name, regions="all", why="", overrides=None, coarse=False, rf=16, rr=51, hull_level=None):      # 16 / 51 mm: reference ride height since v98 (15 / 51 from v88, 15 / 52 from v60, 15 / 45 from v48, 20 / 45 from v30)
     q = load()
     q.append(dict(name=name, regions=regions, rf=rf, rr=rr, overrides=overrides or {}, coarse=coarse, hull_level=hull_level, why=why, status="queued"))
     save(q)
