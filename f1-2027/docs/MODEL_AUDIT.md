@@ -1422,3 +1422,15 @@ The gap under the plank is resolved by only two or three 7.8 mm cells, and lower
 With twice the resolution in the lowest 50 mm under the hull the floor stalls in the same way: the run starts near 1.35, decays between iterations 750 and 900 and ends near 1.05. The cell count under the plank is therefore not what makes the floor let go at 13 mm, and the suspicion raised after v94 is withdrawn. The stall below 15 mm stands as a property of the model of this car.
 
 What is not yet known is whether the healthy state at 15 mm survives the finer mesh. All stalled runs begin near 1.3 to 1.4 and collapse only after some 800 iterations, so the reference could be the same flow sitting just on the attached side. v96 repeats the reference (15 / 51) on the fine mesh. If it holds, the cliff is real and sits between 14 and 15 mm; if it stalls too, 10.65 % was measured on a state the finer mesh does not support and the benchmark figure must be restated.
+
+## Reference on the finer mesh (v96): it holds. The cliff between 14 and 15 mm is real in the model
+
+| | Mesh | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap |
+|---|---|---|---|---|---|---|---|---|
+| v88 (15 / 51) | standard, 3.12 M | 1.548 | 0.540 | 1.185 | 0.639 | 1.014 | 50 % | 10.65 % |
+| v96 (15 / 51) | fine under the hull, 4.04 M | 1.498 | 0.543 | 1.140 | 0.628 | 1.019 | 51 % | 10.94 % |
+| v95 (13 / 51) | fine under the hull, 4.04 M | 1.143 | 0.545 | 0.905 | 0.575 | 1.011 | 55 % | 12.43 % |
+
+The reference stays healthy and steady on the fine mesh (1.39 to 1.56 through the window, no decay). The finer mesh reads 0.05 less downforce (floor 0.045), worth 0.29 points of lap gap; that is inside the scatter seen when a mesh changes, so the benchmark stays on the standard mesh at 10.65 % and the fine-mesh figure is recorded as its mesh sensitivity. The stall at 13 and 14 mm is on both meshes, so it is a property of this model of the car.
+
+What the pictures show: the energy-loss maps of v95 and v96 are almost the same, so the stalled floor is not a large separation shedding dead air. The whole underside simply runs at a higher pressure, with the suction peaks at the two corners of the mouth much weaker: less air is passing under the floor. The mouth receives the same air in both cases (energy 0.86 / 0.61 against 0.85 / 0.62). That points at the pump, the diffuser: its roof rises to 240 mm at the exit from a throat gap of about 27 mm, an expansion of roughly eight to one, far more than a diffuser can hold without help, so it is plausible that it is only just attached at the reference and lets go when the feed drops slightly. This is an inference. v97 tests it: the 13 / 51 car with the diffuser roof scaled down to a 200 mm exit. If the floor holds, the diffuser was over-expanded and the right exit height is a trade between peak load and margin.
