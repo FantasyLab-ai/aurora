@@ -1502,7 +1502,7 @@ Ruled out so far as the trigger or cure at 13 mm: mouth height (v92), mouth infl
 |---|---|---|---|---|---|---|---|
 | v91 (13 / 51) | 1.170 | 0.546 | 0.925 | 0.602 | 1.011 | 52 % | 12.15 % |
 | v101 (13 / 51, slats and foot plate off) | 0.760 | 0.544 | 0.517 | 0.593 | 1.010 | 51 % | 13.65 % |
-| v98 (16 / 51, reference) | 1.560 | 1.225 | 0.611 | | 1.019 | 51 % | 10.63 % |
+| v98 (16 / 51, reference) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
 
 Without the parts behind the front tyre the floor loses a further 0.41 and never climbs at all (0.64 to 0.91 through the whole run; the first two strips carry lift). So these parts are not what trips the stall; even in the stalled state they supply almost half of the floor's load. Read with the flow comparison, the picture is now consistent: the floor works only as far as the slats keep the front wheel's wake out of the tunnel, and at 13 to 14 mm the present slats no longer manage it fully. The stall is a shortfall of wake control, not a fault of one surface.
 
