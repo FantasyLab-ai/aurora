@@ -1483,3 +1483,15 @@ v99 separates the two parts that move with ride height: the car at 13 / 51 with 
 With the wing back at the ground clearance it has on the healthy car the floor stalls exactly as before (decay from 1.35 to about 1.05). The wing's height is therefore not the trigger. What is left that moves with ride height is the floor's own front end: the boards and slats behind the front tyre, the foot plate and the mouth. The flow comparison says the healthy state depends on an outward sweep ahead of the mouth that keeps the wheel wake outboard, and the present slats are near-horizontal plates that lift air but do not turn it outwards (C3.5.5 c forbids outward-facing surfaces behind X = 825, which is why the earlier vanes were removed).
 
 v100 tries the one legal way to add outward turning: an upright vane in the 175 mm ahead of X = 825 where that rule does not apply (`floor.board_fore_vane`, tried once on the coarse mesh at 20 / 45 as cv45 without a clear answer), on the stalled 13 / 51 car. If the floor holds at 13 mm the vane is a cure and is then run at the reference for its cost.
+
+## Upright fore vane at 13 / 51 (v100): no cure, slightly worse
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v91 (13 / 51) | 1.170 | 0.546 | 0.925 | 0.602 | 1.011 | 52 % | 12.15 % |
+| v100 (13 / 51, fore vane) | 1.123 | 0.545 | 0.829 | 0.620 | 0.982 | 47 % | 12.10 % |
+| v98 (16 / 51, reference) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+
+The floor stalls with the vane as well (history 1.19 to 1.31 until iteration 1025, then 0.93 to 1.14), and the first six floor strips carry less than without it (0.376 against 0.506). The stations show why: at 0.6 m behind the front axle the air in the tunnel's inner half now moves inwards (-0.11) instead of outwards, and the outer half at 1.5 m still runs at energy 0.27. A single upright vane in the 175 mm the rules leave open blocks the mouth more than it turns the wake. It is not adopted and not run at the reference.
+
+Ruled out so far as the trigger or cure at 13 mm: mouth height (v92), mouth inflow (v93), throat gap (v94), mesh (v95), diffuser size (v97), front wing height (v99), fore vane (v100). v101 is an ablation rather than another cure guess: the 13 / 51 car with the slats and the foot plate behind the front tyre removed (`devices_off`). If the floor holds without them, they are the trigger and get redesigned; if it stalls the same way, the cause is the bare floor's front edge and tunnel entry at that height.
