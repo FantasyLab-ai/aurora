@@ -1379,3 +1379,16 @@ At 13 mm the front wing gains almost nothing (+0.006) and the floor loses 0.26; 
 | v88 (15 / 51, mouth 100 mm) | 1.548 | 1.185 | 0.63 / 0.42 |
 
 Lifting the mouth's leading edge does not bring the floor back. The strip loads show where the loss is: with the front at 13 mm the underside loses load along its whole length, starting at the throat (inner strips at the throat 0.124 / 0.150 fall to 0.079 / 0.099, outer strips 0.073 / 0.069 to 0.030 / 0.040) and the diffuser strips are roughly halved. The ground clearance of the throat changes by under 2 mm between the two heights, far too little to choke it, so the likely cause is the air arriving from the front wing and front wheel: the outer side of the mouth is weaker in both stalled runs (0.35 and 0.28 against 0.42). v93 runs 14 / 51 to find where between 13 and 15 mm the floor lets go.
+
+## Front 1 mm lower (v93): the floor already lets go. The reference sits on the edge
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front share | Lap gap | Mouth energy inner / outer |
+|---|---|---|---|---|---|---|---|---|
+| v91 (13 / 51) | 1.170 | 0.546 | 0.925 | 0.602 | 1.011 | 52 % | 12.15 % | 0.59 / 0.35 |
+| v93 (14 / 51) | 1.208 | 0.540 | 0.968 | 0.581 | 1.008 | 53 % | 12.08 % | 0.67 / 0.40 |
+| v88 (15 / 51, reference) | 1.548 | 0.540 | 1.185 | 0.639 | 1.014 | 50 % | 10.65 % | 0.63 / 0.42 |
+| v90 (17 / 51) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % | |
+
+At 14 mm the run starts near 1.35 and decays through the averaging window to about 1.13 at the end, the same end state as 13 mm. The cliff is therefore between 14 and 15 mm: the reference has under 1 mm of margin. Two corrections to the earlier reading follow. First, the air at the mouth is as good at 14 mm as at the reference (0.67 / 0.40 against 0.63 / 0.42), so weak air from the front wing and wheel is not the cause; that suspicion from v92 is withdrawn. Second, the loss again starts at the throat (strips 3 and 4: 0.197 / 0.218 at the reference, 0.129 / 0.149 at 14 mm), where the ground gap is about 27 mm at the reference and 26.5 mm at 14 mm. A 2 % change in gap should not stall a floor, which points to a flow that is only marginally attached at the reference: the flat throat sits at the reference plane from x 1150 to 2000 and the ground gap is smallest at its front edge.
+
+Consequence: 10.65 % is measured at a point with no margin. Until the cause is cured the honest robust figure is the 17 mm one (10.70 %). v94 tests the ground-gap explanation directly: the car at 13 / 51 with the throat roof raised 2 mm, which restores the throat gap of the reference while keeping the lower front wing and nose. If the floor comes back, the cure is a slightly higher throat; if not, the cause is the attitude of the front of the car.
