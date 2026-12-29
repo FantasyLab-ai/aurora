@@ -205,9 +205,12 @@ def aero_parts(car, rv):
         board, inner_board = vs.intersect(rv["RV-FLOOR-BOARD"]), None
     if car["floor"].get("board_slats"):               # optional: slats [z of the leading edge, rise over the board's length] filling the board volume, replacing boards and vanes:
         sl = None                                     # near-horizontal plates rising rearwards lift the front-wheel wake away from the floor mouth (as on the 2026 cars)
-        for z0, rise in car["floor"]["board_slats"]:
+        gur = dict(car["floor"].get("slat_gurney", []))   # optional [[slat index, height mm]]: upright lip on the slat's trailing edge, upper side (as on Ferrari's 2026 middle element)
+        for i, (z0, rise) in enumerate(car["floor"]["board_slats"]):
             plate = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
                 [V(650, 700, z0), V(1350, 700, z0 + rise), V(1350, 700, z0 + rise + 6), V(650, 700, z0 + 6)], close=True)), V(0, 200, 0))
+            if i in gur:
+                plate = plate.fuse(box((1344, 700, z0 + rise), (1350, 900, z0 + rise + 6 + gur[i])))
             sl = plate if sl is None else sl.fuse(plate)
         # C3.5.5 c: rearward of X = 825 every side-visible surface must face rearwards and run at 15 deg or more to the X axis.
         # The slats' outboard edge is that surface, so it is cut at 15.3 deg (the legal volume's own edge is 14.9 deg).
