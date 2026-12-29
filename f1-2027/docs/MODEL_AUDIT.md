@@ -1369,3 +1369,13 @@ Raising the front does not feed the floor: the air at the mouth is unchanged (ou
 | v90 (17 / 51) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % |
 
 At 13 mm the front wing gains almost nothing (+0.006) and the floor loses 0.26; the flow is unsteady and still falling at the end of the window (1.27 down to about 1.1). The front ride height therefore has a flat top from 15 to 17 mm and a cliff 2 mm below the reference. This is a robustness problem, not only a setup result: under braking the front drops by several millimetres (the heave stop engages 3.5 mm below static), so the car as drawn would lose a fifth of its downforce at the start of every braking zone. The lap model does not see this because it uses one aero map point per mode. Open item: either run the front at 17 mm (0.05 points slower on the model, 4 mm of margin) or find what stalls at 13 mm (the floor mouth is the suspect: lead edge height 100 mm at x 660) and cure it.
+
+## Higher floor mouth at 13 / 51 (v92): not the cause of the stall
+
+| | Total ClA | Floor | Mouth energy inner / outer |
+|---|---|---|---|
+| v91 (13 / 51, mouth 100 mm) | 1.170 | 0.925 | 0.59 / 0.35 |
+| v92 (13 / 51, mouth 115 mm) | 1.202 | 0.952 | 0.67 / 0.28 |
+| v88 (15 / 51, mouth 100 mm) | 1.548 | 1.185 | 0.63 / 0.42 |
+
+Lifting the mouth's leading edge does not bring the floor back. The strip loads show where the loss is: with the front at 13 mm the underside loses load along its whole length, starting at the throat (inner strips at the throat 0.124 / 0.150 fall to 0.079 / 0.099, outer strips 0.073 / 0.069 to 0.030 / 0.040) and the diffuser strips are roughly halved. The ground clearance of the throat changes by under 2 mm between the two heights, far too little to choke it, so the likely cause is the air arriving from the front wing and front wheel: the outer side of the mouth is weaker in both stalled runs (0.35 and 0.28 against 0.42). v93 runs 14 / 51 to find where between 13 and 15 mm the floor lets go.
