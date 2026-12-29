@@ -1495,3 +1495,15 @@ v100 tries the one legal way to add outward turning: an upright vane in the 175 
 The floor stalls with the vane as well (history 1.19 to 1.31 until iteration 1025, then 0.93 to 1.14), and the first six floor strips carry less than without it (0.376 against 0.506). The stations show why: at 0.6 m behind the front axle the air in the tunnel's inner half now moves inwards (-0.11) instead of outwards, and the outer half at 1.5 m still runs at energy 0.27. A single upright vane in the 175 mm the rules leave open blocks the mouth more than it turns the wake. It is not adopted and not run at the reference.
 
 Ruled out so far as the trigger or cure at 13 mm: mouth height (v92), mouth inflow (v93), throat gap (v94), mesh (v95), diffuser size (v97), front wing height (v99), fore vane (v100). v101 is an ablation rather than another cure guess: the 13 / 51 car with the slats and the foot plate behind the front tyre removed (`devices_off`). If the floor holds without them, they are the trigger and get redesigned; if it stalls the same way, the cause is the bare floor's front edge and tunnel entry at that height.
+
+## Slats and foot plate removed at 13 / 51 (v101): they are not the trigger, they are what holds the floor up
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v91 (13 / 51) | 1.170 | 0.546 | 0.925 | 0.602 | 1.011 | 52 % | 12.15 % |
+| v101 (13 / 51, slats and foot plate off) | 0.760 | 0.544 | 0.517 | 0.593 | 1.010 | 51 % | 13.65 % |
+| v98 (16 / 51, reference) | 1.560 | 1.225 | 0.611 | | 1.019 | 51 % | 10.63 % |
+
+Without the parts behind the front tyre the floor loses a further 0.41 and never climbs at all (0.64 to 0.91 through the whole run; the first two strips carry lift). So these parts are not what trips the stall; even in the stalled state they supply almost half of the floor's load. Read with the flow comparison, the picture is now consistent: the floor works only as far as the slats keep the front wheel's wake out of the tunnel, and at 13 to 14 mm the present slats no longer manage it fully. The stall is a shortfall of wake control, not a fault of one surface.
+
+That turns the question from "what trips it" to "how much wake control is there", which also bears on the reference: stronger slats could add both margin and load at 16 mm. v102 runs the reference (16 / 51) with each slat's rise increased by 20 mm (`board_slats: [[110, 90], [210, 110], [310, 130]]`).
