@@ -69,6 +69,13 @@ def wing_solids(car, which, mode="corner", tc=0.10):
             lo = [(c[i, 0], c[i, 1], c[i, 2] - 0.65 * t[i]) for i in range(len(xi) - 1, 0, -1)]
             wires.append(cq.Wire.makePolygon([V(*p) for p in up + lo], close=True))
         out.append(cq.Solid.makeLoft(wires, True))
+    gh = w.get("gurney", 0)          # mm; C3.11.1 allows a Gurney of up to 10 mm on the trailing edge of the upper surface of the rearmost section
+    if gh:
+        g, wires = out and wing_elements(w, mode, x0, nc=14, ns=10)[-1], []
+        for j in range(g.shape[1]):
+            x, y, z = g[-1, j]
+            wires.append(cq.Wire.makePolygon([V(x - 3, y, z - 1), V(x, y, z - 1), V(x, y, z + gh), V(x - 3, y, z + gh)], close=True))
+        out[-1] = out[-1].fuse(cq.Solid.makeLoft(wires, True))
     return out
 
 
