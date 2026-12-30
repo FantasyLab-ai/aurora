@@ -363,6 +363,12 @@ def chassis_parts(car, rv):
     if car.get("body", {}).get("airbox_nose"):     # long pointed fairing from above the headrest: the blunt face separated the flow over the whole cover
         P["roll_hoop_and_airbox"] = (loft([(XC - 150, 18, 800, 832), (XC - 60, 65, 772, 895), (XC + 90, 108, 700, 945), (XC + 300, 120, 640, 948)], p=2.2), C["carbon"])
     P["headrest"] = (loft([(XC - 120, 150, 560, 765), (XC + 10, 140, 600, 768)], p=2.5), C["carbon"])
+    sp = car.get("body", {}).get("side_padding")   # C12.6.1 h-m: the two mandatory areas of padding either side of the driver's head, at least 95 mm thick between
+    if sp:                                         # XC - 400 and XC - 75 above Z = 545, 320 mm apart or more, upper surface at least as high as the survival cell and "as
+        z_f, z_m, z_r = sp                         # high as practicable", joined to the rear padding without a void. [top Z at XC - 400, at the helmet centre, at the rear padding]
+        for sgn, tag in ((1, "R"), (-1, "L")):
+            pad = cq.Solid.makeLoft([superellipse(x, 47.5, 545, z, p=5.0, y0=sgn * 207.5) for x, z in ((XC - 400, z_f), (XC - 215, z_m), (XC - 40, z_r), (XC + 5, z_r))], True)
+            P[f"headrest_side_{tag}"] = (pad, C["carbon"])
     if car.get("body", {}).get("helmet_fairing"):  # screening switch: fills the gap between the helmet and the airbox so the two shed one wake, not two
         P["headrest_fairing"] = (loft([(XC - 215, 128, 600, 868), (XC - 100, 132, 630, 915), (XC + 5, 130, 660, 955)], p=2.5), C["carbon"])
     if car.get("body", {}).get("helmet_fairing") == "rear":   # legal form: C12.6.1 g forbids anything hiding the helmet from above, so the fairing starts at the helmet's rearmost point (X = XC - 80)
