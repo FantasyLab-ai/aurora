@@ -1632,3 +1632,26 @@ The first pass read 1.709 at 49 % front (rear wing 0.614); settled, the rear win
 Cause, from the air reaching the rear wing: speed 0.81 of car speed and energy 0.67 with the deflector, against 0.85 and 0.74 on v98. Load goes with speed squared: 0.611 x (0.81 / 0.85)^2 = 0.55, which is the loss. The cross-sections show where it comes from: with the plate, a plume of low-energy air sits above the sidepod at y = 0.6 m, z = 0.7 to 0.9 m from x = 1.4 m back, and reaches the outer half of the rear wing. The plate keeps the upper wheel wake out of the floor (floor-mouth outer energy 0.38 -> 0.51) but leaves it high, on the rear wing's line. Without the plate that wake fell inboard and went into the floor instead.
 
 Next: v110 = plate with its top edge 80 mm lower (Z 577 instead of 657, below the top of the tyre at 635), to see whether the plume comes from the part of the plate standing above the tyre. If the floor keeps its gain and the rear wing recovers, that is the shape; if not, the wake has to be sent outboard (front scoop, endplate fin) rather than held up.
+
+## Deflector with a lower top edge (v110): half the floor gain, rear wing only partly back; lap gap level with the reference
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v98 (no deflector) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v107 (plate top at Z 657) | 1.662 | 0.539 | 1.384 | 0.565 | 1.040 | 53 % | 10.65 % |
+| v110 (plate top at Z 577) | 1.608 | 0.535 | 1.310 | 0.559 | 1.006 | 52.5 % | 10.61 % |
+
+Lowering the plate's top edge below the tyre top keeps about half the floor gain (+0.085) and lowers drag by 0.03, and the air reaching the rear wing is cleaner than on any of these runs (speed 0.87, energy 0.80, against 0.85 / 0.74 on v98). The rear wing still makes 0.05 less than on v98, so the onset-energy explanation given for v109 is only part of the story: with a stronger floor the rear wing loses load even in clean air (the two share the same low-pressure region behind the car). The lap gap, 10.61 %, is inside the noise of v98 and v107. Neither plate height is a lap-time gain on its own; the taller plate (v107) stays in car.yaml as the stand-in because it carries more total load, and the anchor stays at v98.
+
+(The run was interrupted at iteration 1225 by a full disk; old case directories from before v90 were deleted, the cut-off step discarded, and the run resumed from 1200.)
+
+## PERRINN F1 reference geometry obtained (private reference, not in the repository)
+
+The user exported the public PERRINN F1 CFD model from Onshape as STEP (one shell, 2577 faces, at 1 : 21.75 scale). Scaled to its 2000 mm width it is a 2017-rules car: 670 mm tyres, wheelbase about 3480 mm, length 5416 mm. It is kept outside the repository (licence terms not confirmed) and used only for comparison. First comparison, cross-sections against AURORA-27 at twelve stations (tools: scratch scripts, picture sent to the user):
+
+- Sidepod: PERRINN's is a wide pod with a deep undercut. At x = 1800 to 2200 its top reaches y = 800 mm at z = 560 while its lower flank is tucked in to y = 650 at z = 250 and meets the floor near y = 600 to 800 only as a thin floor edge; ours is a narrow upright box (y = 360 to 630, z = 110 to 580) standing on the floor. Ours leaves the floor's upper surface outboard of y = 630 open to the air above and gives no overhang to turn air down onto it.
+- Rear of the pod: PERRINN's coke bottle tapers to y = 250 to 380 by x = 3000 with the pod top falling to 480; ours is similar in plan but lower.
+- Front wing: PERRINN's (2017, 1800 mm span) is not comparable to the 2027 volume.
+- Floor: PERRINN's is the 2017 flat floor with a step plane; no guidance for our tunnels.
+
+v104 tried an "undercut" by raising the bottom of our narrow pod and lost floor load; that was not this shape (a wide overhanging top with a tucked flank). Next: check the legal sidepod volume (RV-SIDEPOD) for how wide a 2027 pod may be, then build an overhanging-pod option and run it.
