@@ -1571,3 +1571,14 @@ Reading C3.14 for the "brake-duct wall" of the 2026 coverage shows it is not opt
 | Front Drum Front Deflector | C3.14.6, within a 150 x 45 x 25 mm cuboid below the wheel centre | optional | absent |
 
 The FIA surfaces and volumes are CAD files (FIA-LEG-0141, -0171, -0172, -0207, -0208) that are not public, so the exact shapes cannot be reproduced; only the text limits can. A stand-in for the Rear Deflector is now in the CAD (`wheels.front_rear_deflector`: an 8 mm plate carried by the upright 25 mm inboard of the tyre, from the axle line to 420 mm behind it, from 50 mm above the ground to 250 mm above the wheel centre). It is labelled as a stand-in, counted with the body in the CFD (stationary), and is the next run at the reference after v105.
+
+## Steeper slats at 14 / 51 (v105): the floor still stalls
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v93 (14 / 51) | 1.208 | 0.540 | 0.968 | 0.581 | 1.008 | 53 % | 12.08 % |
+| v105 (14 / 51, slat rise +20 mm) | 1.234 | 0.540 | 0.981 | 0.599 | 1.013 | 52 % | 11.92 % |
+
+Same decay as before (1.41 down to 1.11 to 1.20). Steeper slats do not move the stall height. With v102 and v103 this closes the slat question: they neither add load at 16 mm nor margin at 14 mm.
+
+v106 runs the reference with the stand-in Front Drum Rear Deflector (`wheels.front_rear_deflector: [0, 420, -310, 250, 25, 8]`).
