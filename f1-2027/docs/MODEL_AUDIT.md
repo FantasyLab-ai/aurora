@@ -1523,3 +1523,14 @@ Sources: The Race (Mark Hughes on 2026 design differences; Gary Anderson on the 
 | Front ride height drops heavily under braking; most teams added anti-dive | anti-dive not reviewed against the 2 mm stall margin | suspension review |
 
 Two points to verify against the regulation text before use: the stated limit of three board elements, and a reported 2027 change moving the plank's leading edge back 300 mm (which would allow more rake).
+
+## Slats with 20 mm more rise at the reference (v102): no change in load, slightly less drag. Not adopted
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v98 (16 / 51, reference) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v102 (slat rise +20 mm) | 1.555 | 0.534 | 1.201 | 0.627 | 1.004 | 50 % | 10.60 % |
+
+Steady run (1.45 to 1.62). The floor's strips are the same as the reference to within 0.01 each; the differences (floor -0.024, body lift 0.03 smaller, drag -0.015) are inside the case-to-case scatter. At the healthy height the slats already do their job and steeper ones add nothing, so the setting stays. Whether steeper slats move the stall height is a separate question and not yet run.
+
+v103 runs the reference with a 10 mm gurney on the trailing edge of each slat (`floor.slat_gurney`), the detail Ferrari added in 2026.
