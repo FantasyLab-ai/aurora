@@ -1682,3 +1682,29 @@ What this changes:
 Not found: any component breakdown for a 2022-26 car; numbers for diffuser angle or exhaust effects; real-car upper-body lift. Four of the allowed sites refused the automated reader and were left alone.
 
 Next, in this order: (1) on v111's result, map where on the tyres the lift comes from (contact-patch wedge, top, or sidewall) and compare with the isolated wheel; (2) rear wing loading (it is at the legal-volume limit in size but far below a loaded wing's efficiency ratio, so camber and incidence are the levers, with the rear brake-duct vanes); (3) front wing.
+
+## Where the tyre lift comes from (v111 first pass, tools/wheel_lift_map.py)
+
+Question from the PERRINN comparison: our wheels lift 0.42 to 0.46 ClA where the published PERRINN figure is 0.02. Is that the contact-patch treatment?
+
+Method: pressure on the frontWheel and rearWheel patches, split by angle round the axle and by surface (results/wheel_lift_v111_pod_overhang.json).
+
+| Zone | Front wheels | Rear wheels |
+|---|---|---|
+| Contact patch, +-15 deg | +0.010 | +0.015 |
+| Lower wedges either side of it | +0.029 | +0.036 |
+| Leading and trailing faces | -0.001 | +0.007 |
+| Top of the tread, 135 to 225 deg | -0.232 | -0.339 |
+| Sidewalls | -0.004 | -0.002 |
+| Total | -0.194 | -0.281 |
+
+Findings:
+- It is not the contact patch. The ground contact region adds a little downforce. The 8 mm sink is not the cause, and a plinth back-to-back would not move this number.
+- All of the lift is suction over the top of the tread: centreline pressure coefficient -1.0 (front) and -1.2 (rear) at the crown, flow attached until 35 to 45 degrees behind the crown.
+- The front pair in the car (-0.194) lifts the same as the front pair alone in clean air (-0.195, cfd_wheel_45_r45). The car's bodywork is doing nothing to the flow over the front tyres.
+- Tunnel measurements of a rotating wheel (Fackrell) put separation slightly ahead of the crown, with weaker suction on top and a pressure peak above 1 in front of the contact patch. Our peak in front of the patch is 1.03 and our separation is late. So our isolated-wheel total matches the tunnel figure (0.415 against 0.44) with a different distribution: too much from the top, nothing from the patch. The total was matched by tuning the shoulder radius (45 mm), which is a calibration of one number, not a validation of the flow.
+- The mesh has no wall layers on the tyres (snappy addLayers false, wall functions, 12 to 25 mm surface cells). Late separation on a wall that moves against the stream is the expected error of that set-up.
+
+What this means: the wheel lift may be over-read on the car, where what matters is how the tyre top interacts with the flow that the front wing and bodywork send over it, but the contact patch is ruled out. Open check: a wall-layer mesh on the isolated wheel, compared with the tunnel pressure trace round the centreline, before any wheel bodywork is judged with this model.
+
+Also recorded here: the front wing alone, at the steepest legal flaps, makes 1.45 (w3); on the car it is trimmed to 0.54 to hold the balance near 50 % front. So the front wing's deficit against PERRINN is a choice forced by the rear, not a limit of the wing. The car is rear-limited: every 0.1 found at the rear (wing or rear floor) can be matched with front flap. The rear wing alone makes 0.81 (w1) and 0.56 to 0.62 on the car.
