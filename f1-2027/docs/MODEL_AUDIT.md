@@ -1727,3 +1727,27 @@ Change: sidepod widened at the top (half-width up to 172 mm, moved outboard) wit
 
 - RV-RW-PROFILES is 465 mm long and 135 mm tall at the centre (95 mm at the tip). Our two elements fill its height: the flap trailing edge is at Z = 878 to 880 against the 880 limit. More camber on either element, or more main-plane incidence, leaves the box (9 combinations checked, all illegal).
 - Not used so far, both allowed by C3.11.1: a Gurney of up to 10 mm on the upper trailing edge of the rearmost section, and a third element. The Gurney must itself be inside the box, so it trades against flap angle: flap 22 deg with 10 mm, or 24.5 deg with 6 mm, are legal. New option wings.rear.gurney. Runs w4 and w5 test both on the wing alone (0.811 without, w1).
+
+## Rear wing alone: Gurney and three elements (w4, w5, w6)
+
+| Run | Wing | ClA alone | CdA |
+|---|---|---|---|
+| w1 | two elements, flap 27.5 deg (as on the car) | 0.811 | 0.148 |
+| w4 | flap 22 deg + 10 mm Gurney | 0.818 | 0.156 |
+| w5 | flap 24.5 deg + 6 mm Gurney | 0.841 | 0.161 |
+| w6 | three elements (180/115/85 mm) | 0.695 | |
+
+The wing is at the limit of its legal box: +4 % at best, for 9 % more drag. Three elements are worse. The rear wing's deficit on the car (0.56 to 0.62 against 0.81 alone) is the air it is fed, not its shape.
+
+## Where the rear wing's tired air comes from (v112 first-pass field, tools/trace_back.py, tools/wake_birth.py)
+
+Method: 60 streamlines followed backwards from a grid just ahead of the rear wing (x = 3.50, y 0.03 to 0.53, z 0.755 to 0.875) to ahead of the car, recording where each first drops below 0.9 and 0.7 of free-stream energy.
+
+- Outer 30 % of the span (y > 0.40): energy 0.75 to 1.0. Inner 60 % (y < 0.35): 0.2 to 0.5 in the lower half of the box, 0.4 to 0.7 in the upper half.
+- All 60 lines start ahead of the car at y 0 to 0.4, z 0.3 to 0.65: air that passes over the nose and chassis top. None comes from the front wheels. The front-wheel wake is not what starves the rear wing (correcting the v109 note).
+- Where the loss starts: 15 lines at x 0.8 to 1.3 (cockpit opening front, y 0.1 to 0.3, z 0.6 to 0.7), 20 at x 1.3 to 2.0 (helmet, halo, roll hoop; z 0.74 to 0.87), 21 at x 2.0 to 3.0 (airbox pod top on the centreline, z 0.95).
+- Side view at y = 0.3: a dead region above the engine deck from x 1.3 to 3.0, z 0.5 to 0.9. Cross-sections: air outboard of the halo is still healthy at x = 1.6 and at 0.4 to 0.6 by x = 1.8; by 2.4 the whole space y 0.1 to 0.5, z 0.55 to 0.9 is below 0.3. The cockpit's dead air spills round both sides of the roll hoop block and separates over the deck.
+
+Audit finding: the cockpit opening is a bare 950 x 470 mm tub with the helmet as a sphere in it. C12.6.1 requires two areas of side padding (at least 95 mm thick, XC - 400 to XC - 75, above Z = 545, at least as high as the survival cell and as high as practicable, joined to the rear padding). They were not drawn. Added as option body.side_padding [top Z at the front, at the helmet centre, at the rear]; v113 tests [650, 715, 765].
+
+Still open after that: the cockpit ahead of the helmet (driver's shoulders and arms fill part of it on a real car; a legal screen lip on the front rim), the roll hoop block's blunt sides (260 mm wide, slab-sided), and no engine air drawn into the airbox inlet (solid in our model; on a real car it swallows part of the helmet wake).
