@@ -1582,3 +1582,11 @@ The FIA surfaces and volumes are CAD files (FIA-LEG-0141, -0171, -0172, -0207, -
 Same decay as before (1.41 down to 1.11 to 1.20). Steeper slats do not move the stall height. With v102 and v103 this closes the slat question: they neither add load at 16 mm nor margin at 14 mm.
 
 v106 runs the reference with the stand-in Front Drum Rear Deflector (`wheels.front_rear_deflector: [0, 420, -310, 250, 25, 8]`).
+
+## Stand-in Front Drum Rear Deflector, full height (v106): puts the 16 mm floor into the stalled state. Stand-in shape rejected
+
+First pass only (650 iterations, not settled: the reading is already 0.4 below every healthy first pass and the flow field shows why, so the machine time went to the next shape instead): total 1.129, floor 0.918, body -0.495.
+
+Stations at 650 against the settled reference: with the plate the air between the tyre and the floor mouth no longer sweeps outwards (0.6 to 0.8 m, inner half: -0.07 to +0.25 against +0.15 to +0.41), the reversed pocket behind the wheel is gone (outer half moving rearwards at 0.2 to 0.4 instead of -0.15 to +0.08), and the tunnel's outer half at 1.5 m runs at energy 0.06 against 0.57. A plate from 50 mm above the ground walls off exactly the cross-flow the healthy floor depends on. That is the stalled state, produced at 16 mm by a part.
+
+Two lessons. The outward sweep behind the front tyre near the ground is confirmed as the mechanism from the other side: block it and the floor stalls. And the stand-in was the wrong shape: C3.14.7 b iii says the deflector's leading edge must hide RS-FWH-TOP from inboard, which places the real part at the top of the wheel, not near the ground. v107 runs an upper-only plate (from 50 mm to 340 mm above the wheel centre).
