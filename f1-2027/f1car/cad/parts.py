@@ -298,7 +298,8 @@ def aero_parts(car, rv):
                       (XR - 500, 90, 230, 735), (XR - 60, 50, 220, 590)])
     if car.get("body", {}).get("pod_cover"):       # low deck with the airbox carried back as a boat-tailed pod that closes well ahead of the rear wing
         deck = loft([(XC + 20, 165, 420, 640), (XC + 300, 150, 380, 640), (XC + 700, 125, 300, 560), (XR - 500, 100, 230, 480), (XR - 60, 55, 220, 380)])
-        pod = loft([(XC + 20, 125, 600, 955), (XC + 300, 118, 600, 948), (XC + 650, 70, 560, 860), (XC + 1000, 12, 520, 770)], p=2.2)
+        ap = car.get("body", {}).get("airbox_pod")     # optional stations [x from XC, half-width, z bottom, z top] replacing the default boat-tail
+        pod = loft([(XC + a, b, c, d) for a, b, c, d in ap] if ap else [(XC + 20, 125, 600, 955), (XC + 300, 118, 600, 948), (XC + 650, 70, 560, 860), (XC + 1000, 12, 520, 770)], p=2.2)
         cover = deck.fuse(pod).clean()
     P["engine_cover"] = (cover, C["body"])
     lower = loft([(XC + 20, 290, 69, 430), (XC + 700, 230, 69, 330), (XR - 500, 170, 69, 260), (XR - 60, 110, 150, 300)], p=4.0)      # bottom sunk 7 mm into the 10 mm floor skin so that body and floor meet in one curve (C3.12.2 b)
