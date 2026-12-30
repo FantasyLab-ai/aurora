@@ -1546,3 +1546,14 @@ v103 runs the reference with a 10 mm gurney on the trailing edge of each slat (`
 Steady run (1.47 to 1.59). Two different ways of making the slats work harder give the same answer: at the healthy height the load does not move outside the scatter, and drag reads a little lower each time (-0.015, -0.041), mostly on the rear wheel, which is the least repeatable part. The slats are saturated at the reference: they either keep the wake out (16 mm) or they do not (13 mm), and trimming them is not where load is found. Slat tuning stops here.
 
 v104 re-tests the sidepod undercut on today's floor (pod underside raised to 150 / 130 / 100 mm at the first three stations). It lost heavily in the quick-mesh era (0.77 and 0.85 against 1.03) on a floor that no longer exists, and the 2026 coverage describes the undercut as what draws air off the boards along the floor edge.
+
+## Sidepod undercut on today's floor (v104): loses 0.10. Not adopted
+
+| | Total ClA | Front wing | Floor | Body | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|---|
+| v98 (16 / 51, reference) | 1.560 | 0.535 | 1.225 | -0.35 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v104 (pod underside 150 / 130 / 100 mm) | 1.458 | 0.536 | 0.966 | -0.243 | 0.672 | 0.999 | 49 % | 10.87 % |
+
+Steady run (1.37 to 1.53). The undercut does what the coverage says for the body and wing (body lift 0.10 smaller, rear wing +0.06), but the floor loses 0.26: its underside carries less in every strip from the mouth to mid-car (first six strips 0.63 against 0.74), and the bookkeeping moves some pod-underside pressure off the floor's top. Net -0.10, the same sign as the quick-mesh tests. On this car the pod sitting on the floor is part of what seals the floor edge; an undercut would need a sealed floor edge (edge wing / raised edge) first. Not adopted.
+
+Three reference-height changes from the research list (steeper slats, gurneys, undercut) have now given nothing. The remaining items need parts the model does not have: front brake drum / scoop / deflector bodywork (no reference volume extracted yet), the endplate fin, the diffuser-wall cut-out. Those are being built next. Meanwhile v105 answers the open slat question at no code cost: the steeper slats of v102 at 14 / 51, to see whether they move the stall height.
