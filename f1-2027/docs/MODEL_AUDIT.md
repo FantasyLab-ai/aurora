@@ -1603,3 +1603,18 @@ The plate (8 mm, 25 mm inboard of the tyre, from the axle line to 420 mm behind 
 Cautions. The history falls through the window (1.78 to 1.86 at the start, 1.58 to 1.64 over the last 250 iterations), so the settled mean of 1.662 flatters it; about 1.60 is the safer reading, still +0.04 to +0.10. The rear wing loses 0.05 and drag rises 0.02, so the balance goes to 53 % front, past the lap model's optimum (48 to 50 %), and the lap gap does not move. And the shape is a stand-in for an FIA surface we do not have.
 
 Next: v108 repeats it at 17 / 51 (the confirmation run, against v90's 1.529); if the floor gain repeats, the front flaps are trimmed to bring the balance back and turn the load into lap time.
+
+## Upper deflector confirmed at 17 / 51 (v108): floor gain repeats, part adopted as a stand-in; balance now the problem
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v90 (17 / 51, no deflector) | 1.529 | 0.532 | 1.181 | 0.626 | 0.991 | 51 % | 10.70 % |
+| v108 (17 / 51, upper deflector) | 1.632 | 0.534 | 1.388 | 0.538 | 1.040 | 55 % | 10.91 % |
+| v98 (16 / 51, no deflector) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v107 (16 / 51, upper deflector) | 1.662 | 0.539 | 1.384 | 0.565 | 1.040 | 53 % | 10.65 % |
+
+The floor gains 0.21 at 17 mm and 0.16 at 16 mm, and the total gains 0.10 on both: two runs 1 mm apart, so the part meets the adoption rule and `wheels.front_rear_deflector` is now set in car.yaml (labelled as a stand-in for the FIA surface RS-FWH-RDEF, which is not public). v108 does not drift the way v107 did (the history stays between 1.51 and 1.77 with no trend; standard deviation 0.063).
+
+What it costs, the same in both runs: the rear wing loses 0.05 to 0.09 and drag rises 0.02 to 0.05, so the front share goes to 53 to 55 % and the lap gap is no better (10.65 %) or worse (10.91 %). The reference anchor therefore stays at v98 until a balanced version exists. The load is on the car; it is in the wrong place.
+
+Next: v109 = the deflector at 16 / 51 with the front flaps back at 4 / 5.5 deg (from 5 / 6.75; one degree moved the balance about 3 to 4 points between v86 and v87). After that, find out why the rear wing loses load (the air reaching it has energy 0.65) rather than only trimming the front down.
