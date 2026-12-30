@@ -1590,3 +1590,16 @@ First pass only (650 iterations, not settled: the reading is already 0.4 below e
 Stations at 650 against the settled reference: with the plate the air between the tyre and the floor mouth no longer sweeps outwards (0.6 to 0.8 m, inner half: -0.07 to +0.25 against +0.15 to +0.41), the reversed pocket behind the wheel is gone (outer half moving rearwards at 0.2 to 0.4 instead of -0.15 to +0.08), and the tunnel's outer half at 1.5 m runs at energy 0.06 against 0.57. A plate from 50 mm above the ground walls off exactly the cross-flow the healthy floor depends on. That is the stalled state, produced at 16 mm by a part.
 
 Two lessons. The outward sweep behind the front tyre near the ground is confirmed as the mechanism from the other side: block it and the floor stalls. And the stand-in was the wrong shape: C3.14.7 b iii says the deflector's leading edge must hide RS-FWH-TOP from inboard, which places the real part at the top of the wheel, not near the ground. v107 runs an upper-only plate (from 50 mm to 340 mm above the wheel centre).
+
+## Stand-in Front Drum Rear Deflector over the top of the wheel (v107): floor +0.16, total +0.10, balance moves forward
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v98 (16 / 51, reference) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v107 (upper deflector plate) | 1.662 | 0.539 | 1.384 | 0.565 | 1.040 | 53 % | 10.65 % |
+
+The plate (8 mm, 25 mm inboard of the tyre, from the axle line to 420 mm behind it, 50 to 340 mm above the wheel centre) raises the floor's underside load in every strip from the mouth to mid-car (first six strips 0.845 against 0.742) and the mouth's outer energy from 0.43 to 0.49: it keeps the upper part of the wheel wake from spilling inboard over the boards while leaving the cross-flow near the ground free. It is the largest floor gain since the tyre ramp.
+
+Cautions. The history falls through the window (1.78 to 1.86 at the start, 1.58 to 1.64 over the last 250 iterations), so the settled mean of 1.662 flatters it; about 1.60 is the safer reading, still +0.04 to +0.10. The rear wing loses 0.05 and drag rises 0.02, so the balance goes to 53 % front, past the lap model's optimum (48 to 50 %), and the lap gap does not move. And the shape is a stand-in for an FIA surface we do not have.
+
+Next: v108 repeats it at 17 / 51 (the confirmation run, against v90's 1.529); if the floor gain repeats, the front flaps are trimmed to bring the balance back and turn the load into lap time.
