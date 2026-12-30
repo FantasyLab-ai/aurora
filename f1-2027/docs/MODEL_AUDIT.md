@@ -1557,3 +1557,17 @@ v104 re-tests the sidepod undercut on today's floor (pod underside raised to 150
 Steady run (1.37 to 1.53). The undercut does what the coverage says for the body and wing (body lift 0.10 smaller, rear wing +0.06), but the floor loses 0.26: its underside carries less in every strip from the mouth to mid-car (first six strips 0.63 against 0.74), and the bookkeeping moves some pod-underside pressure off the floor's top. Net -0.10, the same sign as the quick-mesh tests. On this car the pod sitting on the floor is part of what seals the floor edge; an undercut would need a sealed floor edge (edge wing / raised edge) first. Not adopted.
 
 Three reference-height changes from the research list (steeper slats, gurneys, undercut) have now given nothing. The remaining items need parts the model does not have: front brake drum / scoop / deflector bodywork (no reference volume extracted yet), the endplate fin, the diffuser-wall cut-out. Those are being built next. Meanwhile v105 answers the open slat question at no code cost: the steeper slats of v102 at 14 / 51, to see whether they move the stall height.
+
+## Gap found in the rule audit: the front wheel bodywork (C3.14) is missing from the car
+
+Reading C3.14 for the "brake-duct wall" of the 2026 coverage shows it is not optional detail but prescribed bodywork that our front wheel does not have:
+
+| Part | Rule | Status on the rules | On our car |
+|---|---|---|---|
+| Front Drum | C3.14.2, made to FIA surface RS-FWH-DRUM | mandatory | wheel modelled as a closed cylinder |
+| Front Drum Rear Deflector | C3.14.7, FIA surface RS-FWH-RDEF plus a leading edge in RV-FWH-RDEF, at most 15 mm thick | mandatory | absent |
+| Front Scoop | C3.14.4, inside RV-FWH-SCO | mandatory | absent |
+| Front Lip | C3.14.3, inside RV-FWH-LIP | optional | absent |
+| Front Drum Front Deflector | C3.14.6, within a 150 x 45 x 25 mm cuboid below the wheel centre | optional | absent |
+
+The FIA surfaces and volumes are CAD files (FIA-LEG-0141, -0171, -0172, -0207, -0208) that are not public, so the exact shapes cannot be reproduced; only the text limits can. A stand-in for the Rear Deflector is now in the CAD (`wheels.front_rear_deflector`: an 8 mm plate carried by the upright 25 mm inboard of the tyre, from the axle line to 420 mm behind it, from 50 mm above the ground to 250 mm above the wheel centre). It is labelled as a stand-in, counted with the body in the CFD (stationary), and is the next run at the reference after v105.

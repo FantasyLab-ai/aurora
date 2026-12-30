@@ -419,6 +419,13 @@ def corner_parts(car, regs, axle):
             up = [(xs[i], ya, zs[i] + 0.35 * t[i]) for i in range(len(xi))]
             lo = [(xs[i], ya, zs[i] - 0.65 * t[i]) for i in range(len(xi) - 1, 0, -1)]
             P[f"lip_{n}"] = (cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(*q) for q in up + lo], close=True)), V(0, yb - ya, 0)), C["carbon"])
+    rd = car["wheels"].get(f"{axle}_rear_deflector")
+    if rd:
+        # Front Drum Rear Deflector (C3.14.7): mandatory, built from the FIA surface RS-FWH-RDEF plus a leading edge inside RV-FWH-RDEF.
+        # Both are FIA CAD files and not public, so this is a stand-in from what the text gives: a plate no more than 15 mm thick,
+        # carried by the upright just inboard of the tyre, behind the axle line.  [x0, x1, z0, z1 from the wheel centre, gap to the tyre, thickness]
+        x0, x1, z0, z1, gap, th = rd
+        P["drum_rear_deflector"] = (box((wc[0] + x0, y_in - gap - th, wc[2] + z0), (wc[0] + x1, y_in - gap, wc[2] + z1)), C["carbon"])
     out = {}
     for k, (s, col) in P.items():
         out[f"{axle}_{k}_R"], out[f"{axle}_{k}_L"] = (s, col), (mirror(s), col)
