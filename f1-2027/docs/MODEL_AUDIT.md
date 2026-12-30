@@ -1708,3 +1708,22 @@ Findings:
 What this means: the wheel lift may be over-read on the car, where what matters is how the tyre top interacts with the flow that the front wing and bodywork send over it, but the contact patch is ruled out. Open check: a wall-layer mesh on the isolated wheel, compared with the tunnel pressure trace round the centreline, before any wheel bodywork is judged with this model.
 
 Also recorded here: the front wing alone, at the steepest legal flaps, makes 1.45 (w3); on the car it is trimmed to 0.54 to hold the balance near 50 % front. So the front wing's deficit against PERRINN is a choice forced by the rear, not a limit of the wing. The car is rear-limited: every 0.1 found at the rear (wing or rear floor) can be matched with front flap. The rear wing alone makes 0.81 (w1) and 0.56 to 0.62 on the car.
+
+## v111: sidepod with an overhanging top and an undercut flank (PERRINN-style section). Not adopted
+
+Change: sidepod widened at the top (half-width up to 172 mm, moved outboard) with the lower flank tucked in by up to 170 mm (new option body.pod_tuck). Legal (inside RV-SIDEPOD and RV-EC). 16/51, deflector as on v107.
+
+| Run | Total | Front wing | Floor | Rear wing | Body | CdA | Front | Gap |
+|---|---|---|---|---|---|---|---|---|
+| v107 (same car, box sidepod) | 1.662 | 0.539 | 1.384 | 0.565 | -0.33 | 1.040 | 53 % | 10.65 |
+| v111 first pass (650) | 1.694 | 0.544 | 1.321 | 0.618 | -0.288 | | 51 % | 10.65 |
+| v111 settled (650-1250) | 1.600 | 0.538 | 1.317 | 0.536 | -0.291 | 1.060 | 56 % | 11.17 |
+
+- Body lift fell by 0.04, as the undercut was meant to do. The floor and rear wing readings are lower, drag is 2 % higher, and the balance moved forward. Net: worse on lap time; not adopted. The pod_tuck option stays in the code.
+- Rear wing onset: speed 0.81, energy 0.66 (v98: 0.85 / 0.74). The wider pod top does not clean up the rear wing's feed.
+- Method warning: the totals wander slowly. v111's average over iterations 1000-1250 is 1.66 while its 650-1250 average is 1.60; v107's are 1.60 and 1.66, the other way round. So these two cars cannot be told apart on total downforce, and differences below about 0.07 between single runs are not findings even after the extension. The component shifts that repeat across runs (body lift, floor after the deflector) are what to trust.
+
+## Rear wing: what the legal box allows
+
+- RV-RW-PROFILES is 465 mm long and 135 mm tall at the centre (95 mm at the tip). Our two elements fill its height: the flap trailing edge is at Z = 878 to 880 against the 880 limit. More camber on either element, or more main-plane incidence, leaves the box (9 combinations checked, all illegal).
+- Not used so far, both allowed by C3.11.1: a Gurney of up to 10 mm on the upper trailing edge of the rearmost section, and a third element. The Gurney must itself be inside the box, so it trades against flap angle: flap 22 deg with 10 mm, or 24.5 deg with 6 mm, are legal. New option wings.rear.gurney. Runs w4 and w5 test both on the wing alone (0.811 without, w1).
