@@ -1751,3 +1751,13 @@ Method: 60 streamlines followed backwards from a grid just ahead of the rear win
 Audit finding: the cockpit opening is a bare 950 x 470 mm tub with the helmet as a sphere in it. C12.6.1 requires two areas of side padding (at least 95 mm thick, XC - 400 to XC - 75, above Z = 545, at least as high as the survival cell and as high as practicable, joined to the rear padding). They were not drawn. Added as option body.side_padding [top Z at the front, at the helmet centre, at the rear]; v113 tests [650, 715, 765].
 
 Still open after that: the cockpit ahead of the helmet (driver's shoulders and arms fill part of it on a real car; a legal screen lip on the front rim), the roll hoop block's blunt sides (260 mm wide, slab-sided), and no engine air drawn into the airbox inlet (solid in our model; on a real car it swallows part of the helmet wake).
+
+## v112: 6 mm rear wing Gurney on the full car. Not adopted
+
+| Run | Total | Floor | Rear wing | Rear wing CdA | CdA | Front | Gap |
+|---|---|---|---|---|---|---|---|
+| v107 (no Gurney, flap 27.5) | 1.662 | 1.384 | 0.565 | 0.086 | 1.040 | 53 % | 10.65 |
+| v112 first pass | 1.758 | 1.399 | 0.653 | | | 50 % | 10.25 |
+| v112 settled | 1.655 | 1.374 | 0.565 | 0.093 | 1.051 | 54 % | 10.81 |
+
+The 4 % found on the wing alone does not survive on the car: same rear wing load, 8 % more rear wing drag. Not adopted; the option stays. Useful by-product: every other component repeats v107 within 0.01, so on an unchanged car the 650-1250 average is repeatable to about 0.01 and the 0.07 wander seen on v111 belongs to that geometry.
