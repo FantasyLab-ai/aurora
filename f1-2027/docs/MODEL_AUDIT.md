@@ -1618,3 +1618,17 @@ The floor gains 0.21 at 17 mm and 0.16 at 16 mm, and the total gains 0.10 on bot
 What it costs, the same in both runs: the rear wing loses 0.05 to 0.09 and drag rises 0.02 to 0.05, so the front share goes to 53 to 55 % and the lap gap is no better (10.65 %) or worse (10.91 %). The reference anchor therefore stays at v98 until a balanced version exists. The load is on the car; it is in the wrong place.
 
 Next: v109 = the deflector at 16 / 51 with the front flaps back at 4 / 5.5 deg (from 5 / 6.75; one degree moved the balance about 3 to 4 points between v86 and v87). After that, find out why the rear wing loses load (the air reaching it has energy 0.65) rather than only trimming the front down.
+
+## Flap trim with the deflector (v109): balance does not come back, because the rear wing is being fed wheel wake
+
+| | Total ClA | Front wing | Floor | Rear wing | CdA | Front | Lap gap |
+|---|---|---|---|---|---|---|---|
+| v98 (16 / 51, no deflector) | 1.560 | 0.535 | 1.225 | 0.611 | 1.019 | 51 % | 10.63 % |
+| v107 (deflector, flaps 5 / 6.75) | 1.662 | 0.539 | 1.384 | 0.565 | 1.040 | 53 % | 10.65 % |
+| v109 (deflector, flaps 4 / 5.5) | 1.601 | 0.496 | 1.394 | 0.528 | 1.038 | 53 % | 10.84 % |
+
+The first pass read 1.709 at 49 % front (rear wing 0.614); settled, the rear wing fell to 0.528. First-pass readings are not results, again. Trimming the front wing took 0.04 off it and the rear wing lost as much, so the balance stayed at 53 % and the lap gap got worse. Not adopted; flaps stay at 5 / 6.75.
+
+Cause, from the air reaching the rear wing: speed 0.81 of car speed and energy 0.67 with the deflector, against 0.85 and 0.74 on v98. Load goes with speed squared: 0.611 x (0.81 / 0.85)^2 = 0.55, which is the loss. The cross-sections show where it comes from: with the plate, a plume of low-energy air sits above the sidepod at y = 0.6 m, z = 0.7 to 0.9 m from x = 1.4 m back, and reaches the outer half of the rear wing. The plate keeps the upper wheel wake out of the floor (floor-mouth outer energy 0.38 -> 0.51) but leaves it high, on the rear wing's line. Without the plate that wake fell inboard and went into the floor instead.
+
+Next: v110 = plate with its top edge 80 mm lower (Z 577 instead of 657, below the top of the tyre at 635), to see whether the plume comes from the part of the plate standing above the tyre. If the floor keeps its gain and the rear wing recovers, that is the shape; if not, the wake has to be sent outboard (front scoop, endplate fin) rather than held up.
