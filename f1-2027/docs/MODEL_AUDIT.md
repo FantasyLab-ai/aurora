@@ -1655,3 +1655,30 @@ The user exported the public PERRINN F1 CFD model from Onshape as STEP (one shel
 - Floor: PERRINN's is the 2017 flat floor with a step plane; no guidance for our tunnels.
 
 v104 tried an "undercut" by raising the bottom of our narrow pod and lost floor load; that was not this shape (a wide overhanging top with a tucked flank). Next: check the legal sidepod volume (RV-SIDEPOD) for how wide a 2027 pod may be, then build an overhanging-pod option and run it.
+
+## Research: component force breakdown of a developed open car against ours (PERRINN 2017, luke.cfd)
+
+The one published component breakdown found in the same convention as ours (OpenFOAM, half car at 50 m/s, coefficients times area, doubled to the full car; source https://luke.cfd/2017-perrinn-f1-car/). Downforce positive here.
+
+| Component | PERRINN RANS ClA | PERRINN DDES ClA | AURORA-27 (v98 to v110) | Difference |
+|---|---|---|---|---|
+| Front wing | 0.79 | 0.82 | 0.54 | -0.25 |
+| Floor + diffuser | 1.34 | 1.63 | 1.23 to 1.38 | level (RANS) |
+| Rear wing | 0.99 | 0.97 | 0.56 to 0.61 | -0.40 |
+| Body + radiator | -0.33 | -0.39 | -0.33 to -0.37 | level |
+| Front wheels | -0.01 | -0.08 | -0.19 | -0.18 |
+| Rear wheels | -0.01 | -0.06 | -0.24 to -0.26 | -0.24 |
+| Total | 2.77 | 2.87 | 1.56 to 1.66 | -1.1 to -1.2 |
+| CdA | 1.20 | 1.31 | 1.02 to 1.04 | |
+
+What this changes:
+
+- Our floor is level with this car's and our body lift is normal. The months spent on the floor were on the component that was already closest.
+- The deficits are the rear wing (0.40), the front wing (0.25) and the wheels (0.42 of lift against 0.02). The PERRINN wings are 2017 parts (1800 mm front span, a beam wing, a bigger rear wing box), so part of the wing difference is the rule set and not ours to recover.
+- The wheel lift is not a rule difference. 0.42 ClA is worth about 1.3 points of lap gap in our model. Isolated-wheel data (Fackrell; TU Delft theses) put a rotating wheel at CL 0.15 to 0.28 on frontal area, which for our tyres is about 0.26 in total, and in the car PERRINN's wheels carry almost none. Known causes of over-read wheel lift in CFD: the contact-patch treatment (a step higher than 0.005 D changes lift by up to 91 %; PERRINN used 10 mm plinths; ours presses the tyre 8 mm into the ground with no plinth, and counts pressure only), and the frozen position of spokes under MRF. tools/wheel_check.py matched isolated-wheel lift within 6 %, so the isolated wheel is right and the in-car value is the open question.
+- Rear wing and diffuser: the PERRINN rear wing stalls in isolation and stays attached only with diffuser and beam wing present. 2026/27 has no beam wing (C3.11; only a brace). What 2026 teams use instead: vane arrays on the inner rear brake ducts, diffuser extensions around the crash structure, a large radius on the diffuser's upper-outer corner, the sidewall mousehole with floor louvres ahead of the rear tyre. None of these is on our car.
+- 2026 context: about 30 % less downforce and 55 % less drag than 2022-25 cars; floor about 50 % of the total; rear wing efficiency about 3.5 : 1 (ours 0.59 / 0.083 = 7, suspiciously good for a wing said to be underperforming: it is lightly loaded).
+
+Not found: any component breakdown for a 2022-26 car; numbers for diffuser angle or exhaust effects; real-car upper-body lift. Four of the allowed sites refused the automated reader and were left alone.
+
+Next, in this order: (1) on v111's result, map where on the tyres the lift comes from (contact-patch wedge, top, or sidewall) and compare with the isolated wheel; (2) rear wing loading (it is at the legal-volume limit in size but far below a loaded wing's efficiency ratio, so camber and incidence are the levers, with the rear brake-duct vanes); (3) front wing.
