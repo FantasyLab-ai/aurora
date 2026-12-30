@@ -72,13 +72,21 @@ def wing_solids(car, which, mode="corner", tc=0.10):
     return out
 
 
-def superellipse(x, half_w, z0, z1, p=3.0, n=36, y0=0.0):
+def superellipse(x, half_w, z0, z1, p=3.0, n=36, y0=0.0, tuck=0.0, shoulder=0.55):
+    """tuck [mm]: undercut. The outboard flank below the shoulder (a fraction of the height) is drawn inboard,
+    by `tuck` at the bottom and nothing at the shoulder, so the top overhangs a waisted lower flank."""
     zc, hz = 0.5 * (z0 + z1), 0.5 * (z1 - z0)
+    zs = z0 + shoulder * (z1 - z0)
     pts = []
     for k in range(n):
         a = 2 * math.pi * k / n
         c, s = math.cos(a), math.sin(a)
-        pts.append(V(x, y0 + half_w * math.copysign(abs(c) ** (2 / p), c), zc + hz * math.copysign(abs(s) ** (2 / p), s)))
+        y, z = half_w * math.copysign(abs(c) ** (2 / p), c), zc + hz * math.copysign(abs(s) ** (2 / p), s)
+        if tuck and z < zs:
+            t = (zs - z) / (zs - z0)
+            out = max(0.0, math.copysign(1.0, y0) * y / half_w + 0.35) / 1.35      # 1 on the outboard flank, fading to 0 towards the inboard side
+            y -= math.copysign(1.0, y0) * tuck * t * t * (3 - 2 * t) * out
+        pts.append(V(x, y0 + y, z))
     return cq.Wire.makePolygon(pts, close=True)
 
 
@@ -269,7 +277,10 @@ def aero_parts(car, rv):
     for sgn, tag in ((1, "R"), (-1, "L")):
         SMOOTH = smooth_on(car, "pods")
         rs = [(r[:4], r[4]) for r in resample(st, yoff)] if SMOOTH else list(zip(st, yoff))
-        sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo, n=72 if SMOOTH else 36) for (x, hw_, z0, z1), yo in rs], True)
+        tk = car.get("body", {}).get("pod_tuck")        # undercut per station [mm]: wide overhanging top, waisted lower flank (as on the PERRINN reference car)
+        import numpy as np
+        tks = np.interp([r[0][0] for r in rs], [r[0] for r in st], tk) if tk else [0.0] * len(rs)
+        sp = cq.Solid.makeLoft([superellipse(x, hw_, z0, z1, p=3.6, y0=sgn * yo, n=72 if SMOOTH else 36, tuck=float(t_)) for ((x, hw_, z0, z1), yo), t_ in zip(rs, tks)], True)
         P[f"sidepod_{tag}"] = (sp, C["body"])
     SMOOTH = smooth_on(car, "cover")
     # slim, low tail. A taller cover on the legal roof line (18.6 deg) fed the rear wing better behind the body alone
