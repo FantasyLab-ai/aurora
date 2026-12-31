@@ -109,6 +109,7 @@ body:
   mirrors: true                 # C3.7.5: mirror each side inside RV-MIRROR-BODY, plate for the inner stay (coarse check a2: drag +0.014, downforce unchanged)
   pod_cover: true               # low engine deck with a boat-tailed airbox pod: lets air over the deck reach the rear wing (rear wing 0.36 -> 0.48 on the standard mesh, v31)
   side_padding: [650, 715, 765]  # mandatory side head padding (rule C12.6.1), 95 mm thick each side of the helmet; top height at front, helmet, rear. Missing until v113; settled +0.02 total, drag down 0.026
+  cockpit_fit: true             # chassis top closed ahead of the cockpit opening, steering wheel and driver's arms in it (v115: rear wing 0.545 -> 0.625 settled)
   groove_fill: 25               # mm; sill between engine cover and sidepod at floor level so the body meets the floor in one curve per side (C3.12.2 b). Quick mesh s4: 1.03 against 1.05 without it (inside the scatter); 70 mm cost 0.08
   tall_cover: false             # true puts the engine cover on the legal roof line (screening switch)
 floor:

@@ -1785,3 +1785,15 @@ The trace-back on this field still puts the largest share of tired air at the co
 | v114 settled | 1.656 | 1.417 | 0.529 | -0.348 | 1.011 | 10.64 | 0.85 / 0.78 / -10.3 deg |
 
 The fin did what it was drawn for: air reaching the rear wing is faster (0.85 from 0.81) and has more energy (0.78 from 0.71, the best we have recorded). The wing still made less (0.529 from 0.545), because the air also arrives pointing 1.5 degrees further downwards, which takes angle of attack off a wing that is already at the steepest shape the legal box allows. Lesson: energy at the wing is not the whole story; the downward angle of the air coming off the engine cover (8 to 10 degrees) costs the wing as much as the tired air does. Not adopted; option kept. Next cockpit step (v115): scuttle, steering wheel and arms in the opening; then look at the engine cover's downward slope ahead of the wing.
+
+## v115: what actually sits in the cockpit opening. Kept, confirmation run queued
+
+Our cockpit cut ran 950 mm forward of the cockpit datum as an open pit above the driver's legs, with only a helmet in it. A real car has the chassis top closed ahead of the opening, a steering wheel, and the driver's arms and shoulders. v115 draws those (front edge of the opening 850 mm ahead of XC, the pre-2026 template length; the 2027 template is an FIA CAD file we do not have).
+
+| Run | Total | Floor | Rear wing | Body | CdA | Front | Gap | Rear wing onset: speed / energy / angle |
+|---|---|---|---|---|---|---|---|---|
+| v113 (padding) | 1.680 | 1.429 | 0.545 | -0.354 | 1.014 | 54 % | 10.56 | 0.81 / 0.71 / -8.8 deg |
+| v115 first pass | 1.847 | 1.444 | 0.718 | -0.373 | 1.061 | 48 % | 9.65 | 0.90 / 0.84 / -11.8 deg |
+| v115 settled | 1.737 | 1.423 | 0.625 | -0.361 | 1.025 | 51 % | 10.12 | 0.90 / 0.86 / -10.2 deg |
+
+Rear wing +0.080 settled, five times the run-to-run repeat, with the air reaching it at energy 0.86 (0.71 before). Front share back to 51 %. This confirms the trace-back diagnosis: the open cockpit was the main source of the tired air at the rear wing. The parts are in car.yaml. The anchor moves only after v116 (same car, front ride height 17 mm) repeats it.
