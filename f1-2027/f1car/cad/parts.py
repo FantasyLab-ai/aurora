@@ -364,6 +364,14 @@ def chassis_parts(car, rv):
     if car.get("body", {}).get("airbox_nose"):     # long pointed fairing from above the headrest: the blunt face separated the flow over the whole cover
         P["roll_hoop_and_airbox"] = (loft([(XC - 150, 18, 800, 832), (XC - 60, 65, 772, 895), (XC + 90, 108, 700, 945), (XC + 300, 120, 640, 948)], p=2.2), C["carbon"])
     P["headrest"] = (loft([(XC - 120, 150, 560, 765), (XC + 10, 140, 600, 768)], p=2.5), C["carbon"])
+    if car.get("body", {}).get("cockpit_fit"):     # what actually sits in the cockpit opening on a real car. Our cut ran 950 mm forward of XC as an open pit above the driver's legs.
+        # chassis top closed ahead of the opening (front edge taken 850 mm ahead of XC, the length of the pre-2026 entry template; RV-COCKPIT-ENTRY itself is an FIA CAD file we do not have)
+        P["cockpit_scuttle"] = (loft([(XC - 955, 204, 400, 598), (XC - 900, 209, 392, 615), (XC - 850, 214, 385, 626)], p=4.0), C["carbon"])
+        # steering wheel (C12.5.3: at least 50 mm behind the front edge) and the driver's arms; both are allowed inside the entry volume (C12.2.1)
+        wheel = box((XC - 640, -140, 470), (XC - 600, 140, 630))
+        for sgn in (1, -1):
+            wheel = wheel.fuse(cq.Solid.makeLoft([superellipse(x, 50, zb, zt, p=2.5, y0=sgn * y) for x, y, zb, zt in ((XC - 615, 125, 500, 600), (XC - 440, 170, 470, 590), (XC - 270, 180, 470, 600))], True))
+        P["steering_wheel_and_arms"] = (wheel, (0.2, 0.2, 0.22))
     sp = car.get("body", {}).get("side_padding")   # C12.6.1 h-m: the two mandatory areas of padding either side of the driver's head, at least 95 mm thick between
     if sp:                                         # XC - 400 and XC - 75 above Z = 545, 320 mm apart or more, upper surface at least as high as the survival cell and "as
         z_f, z_m, z_r = sp                         # high as practicable", joined to the rear padding without a void. [top Z at XC - 400, at the helmet centre, at the rear padding]
