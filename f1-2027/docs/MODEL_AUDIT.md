@@ -1820,3 +1820,13 @@ Correction to the v114 note: the downward angle of the air ahead of the rear win
 Both anchors now describe the same car. Drag on the straights is 0.022 higher than the benchmark had assumed, so the gap reads 10.22 % (10.12 % with the stale straight-line anchor). Flattening the wings takes only 12 % off the drag (1.025 to 0.899): the wings carry 0.08 of the drag, the wheels 0.44 and the body 0.30.
 
 Tyre lift, closed: the isolated wheel check already on file (wheel_45_r45) gives a lift coefficient of 0.415 against 0.44 in the tunnel reference, so the wheel lift in the car runs is in line with measurement.
+
+## v118: roll hoop and airbox pod tapered in plan. Not adopted
+
+| Run | Total | Floor | Rear wing | CdA | Front | Rear wing onset: speed / energy |
+|---|---|---|---|---|---|---|
+| v115 (current car) | 1.737 | 1.423 | 0.625 | 1.025 | 51 % | 0.90 / 0.86 |
+| v118 first pass | 1.820 | 1.444 | 0.699 | 1.071 | 49 % | 0.86 / 0.78 |
+| v118 settled | 1.702 | 1.421 | 0.592 | 1.020 | 52 % | 0.86 / 0.78 |
+
+Narrowing the block behind the head from 260 to 190 mm loses 0.033 at the rear wing; the air reaching the wing is slower and more tired, not less. With v114 (fin tail, also a loss) this closes reshaping the airbox for now: the wide, short pod is the better of the shapes tried. Not adopted; option kept.
