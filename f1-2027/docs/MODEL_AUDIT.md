@@ -1836,3 +1836,16 @@ Narrowing the block behind the head from 260 to 190 mm loses 0.033 at the rear w
 90 mm tails behind the halo's centre pillar and front arcs (C3.13.3 allows a fairing inside RV-HALO). First pass 1.752 total, rear wing 0.623, against 1.847 / 0.718 for the current car at the same stage (v115); the first-pass to settled offset has been 0.10 to 0.12 on the last six runs, so this is a loss of about 0.09 and was not settled. The tails as drawn also reach into the cockpit entry space above the opening, which C12.2.1 keeps clear, so the shape would not be legal anyway. Option kept, off.
 
 Next (v120): a 10 mm upright lip on the diffuser roof's trailing edge, with the roof's exit lowered 10 mm so the lip stays under the 250 mm limit. Aim: load at the back of the floor, which is where the car needs it for balance (the floor's load is concentrated in its front third: strips 3 and 4 of 16 carry 0.48 of 1.41).
+
+## v120: 10 mm lip on the diffuser trailing edge. Rejected on the first pass
+
+The diffuser roof is already at the 250 mm limit at its exit, so a lip can only be had by lowering the roof by the lip's height (exit 240 -> 230, lip to 249).
+
+| First pass (650) | Total ClA | Floor | Rear wing | CdA |
+|---|---|---|---|---|
+| v115 (current car) | 1.847 | 1.444 | 0.718 | 1.061 |
+| v120 (roof -10 mm, 10 mm lip) | 1.832 | 1.419 | 0.722 | 1.072 |
+
+The lip does not pay for the 10 mm of diffuser exit height it costs: floor -0.025, drag +0.011, rear wing unchanged. The last two floor strips rise only from 0.024 to 0.030. Not settled, not adopted. The option `floor.diffuser_gurney` stays in the code.
+
+Next, v121: the opening in the diffuser side wall ("mousehole") that three of the four top 2026 cars carry. The option `floor.sidewall_hole` exists but has no recorded run on this car.
