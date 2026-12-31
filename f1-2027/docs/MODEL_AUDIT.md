@@ -1809,3 +1809,14 @@ Rear wing +0.080 settled, five times the run-to-run repeat, with the air reachin
 Repeats within 0.002 on the total. `aero_anchor` is now v115_cockpit_fit; the benchmark reads 10.12 % (was 10.63 %). The Straight Mode anchor (v85) is still the older car without these parts and needs a re-run.
 
 Correction to the v114 note: the downward angle of the air ahead of the rear wing (-10 to -12 deg) rises with the wing's own load (a downforce wing pulls the air ahead of it downwards), so it is partly an effect of the wing working, not only a loss imposed by the engine cover.
+
+## v117: Straight Mode on the current car. Straight-line anchor moved, benchmark 10.22 %
+
+| Run | Car | Total | Floor | Rear wing | CdA |
+|---|---|---|---|---|---|
+| v85 (old anchor) | 15 / 51, before deflector, padding, cockpit | 1.104 | 1.117 | 0.286 | 0.877 |
+| v117 settled | current car, 16 / 51 | 1.301 | 1.387 | 0.263 | 0.899 |
+
+Both anchors now describe the same car. Drag on the straights is 0.022 higher than the benchmark had assumed, so the gap reads 10.22 % (10.12 % with the stale straight-line anchor). Flattening the wings takes only 12 % off the drag (1.025 to 0.899): the wings carry 0.08 of the drag, the wheels 0.44 and the body 0.30.
+
+Tyre lift, closed: the isolated wheel check already on file (wheel_45_r45) gives a lift coefficient of 0.415 against 0.44 in the tunnel reference, so the wheel lift in the car runs is in line with measurement.
