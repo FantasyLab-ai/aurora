@@ -1897,3 +1897,15 @@ Next, v124: the opposite of v118. v118 narrowed the block behind the head and lo
 The rear wing gains 0.015 (its best first-pass reading so far) and the body's lift grows by about the same, so the total does not move; drag +0.008. Not settled, not adopted; option `body.deck` kept.
 
 Seven single-part changes since v115 have given nothing (v118 to v124). Stepping back: the floor carries 0.48 of its 1.42 in two strips near the front throat and about 0.06 per strip over its rear half, so the floor's centre of pressure is far forward and it is the rear of the car that is short of load. The attitude (16 / 51) was last swept at the rear on the v88 / v89 car (50 against 51: flat), before the deflector, padding and cockpit changes. v125 runs the current car at 16 / 45 to see whether less rake moves floor load rearwards.
+
+## v125: current car at 16 / 45 (rear 6 mm lower). Gain; next step and confirmation queued
+
+| Run | Total ClA | Floor | Rear wing | Front wheels | CdA | Front |
+|---|---|---|---|---|---|---|
+| v115 (16 / 51), settled | 1.737 | 1.423 | 0.625 | -0.196 | 1.025 | 51 % |
+| v125 first pass | 1.899 | 1.443 | 0.746 | -0.171 | 1.079 | |
+| v125 (16 / 45), settled | 1.766 | 1.420 | 0.649 | -0.177 | 1.026 | 51 % |
+
++0.029 at the same drag: rear wing +0.024, front wheels +0.019 less lift. The floor total is unchanged but it moves rearwards as hoped: the first four strips lose 0.074 and strips 5 to 16 gain 0.071 (the last six go from 0.235 to 0.317). The balance does not change because the rear wing's gain is matched by the front wheels'.
+
+The gain is above the 0.01 repeat but below the 0.07 single-run caution, so it is not adopted yet. v126 runs 16 / 40 to see whether the trend continues; the better of the two is then confirmed 1 mm away before the anchor moves.
