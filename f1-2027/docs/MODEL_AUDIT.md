@@ -1761,3 +1761,17 @@ Still open after that: the cockpit ahead of the helmet (driver's shoulders and a
 | v112 settled | 1.655 | 1.374 | 0.565 | 0.093 | 1.051 | 54 % | 10.81 |
 
 The 4 % found on the wing alone does not survive on the car: same rear wing load, 8 % more rear wing drag. Not adopted; the option stays. Useful by-product: every other component repeats v107 within 0.01, so on an unchanged car the 650-1250 average is repeatable to about 0.01 and the 0.07 wander seen on v111 belongs to that geometry.
+
+## v113: the mandatory side head padding. Drawn and kept
+
+Rule C12.6.1 requires padding at least 95 mm thick each side of the helmet. We had never drawn it: the helmet sat in a bare 470 mm wide tub.
+
+| Run | Total | Floor | Rear wing | Body | CdA | Front | Gap |
+|---|---|---|---|---|---|---|---|
+| v107 (no padding) | 1.662 | 1.384 | 0.565 | -0.331 | 1.040 | 53 % | 10.65 |
+| v113 first pass | 1.780 | 1.423 | 0.668 | -0.367 | 1.073 | 50 % | 10.04 |
+| v113 settled | 1.680 | 1.429 | 0.545 | -0.354 | 1.014 | 54 % | 10.56 |
+
+Settled: drag down 0.026 (the tub no longer scoops air), floor up 0.045, rear wing down 0.020, body lift 0.023 worse. Net 0.09 points, which is at the edge of what one run can show. Energy reaching the rear wing is unchanged (0.71). It is a mandatory part, so it stays in the car; the anchor is not moved on one run. Fifth run in a row where the first pass read about 0.1 higher than the settled value.
+
+The trace-back on this field still puts the largest share of tired air at the cockpit, halo and airbox (17 of 60 lines, energy 0.49 at the wing) and the engine cover top (13 lines). Next: longer, fin-like airbox pod tail (v114).
