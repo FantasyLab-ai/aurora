@@ -1909,3 +1909,13 @@ Seven single-part changes since v115 have given nothing (v118 to v124). Stepping
 +0.029 at the same drag: rear wing +0.024, front wheels +0.019 less lift. The floor total is unchanged but it moves rearwards as hoped: the first four strips lose 0.074 and strips 5 to 16 gain 0.071 (the last six go from 0.235 to 0.317). The balance does not change because the rear wing's gain is matched by the front wheels'.
 
 The gain is above the 0.01 repeat but below the 0.07 single-run caution, so it is not adopted yet. v126 runs 16 / 40 to see whether the trend continues; the better of the two is then confirmed 1 mm away before the anchor moves.
+
+## v126: 16 / 40. Worse on the first pass; the rear optimum is near 45
+
+| First pass (650) | Total ClA | Floor | Rear wing | Body | CdA |
+|---|---|---|---|---|---|
+| v115 (16 / 51) | 1.847 | 1.444 | 0.718 | | 1.061 |
+| v125 (16 / 45) | 1.899 | 1.443 | 0.746 | -0.366 | 1.079 |
+| v126 (16 / 40) | 1.765 | 1.438 | 0.692 | -0.397 | 1.037 |
+
+Five millimetres further down loses 0.13: the rear wing drops below its 51 mm value and the body lifts more. Not settled. v127 runs 16 / 44 as the confirmation of v125.
