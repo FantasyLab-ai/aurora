@@ -269,6 +269,9 @@ def aero_parts(car, rv):
             cut = sl if cut is None else cut.fuse(sl)
         corner = corner.cut(cut)
         P["floor"] = (P["floor"][0].cut(cut).cut(cut.mirror("XZ")).clean(), C["carbon"])
+    dg = car["floor"].get("diffuser_gurney")       # [height mm, z of the roof's upper surface at the exit]: upright lip across the diffuser roof's trailing edge, upper side
+    if dg:
+        P["floor"] = (P["floor"][0].fuse(box((XR + 290, -365, dg[1] - 2), (XR + 295, 365, dg[1] + dg[0]))).clean(), C["carbon"])
     for nm, sh in (("floor_leading_edge_vane", led), ("floor_diffuser_fences", fences), ("floor_sidewall", sidewall), ("floor_corner", corner)):
         if nm in car["floor"].get("devices_off", ()) and not (nm == "floor_leading_edge_vane" and car["floor"].get("edge_vanes")):      # for CFD ablation studies
             continue

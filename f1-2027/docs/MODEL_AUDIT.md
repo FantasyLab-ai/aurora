@@ -1830,3 +1830,9 @@ Tyre lift, closed: the isolated wheel check already on file (wheel_45_r45) gives
 | v118 settled | 1.702 | 1.421 | 0.592 | 1.020 | 52 % | 0.86 / 0.78 |
 
 Narrowing the block behind the head from 260 to 190 mm loses 0.033 at the rear wing; the air reaching the wing is slower and more tired, not less. With v114 (fin tail, also a loss) this closes reshaping the airbox for now: the wide, short pod is the better of the shapes tried. Not adopted; option kept.
+
+## v119: fairing tails on the halo. Rejected on the first pass
+
+90 mm tails behind the halo's centre pillar and front arcs (C3.13.3 allows a fairing inside RV-HALO). First pass 1.752 total, rear wing 0.623, against 1.847 / 0.718 for the current car at the same stage (v115); the first-pass to settled offset has been 0.10 to 0.12 on the last six runs, so this is a loss of about 0.09 and was not settled. The tails as drawn also reach into the cockpit entry space above the opening, which C12.2.1 keeps clear, so the shape would not be legal anyway. Option kept, off.
+
+Next (v120): a 10 mm upright lip on the diffuser roof's trailing edge, with the roof's exit lowered 10 mm so the lip stays under the 250 mm limit. Aim: load at the back of the floor, which is where the car needs it for balance (the floor's load is concentrated in its front third: strips 3 and 4 of 16 carry 0.48 of 1.41).
