@@ -1775,3 +1775,13 @@ Rule C12.6.1 requires padding at least 95 mm thick each side of the helmet. We h
 Settled: drag down 0.026 (the tub no longer scoops air), floor up 0.045, rear wing down 0.020, body lift 0.023 worse. Net 0.09 points, which is at the edge of what one run can show. Energy reaching the rear wing is unchanged (0.71). It is a mandatory part, so it stays in the car; the anchor is not moved on one run. Fifth run in a row where the first pass read about 0.1 higher than the settled value.
 
 The trace-back on this field still puts the largest share of tired air at the cockpit, halo and airbox (17 of 60 lines, energy 0.49 at the wing) and the engine cover top (13 lines). Next: longer, fin-like airbox pod tail (v114).
+
+## v114: longer, fin-like airbox pod tail. Not adopted
+
+| Run | Total | Floor | Rear wing | Body | CdA | Gap | Rear wing onset: speed / energy / angle |
+|---|---|---|---|---|---|---|---|
+| v113 (padding) | 1.680 | 1.429 | 0.545 | -0.354 | 1.014 | 10.56 | 0.81 / 0.71 / -8.8 deg |
+| v114 first pass | 1.752 | 1.414 | 0.652 | -0.368 | 1.067 | 10.11 | 0.78 / 0.67 / -9.0 deg |
+| v114 settled | 1.656 | 1.417 | 0.529 | -0.348 | 1.011 | 10.64 | 0.85 / 0.78 / -10.3 deg |
+
+The fin did what it was drawn for: air reaching the rear wing is faster (0.85 from 0.81) and has more energy (0.78 from 0.71, the best we have recorded). The wing still made less (0.529 from 0.545), because the air also arrives pointing 1.5 degrees further downwards, which takes angle of attack off a wing that is already at the steepest shape the legal box allows. Lesson: energy at the wing is not the whole story; the downward angle of the air coming off the engine cover (8 to 10 degrees) costs the wing as much as the tired air does. Not adopted; option kept. Next cockpit step (v115): scuttle, steering wheel and arms in the opening; then look at the engine cover's downward slope ahead of the wing.
