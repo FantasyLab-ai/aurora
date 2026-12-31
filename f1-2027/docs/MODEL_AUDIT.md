@@ -1797,3 +1797,15 @@ Our cockpit cut ran 950 mm forward of the cockpit datum as an open pit above the
 | v115 settled | 1.737 | 1.423 | 0.625 | -0.361 | 1.025 | 51 % | 10.12 | 0.90 / 0.86 / -10.2 deg |
 
 Rear wing +0.080 settled, five times the run-to-run repeat, with the air reaching it at energy 0.86 (0.71 before). Front share back to 51 %. This confirms the trace-back diagnosis: the open cockpit was the main source of the tired air at the rear wing. The parts are in car.yaml. The anchor moves only after v116 (same car, front ride height 17 mm) repeats it.
+
+## v116: confirmation of the filled cockpit. Anchor moved, benchmark 10.12 %
+
+| Run | Ride height | Total | Floor | Rear wing | CdA | Front | Gap |
+|---|---|---|---|---|---|---|---|
+| v115 settled | 16 / 51 | 1.737 | 1.423 | 0.625 | 1.025 | 51 % | 10.12 |
+| v116 first pass | 17 / 51 | 1.841 | 1.457 | 0.710 | 1.068 | 47 % | 9.73 |
+| v116 settled | 17 / 51 | 1.735 | 1.417 | 0.638 | 1.025 | 50 % | 10.07 |
+
+Repeats within 0.002 on the total. `aero_anchor` is now v115_cockpit_fit; the benchmark reads 10.12 % (was 10.63 %). The Straight Mode anchor (v85) is still the older car without these parts and needs a re-run.
+
+Correction to the v114 note: the downward angle of the air ahead of the rear wing (-10 to -12 deg) rises with the wing's own load (a downforce wing pulls the air ahead of it downwards), so it is partly an effect of the wing working, not only a loss imposed by the engine cover.
