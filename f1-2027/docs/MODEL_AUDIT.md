@@ -1886,3 +1886,14 @@ No load change, drag +0.022. Not settled. With v120 to v122 this closes add-on p
 Correction to what was said about the rear wing's shape: the wing already fills RV-RW-PROFILES (135 mm tall at the centre, 95 at the tip; see "Rear wing: what the legal box allows"), so a deeper centre section is not available. Its deficit is the air it is fed.
 
 Next, v124: the opposite of v118. v118 narrowed the block behind the head and lost; the side view at y = 0.3 shows dead air above the deck from x 1.3 to 3.0, z 0.5 to 0.9, behind the cockpit side padding. v124 fills that space with body: the deck's front raised and widened into shoulders behind the padding (`body.deck: [[20, 250, 420, 760], [300, 215, 380, 720], [700, 150, 300, 600], [-500, 100, 230, 480], [-60, 55, 220, 380]]`; default is 165 wide and 640 high at the front), tapering to the unchanged tail.
+
+## v124: deck shoulders behind the cockpit. Neutral on the first pass, not adopted
+
+| First pass (650) | Total ClA | Floor | Rear wing | CdA | Rear wing onset: speed / energy |
+|---|---|---|---|---|---|
+| v115 (current car) | 1.847 | 1.444 | 0.718 | 1.061 | |
+| v124 (shoulders) | 1.844 | 1.440 | 0.733 | 1.069 | 0.88 / 0.79 |
+
+The rear wing gains 0.015 (its best first-pass reading so far) and the body's lift grows by about the same, so the total does not move; drag +0.008. Not settled, not adopted; option `body.deck` kept.
+
+Seven single-part changes since v115 have given nothing (v118 to v124). Stepping back: the floor carries 0.48 of its 1.42 in two strips near the front throat and about 0.06 per strip over its rear half, so the floor's centre of pressure is far forward and it is the rear of the car that is short of load. The attitude (16 / 51) was last swept at the rear on the v88 / v89 car (50 against 51: flat), before the deflector, padding and cockpit changes. v125 runs the current car at 16 / 45 to see whether less rake moves floor load rearwards.
