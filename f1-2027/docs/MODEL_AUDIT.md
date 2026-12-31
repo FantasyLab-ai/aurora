@@ -1862,3 +1862,14 @@ Next, v121: the opening in the diffuser side wall ("mousehole") that three of th
 No change in load, drag +0.009. Not settled. On the real cars the opening works with louvres in the floor corner and the Rear Drum Deflector beside it; alone it does nothing here.
 
 Next, v122: a stand-in Rear Drum Deflector (C3.14.5, optional; legal volume RV-RWH-FDEF is an FIA CAD file and not public). Plate just inboard of the rear tyre, below the axle, x -300..200 and z -300..-40 from the wheel centre: `wheels.rear_rear_deflector: [-300, 200, -300, -40, 25, 8]`. The same kind of plate at the front was the largest single gain of the last twenty runs.
+
+## v122: stand-in Rear Drum Deflector below the axle. Rejected on the first pass
+
+| First pass (650) | Total ClA | Floor | Rear wing | Rear wheels | CdA |
+|---|---|---|---|---|---|
+| v115 (current car) | 1.847 | 1.444 | 0.718 | -0.271 | 1.061 |
+| v122 (plate x -300..200, z -300..-40) | 1.596 | 1.259 | 0.695 | -0.320 | 1.058 |
+
+A clear loss: floor -0.185, and the loss starts at mid-floor (strip 8 onwards), so the plate is choking the channel between the diffuser wall and the tyre rather than shielding it. Same pattern as the front plate that reached the ground (v106). Not settled.
+
+Next, v123: the same plate above the axle only (z 40..330), the arrangement that worked at the front (v107).
