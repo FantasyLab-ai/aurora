@@ -363,6 +363,8 @@ def chassis_parts(car, rv):
         P["roll_hoop_and_airbox"] = (loft([(XC + 5, 55, 770, 900), (XC + 70, 115, 690, 950), (XC + 300, 120, 640, 945)], p=2.5), C["carbon"])
     if car.get("body", {}).get("airbox_nose"):     # long pointed fairing from above the headrest: the blunt face separated the flow over the whole cover
         P["roll_hoop_and_airbox"] = (loft([(XC - 150, 18, 800, 832), (XC - 60, 65, 772, 895), (XC + 90, 108, 700, 945), (XC + 300, 120, 640, 948)], p=2.2), C["carbon"])
+    if car.get("body", {}).get("roll_hoop"):       # stations [x from XC, half-width, z bottom, z top] replacing the 260 mm wide slab-sided block
+        P["roll_hoop_and_airbox"] = (loft([(XC + x, hw, zb, zt) for x, hw, zb, zt in car["body"]["roll_hoop"]], p=2.5), C["carbon"])
     P["headrest"] = (loft([(XC - 120, 150, 560, 765), (XC + 10, 140, 600, 768)], p=2.5), C["carbon"])
     if car.get("body", {}).get("cockpit_fit"):     # what actually sits in the cockpit opening on a real car. Our cut ran 950 mm forward of XC as an open pit above the driver's legs.
         # chassis top closed ahead of the opening (front edge taken 850 mm ahead of XC, the length of the pre-2026 entry template; RV-COCKPIT-ENTRY itself is an FIA CAD file we do not have)
