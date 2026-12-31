@@ -357,6 +357,16 @@ def chassis_parts(car, rv):
         pts = [(x, sgn * y, z) for x, y, z in hoop]
         for a, b in zip(pts, pts[1:]):
             halo = halo.fuse(cyl(a, b, r)).fuse(cq.Solid.makeSphere(r, V(*b)))
+    hf = car.get("body", {}).get("halo_fairing")   # C3.13.3: a fairing may be attached to the secondary roll structure (inside RV-HALO, an FIA CAD volume we do not have).
+    if hf:                                         # Value = tail length in mm behind the centre pillar and the two front arcs, the parts of the tube that cross the flow
+        def tail(a, b):
+            a, b = np.array(a, float), np.array(b, float)
+            n = np.cross(b - a, [1.0, 0, 0]); n = n / np.linalg.norm(n) * (r - 2)
+            tri = lambda c: cq.Wire.makePolygon([V(*(c + n)), V(*(c - n)), V(*(c + [hf + r, 0, 0])), V(*(c + n))])
+            return cq.Solid.makeLoft([tri(a), tri(b)], True)
+        halo = halo.fuse(tail((XC - 990, 0, 520), hoop[0]))
+        for sgn in (1, -1):
+            halo = halo.fuse(tail(hoop[0], (hoop[1][0], sgn * hoop[1][1], hoop[1][2])))
     P["halo"] = (halo, C["ti"])
     P["roll_hoop_and_airbox"] = (loft([(XC + 5, 130, 660, 955), (XC + 300, 120, 640, 935)], p=2.5), C["carbon"])
     if car.get("body", {}).get("tall_cover"):
