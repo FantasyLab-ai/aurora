@@ -1849,3 +1849,16 @@ The diffuser roof is already at the 250 mm limit at its exit, so a lip can only 
 The lip does not pay for the 10 mm of diffuser exit height it costs: floor -0.025, drag +0.011, rear wing unchanged. The last two floor strips rise only from 0.024 to 0.030. Not settled, not adopted. The option `floor.diffuser_gurney` stays in the code.
 
 Next, v121: the opening in the diffuser side wall ("mousehole") that three of the four top 2026 cars carry. The option `floor.sidewall_hole` exists but has no recorded run on this car.
+
+## v121: opening in the diffuser side wall. Neutral on the first pass, not adopted
+
+`floor.sidewall_hole: [-200, 0, 40, 120]` (x from the rear axle, z).
+
+| First pass (650) | Total ClA | Floor | Rear wing | CdA |
+|---|---|---|---|---|
+| v115 (current car) | 1.847 | 1.444 | 0.718 | 1.061 |
+| v121 (side wall opening) | 1.849 | 1.439 | 0.726 | 1.070 |
+
+No change in load, drag +0.009. Not settled. On the real cars the opening works with louvres in the floor corner and the Rear Drum Deflector beside it; alone it does nothing here.
+
+Next, v122: a stand-in Rear Drum Deflector (C3.14.5, optional; legal volume RV-RWH-FDEF is an FIA CAD file and not public). Plate just inboard of the rear tyre, below the axle, x -300..200 and z -300..-40 from the wheel centre: `wheels.rear_rear_deflector: [-300, 200, -300, -40, 25, 8]`. The same kind of plate at the front was the largest single gain of the last twenty runs.
