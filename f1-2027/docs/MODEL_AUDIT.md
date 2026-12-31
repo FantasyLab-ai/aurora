@@ -1873,3 +1873,16 @@ Next, v122: a stand-in Rear Drum Deflector (C3.14.5, optional; legal volume RV-R
 A clear loss: floor -0.185, and the loss starts at mid-floor (strip 8 onwards), so the plate is choking the channel between the diffuser wall and the tyre rather than shielding it. Same pattern as the front plate that reached the ground (v106). Not settled.
 
 Next, v123: the same plate above the axle only (z 40..330), the arrangement that worked at the front (v107).
+
+## v123: stand-in Rear Drum Deflector above the axle only. Neutral on the first pass, not adopted
+
+| First pass (650) | Total ClA | Floor | Rear wing | Rear wheels | CdA |
+|---|---|---|---|---|---|
+| v115 (current car) | 1.847 | 1.444 | 0.718 | -0.271 | 1.061 |
+| v123 (plate x -300..200, z 40..330) | 1.853 | 1.445 | 0.710 | -0.257 | 1.083 |
+
+No load change, drag +0.022. Not settled. With v120 to v122 this closes add-on parts at the rear for now.
+
+Correction to what was said about the rear wing's shape: the wing already fills RV-RW-PROFILES (135 mm tall at the centre, 95 at the tip; see "Rear wing: what the legal box allows"), so a deeper centre section is not available. Its deficit is the air it is fed.
+
+Next, v124: the opposite of v118. v118 narrowed the block behind the head and lost; the side view at y = 0.3 shows dead air above the deck from x 1.3 to 3.0, z 0.5 to 0.9, behind the cockpit side padding. v124 fills that space with body: the deck's front raised and widened into shoulders behind the padding (`body.deck: [[20, 250, 420, 760], [300, 215, 380, 720], [700, 150, 300, 600], [-500, 100, 230, 480], [-60, 55, 220, 380]]`; default is 165 wide and 640 high at the front), tapering to the unchanged tail.
