@@ -1969,3 +1969,14 @@ Both differences (+0.007 downforce, +0.006 drag) are inside the repeat of a sett
 gain: heads, cam covers, exhaust manifolds and plenum are now inside the bodywork (was 390 cm3 outside per side), guarded by
 test_engine_inside_bodywork. Benchmark 9.91 % (the drag reading moves it from 9.84 %). 25 tests pass.
 Open: 8 cm3 of the sump's rear corner below the floor's top surface; Straight Mode reference (v128) predates shoulders and cover, v132 reruns it.
+
+## v132: Straight Mode on the current car (settled)
+
+| | Total | Floor | Rear wing | Drag |
+|---|---|---|---|---|
+| v128 (no shoulders, old cover) | 1.283 | 1.363 | 0.258 | 0.887 |
+| v132 (v131 car, wings flattened) | 1.297 | 1.370 | 0.263 | 0.898 |
+
++0.014 downforce and +0.011 drag, both near the repeat. Adopted as the Straight Mode anchor so both modes are the same car.
+Benchmark 9.94 % (9.91 % with the old straight anchor). 25 tests pass. The sump's rear corner is relieved over the rising floor:
+packaging check 0.1 cm3 outside across the power unit. Next: v133, diffuser side-wall opening at 16 / 45.
