@@ -1990,3 +1990,18 @@ packaging check 0.1 cm3 outside across the power unit. Next: v133, diffuser side
 
 +0.007 and -0.004: inside the repeat on every component. Closed as no effect at this size and position; not adopted.
 Next: v134, plate above the rear axle inboard of the wheel (v123 reopened).
+
+## v134: plate above the rear axle at 16 / 45 (settled): not adopted
+
+| Settled | Total | Floor | Rear wing | Rear wheels | Drag |
+|---|---|---|---|---|---|
+| v131 | 1.815 | 1.437 | 0.669 | -0.277 | 1.036 |
+| v134 | 1.824 | 1.441 | 0.660 | -0.265 | 1.056 |
+
+Rear-wheel lift falls by 0.012 as intended, the rear wing gives 0.009 back, and drag rises 0.020 (worth +0.14 % of lap time against
+-0.03 % from the downforce). Closed. v133 and v134 together: the two ideas reopened after first-pass rejections both settle as nothing.
+
+Scale reminder from the benchmark table: the 2026 pole car is 5.35 ClA in the lap model, ours 1.82. Add-ons worth 0.01 do not
+matter. The car is rear-limited (front wing trimmed to 0.54 of a possible 1.45), and the wheels lift 0.45 where the PERRINN figure is 0.02.
+Next: the open check from the wheel-lift map, four wall layers on the isolated front wheels (wheel_45_r45_L4 against wheel_45_r45),
+new switch cfd.LAYERS.

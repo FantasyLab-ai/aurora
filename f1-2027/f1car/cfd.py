@@ -24,6 +24,8 @@ REGIONS = {"frontWing": ("front_wing",), "rearWing": ("rear_wing",), "floor": ("
 SKIP = ("fuel_cell", "radiator", "brake", "axle", "upright")   # inside bodywork or inside the wheel
 LEVELS = {"frontWing": (6, 7), "rearWing": (6, 7), "floor": (5, 5), "frontWheel": (4, 5), "rearWheel": (4, 5), "rearLip": (5, 6), "body": (4, 5)}
 
+LAYERS = {}                       # wall layers per region, e.g. {"frontWheel": 4}; empty = none (all car runs so far). Used by tools/wheel_check.py
+
 COOL = ("coolIn", "coolOut")      # cooling air: taken in through a window on the sidepod front face, blown out through the pod's rear deck
 
 
@@ -190,9 +192,10 @@ boundary (
     surf = "\n".join(f"        {r} {{ level ({a} {b}); patchInfo {{ type wall; }} }}" for r, (a, b) in lv["surf"].items() if r in used)
     if cool:
         surf += "".join(f"\n        {r} {{ level ({lv['surf']['body'][1]} {lv['surf']['body'][1]}); patchInfo {{ type patch; }} }}" for r in COOL)
+    lay = " ".join(f"car_{r} {{ nSurfaceLayers {n}; }}" for r, n in LAYERS.items() if r in used)
     skew = car.get("cfd", {}).get("max_boundary_skew", 20)      # snappyHexMesh undoes a snap that leaves a boundary face more skewed than this; 20 lets through the 20-70 highly skew faces every mesh has had
     w("system/snappyHexMeshDict", "dictionary", "snappyHexMeshDict", f"""
-castellatedMesh true; snap true; addLayers false;
+castellatedMesh true; snap true; addLayers {'true' if lay else 'false'};
 geometry
 {{
   car.stl {{ type triSurfaceMesh; name car; regions {{
@@ -224,7 +227,7 @@ castellatedMeshControls
   locationInMesh {loc};
 }}
 snapControls {{ nSmoothPatch 3; tolerance 2.0; nSolveIter 30; nRelaxIter 5; nFeatureSnapIter 10; implicitFeatureSnap true; explicitFeatureSnap false; multiRegionFeatureSnap false; }}
-addLayersControls {{ relativeSizes true; layers {{}} expansionRatio 1.0; finalLayerThickness 0.3; minThickness 0.1; nGrow 0; featureAngle 60; slipFeatureAngle 30; nRelaxIter 3; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3; minMedialAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50; }}
+addLayersControls {{ relativeSizes true; layers {{ {lay} }} expansionRatio {1.25 if lay else 1.0}; finalLayerThickness 0.3; minThickness 0.1; nGrow 0; featureAngle 60; slipFeatureAngle 30; nRelaxIter 3; nSmoothSurfaceNormals 1; nSmoothNormals 3; nSmoothThickness 10; maxFaceThicknessRatio 0.5; maxThicknessToMedialRatio 0.3; minMedialAxisAngle 90; nBufferCellsNoExtrude 0; nLayerIter 50; }}
 meshQualityControls {{ maxNonOrtho 65; maxBoundarySkewness {skew}; maxInternalSkewness 4; maxConcave 80; minVol 1e-13; minTetQuality 1e-15; minArea -1; minTwist 0.02; minDeterminant 0.001; minFaceWeight 0.05; minVolRatio 0.01; minTriangleTwist -1; nSmoothScale 4; errorReduction 0.75; relaxed {{ maxNonOrtho 75; }} }}
 mergeTolerance 1e-6;
 """)

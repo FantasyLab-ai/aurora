@@ -3,14 +3,16 @@
 Published wind-tunnel reference for an isolated rotating wheel on a moving ground (Fackrell): lift coefficient about
 0.44 and drag coefficient about 0.58 on the wheel's frontal area.
 
-    PYTHONPATH=. python tools/wheel_check.py LEVEL_MIN LEVEL_MAX [SHOULDER_RADIUS_MM]     (the car runs use 4 5)
+    PYTHONPATH=. python tools/wheel_check.py LEVEL_MIN LEVEL_MAX [SHOULDER_RADIUS_MM] [WALL_LAYERS]     (the car runs use 4 5, radius 45, no layers)
 """
 import json, shutil, subprocess, sys
 from f1car import cfd, ROOT, load_car, load_regs
 
 
-def main(lo, hi, shoulder=0):
-    name = f"wheel_{lo}{hi}" + (f"_r{shoulder}" if float(shoulder) else "")
+def main(lo, hi, shoulder=0, layers=0):
+    name = f"wheel_{lo}{hi}" + (f"_r{shoulder}" if float(shoulder) else "") + (f"_L{layers}" if int(layers) else "")
+    if int(layers):
+        cfd.LAYERS["frontWheel"] = int(layers)
     cfd.LEVELS["frontWheel"] = (int(lo), int(hi))
     car = load_car()
     car["wheels"]["tyre_shoulder"] = float(shoulder)         # mm, rounded tyre shoulders
