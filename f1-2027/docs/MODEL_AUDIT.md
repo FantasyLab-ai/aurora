@@ -1919,3 +1919,15 @@ The gain is above the 0.01 repeat but below the 0.07 single-run caution, so it i
 | v126 (16 / 40) | 1.765 | 1.438 | 0.692 | -0.397 | 1.037 |
 
 Five millimetres further down loses 0.13: the rear wing drops below its 51 mm value and the body lifts more. Not settled. v127 runs 16 / 44 as the confirmation of v125.
+
+## v127: confirmation at 16 / 44. Rear height 45 adopted, benchmark 10.12 %
+
+| Settled | Total ClA | Floor | Rear wing | Front wheels | CdA | Front |
+|---|---|---|---|---|---|---|
+| v115 (16 / 51) | 1.737 | 1.423 | 0.625 | -0.196 | 1.025 | 51 % |
+| v125 (16 / 45) | 1.766 | 1.420 | 0.649 | -0.177 | 1.026 | 51 % |
+| v127 (16 / 44) | 1.762 | 1.434 | 0.623 | -0.178 | 1.022 | 52 % |
+
+Two runs 1 mm apart agree on the total (+0.025 and +0.029) at unchanged drag, so the anchor moves to v125. The split differs between them: v125 has it at the rear wing, v127 at the floor; the front-wheel gain (0.018) is in both. v127's first pass (1.848) sat well below v125's (1.899), so the first-pass ordering rule failed here by 0.05: first-pass differences below about 0.05 should not be used to reject. v120, v121, v123 and v124 were rejected on first-pass differences smaller than that and remain open, not closed.
+
+The Straight Mode anchor (v117) is still at 16 / 51.

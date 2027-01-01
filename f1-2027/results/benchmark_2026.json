@@ -8,9 +8,9 @@
  },
  "concept_aero": {
   "corner": {
-   "ClA": 1.7367855262697203,
-   "CdA": 1.1209690235375314,
-   "balance_front": 0.5093304263202441
+   "ClA": 1.7664455516231812,
+   "CdA": 1.1222586078752794,
+   "balance_front": 0.5099857670696852
   },
   "straight": {
    "ClA": 1.3011800622643284,
@@ -25,10 +25,10 @@
    "sim_2026": 91.59,
    "err_pct": -0.515,
    "bench_2027": 90.46,
-   "aurora_2027": 99.815,
-   "gap_pct": 10.342,
+   "aurora_2027": 99.737,
+   "gap_pct": 10.255,
    "vmax_bench": 315.096,
-   "vmax_aurora": 311.316
+   "vmax_aurora": 311.335
   },
   {
    "track": "Suzuka",
@@ -36,10 +36,10 @@
    "sim_2026": 87.998,
    "err_pct": -0.878,
    "bench_2027": 86.726,
-   "aurora_2027": 96.881,
-   "gap_pct": 11.709,
+   "aurora_2027": 96.78,
+   "gap_pct": 11.592,
    "vmax_bench": 309.519,
-   "vmax_aurora": 307.378
+   "vmax_aurora": 307.419
   },
   {
    "track": "Spielberg",
@@ -47,10 +47,10 @@
    "sim_2026": 65.988,
    "err_pct": -0.189,
    "bench_2027": 65.127,
-   "aurora_2027": 70.17,
-   "gap_pct": 7.743,
+   "aurora_2027": 70.116,
+   "gap_pct": 7.661,
    "vmax_bench": 307.469,
-   "vmax_aurora": 308.1
+   "vmax_aurora": 308.112
   },
   {
    "track": "Silverstone",
@@ -58,10 +58,10 @@
    "sim_2026": 89.152,
    "err_pct": 1.181,
    "bench_2027": 87.946,
-   "aurora_2027": 98.223,
-   "gap_pct": 11.686,
+   "aurora_2027": 98.146,
+   "gap_pct": 11.599,
    "vmax_bench": 308.883,
-   "vmax_aurora": 305.984
+   "vmax_aurora": 305.801
   },
   {
    "track": "Budapest",
@@ -69,10 +69,10 @@
    "sim_2026": 77.008,
    "err_pct": -0.258,
    "bench_2027": 76.231,
-   "aurora_2027": 84.724,
-   "gap_pct": 11.141,
+   "aurora_2027": 84.641,
+   "gap_pct": 11.032,
    "vmax_bench": 304.928,
-   "vmax_aurora": 305.985
+   "vmax_aurora": 306.008
   },
   {
    "track": "Spa",
@@ -80,10 +80,10 @@
    "sim_2026": 104.274,
    "err_pct": -0.083,
    "bench_2027": 102.773,
-   "aurora_2027": 113.148,
-   "gap_pct": 10.095,
+   "aurora_2027": 113.029,
+   "gap_pct": 9.98,
    "vmax_bench": 315.18,
-   "vmax_aurora": 309.51
+   "vmax_aurora": 309.522
   },
   {
    "track": "Monza",
@@ -91,10 +91,10 @@
    "sim_2026": 82.1,
    "err_pct": 0.384,
    "bench_2027": 80.924,
-   "aurora_2027": 86.491,
-   "gap_pct": 6.879,
+   "aurora_2027": 86.435,
+   "gap_pct": 6.81,
    "vmax_bench": 315.584,
-   "vmax_aurora": 312.661
+   "vmax_aurora": 312.671
   },
   {
    "track": "MexicoCity",
@@ -102,10 +102,10 @@
    "sim_2026": 76.993,
    "err_pct": 0.626,
    "bench_2027": 75.972,
-   "aurora_2027": 81.145,
-   "gap_pct": 6.809,
+   "aurora_2027": 81.079,
+   "gap_pct": 6.722,
    "vmax_bench": 315.478,
-   "vmax_aurora": 316.632
+   "vmax_aurora": 316.823
   },
   {
    "track": "Austin",
@@ -113,10 +113,10 @@
    "sim_2026": 94.823,
    "err_pct": 0.838,
    "bench_2027": 93.808,
-   "aurora_2027": 104.01,
-   "gap_pct": 10.875,
+   "aurora_2027": 103.949,
+   "gap_pct": 10.81,
    "vmax_bench": 311.254,
-   "vmax_aurora": 308.633
+   "vmax_aurora": 308.525
   },
   {
    "track": "Montreal",
@@ -124,20 +124,20 @@
    "sim_2026": 71.776,
    "err_pct": -1.106,
    "bench_2027": 70.917,
-   "aurora_2027": 75.927,
-   "gap_pct": 7.064,
+   "aurora_2027": 75.892,
+   "gap_pct": 7.015,
    "vmax_bench": 313.276,
-   "vmax_aurora": 311.606
+   "vmax_aurora": 311.483
   }
  ],
  "sensitivities_s": {
-  "+10 kg": 0.1669,
-  "+0.10 ClA (corner)": -0.2996,
-  "+0.05 CdA (both modes)": 0.314,
-  "+10 kW ICE": -0.2136,
-  "+1 % grip": -0.3381
+  "+10 kg": 0.1679,
+  "+0.10 ClA (corner)": -0.2965,
+  "+0.05 CdA (both modes)": 0.3097,
+  "+10 kW ICE": -0.217,
+  "+1 % grip": -0.334
  },
- "mean_lap_s": 91.05341364860003,
+ "mean_lap_s": 90.98043810741125,
  "excluded": {
   "Melbourne": "map predates the 2022 reprofiling (chicane removed, corners opened)",
   "Catalunya": "map includes the final chicane that is no longer raced",
@@ -152,56 +152,56 @@
   {
    "constructorId": "ferrari",
    "median_gap_pct": 0.312,
-   "equiv_ClA_deficit": 0.095
+   "equiv_ClA_deficit": 0.096
   },
   {
    "constructorId": "mclaren",
    "median_gap_pct": 0.41,
-   "equiv_ClA_deficit": 0.125
+   "equiv_ClA_deficit": 0.126
   },
   {
    "constructorId": "red-bull",
    "median_gap_pct": 0.5,
-   "equiv_ClA_deficit": 0.152
+   "equiv_ClA_deficit": 0.154
   },
   {
    "constructorId": "racing-bulls",
    "median_gap_pct": 1.123,
-   "equiv_ClA_deficit": 0.341
+   "equiv_ClA_deficit": 0.345
   },
   {
    "constructorId": "alpine",
    "median_gap_pct": 1.327,
-   "equiv_ClA_deficit": 0.403
+   "equiv_ClA_deficit": 0.407
   },
   {
    "constructorId": "audi",
    "median_gap_pct": 1.383,
-   "equiv_ClA_deficit": 0.42
+   "equiv_ClA_deficit": 0.424
   },
   {
    "constructorId": "haas",
    "median_gap_pct": 2.128,
-   "equiv_ClA_deficit": 0.647
+   "equiv_ClA_deficit": 0.653
   },
   {
    "constructorId": "williams",
    "median_gap_pct": 2.535,
-   "equiv_ClA_deficit": 0.77
+   "equiv_ClA_deficit": 0.778
   },
   {
    "constructorId": "cadillac",
    "median_gap_pct": 3.638,
-   "equiv_ClA_deficit": 1.106
+   "equiv_ClA_deficit": 1.116
   },
   {
    "constructorId": "aston-martin",
    "median_gap_pct": 3.86,
-   "equiv_ClA_deficit": 1.173
+   "equiv_ClA_deficit": 1.185
   },
   {
    "constructorId": "AURORA-27 (concept)",
-   "median_gap_pct": 10.218,
+   "median_gap_pct": 10.117,
    "equiv_ClA_deficit": 3.105
   }
  ]
