@@ -574,9 +574,21 @@ def powertrain_parts(car, regs, with_block=True):
         P["crankcase"] = (case.cut(cyl((x0 - 20, 0, zc), (xl + 20, 0, zc), 58)).clean(), C["alu"])
     P["intake_plenum"] = (cq.Solid.makeLoft([superellipse_x(x, 62, zc + 215, zc + 300) for x in (x0, xl)], True), C["carbon"])
     zt = zc + 255
-    P["turbo_compressor"] = (cyl((xl + 95, 0, zt), (xl + 150, 0, zt), 80), C["alu"])        # 105 mm exducer inside (C5.3.5)
-    P["turbo_shaft"] = (cyl((xl + 150, 0, zt), (xl + 200, 0, zt), 16), C["steel"])
-    P["turbo_turbine"] = (cyl((xl + 200, 0, zt), (xl + 270, 0, zt), 72), C["hot"])
+    # turbocharger: compressor (inlet snout, wheel housing, scroll and outlet stub), bearing housing with oil flanges, turbine (scroll,
+    # wheel housing, twin inlets from the two manifolds).  Envelopes as before: compressor 160 dia (105 mm exducer inside, C5.3.5), turbine 144 dia.
+    X = V(1, 0, 0)
+    comp = cyl((xl + 100, 0, zt), (xl + 150, 0, zt), 56).fuse(cq.Solid.makeTorus(60, 19, V(xl + 128, 0, zt), X))
+    comp = comp.fuse(cyl((xl + 62, 0, zt), (xl + 102, 0, zt), 44)).cut(cyl((xl + 60, 0, zt), (xl + 110, 0, zt), 39))          # inlet snout, open
+    comp = comp.fuse(cyl((xl + 128, 0, zt + 60), (xl + 128, 70, zt + 60), 16))   # outlet stub to the charge cooler
+    P["turbo_compressor"] = (comp.clean(), C["alu"])
+    shaft = cyl((xl + 150, 0, zt), (xl + 200, 0, zt), 22).fuse(cyl((xl + 150, 0, zt), (xl + 156, 0, zt), 40)).fuse(cyl((xl + 194, 0, zt), (xl + 200, 0, zt), 40))
+    shaft = shaft.fuse(box((xl + 166, -14, zt - 34), (xl + 184, 14, zt - 20))).fuse(box((xl + 166, -14, zt + 20), (xl + 184, 14, zt + 34)))    # oil feed and drain flanges
+    P["turbo_shaft"] = (shaft.clean(), C["steel"])
+    turb = cyl((xl + 200, 0, zt), (xl + 262, 0, zt), 50).fuse(cq.Solid.makeTorus(52, 20, V(xl + 226, 0, zt), X))
+    for sg in (1, -1):
+        turb = turb.fuse(cyl((xl + 226, sg * 40, zt - 40), (xl + 226, sg * 78, zt - 62), 17))                                   # one inlet per bank
+    turb = turb.fuse(cyl((xl + 258, 0, zt), (xl + 270, 0, zt), 52))                                                             # outlet flange to the tailpipe
+    P["turbo_turbine"] = (turb.clean(), C["hot"])
     # C3.9.2: exit between XR + 390 and XR + 400 and above Z = 350; bore 90-130 mm, constant over the last 370 mm; wall within 3 mm of the
     # bore; last 150 mm a straight cylinder on Y = 0 at 0-2.5 deg tail up.  Bore 92 mm, wall 2.5 mm, exit at XR + 395, 1.5 deg tail up.
     # (As first drawn: 88 mm bore, 4 mm wall, exit at XR + 380 - three small breaches found in the audit.)
@@ -584,7 +596,17 @@ def powertrain_parts(car, regs, with_block=True):
     tk = V(XR + 395 - 400, 0, 450 - 400 * math.tan(math.radians(1.5)))         # straight tail section, 400 mm long
     P["tailpipe"] = (cyl(V(xl + 270, 0, zt), tk, 48.5).fuse(cq.Solid.makeSphere(48.5, tk)).fuse(cyl(tk, te, 48.5))
                      .cut(cyl(V(xl + 260, 0, zt), tk, 46).fuse(cq.Solid.makeSphere(46, tk)).fuse(cyl(tk, te + V(5, 0, 0.13), 46))), C["hot"])
-    P["mgu_k"] = (cyl((XPU - 300, -170, 95), (XPU - 60, -170, 95), 68), C["copper"])
+    # MGU-K: finned stator housing with end bells, a three-phase terminal box and coolant ports.  Envelope as before (136 dia x 240).
+    mk = cyl((XPU - 288, -170, 95), (XPU - 72, -170, 95), 62)
+    for i in range(10):
+        mk = mk.fuse(cyl((XPU - 280 + i * 21.5, -170, 95), (XPU - 275 + i * 21.5, -170, 95), 67))                               # cooling fins
+    mk = mk.fuse(cyl((XPU - 300, -170, 95), (XPU - 286, -170, 95), 68)).fuse(cyl((XPU - 74, -170, 95), (XPU - 60, -170, 95), 68))   # end bells
+    mk = mk.fuse(box((XPU - 250, -200, 150), (XPU - 170, -140, 163)))                                                           # terminal box
+    for i in range(3):
+        mk = mk.fuse(cyl((XPU - 236 + i * 26, -170, 160), (XPU - 236 + i * 26, -170, 172), 8))                                   # phase studs
+    for x in (XPU - 130, XPU - 100):
+        mk = mk.fuse(cyl((x, -170, 150), (x, -170, 172), 7))                                                                    # coolant in / out
+    P["mgu_k"] = (mk.clean(), C["copper"])
     P["mgu_k_geartrain"] = (box((XPU - 60, -200, 40), (XPU + 40, 30, 150)), C["alu"])
     # energy store: a tray with rounded corners, a bolted lid with a raised panel over each of the 2 x 4 cell modules, a service
     # disconnect, two HV connectors on the rear face and two coolant ports on the front face.  Envelope as before (430 x 450 x 138).
