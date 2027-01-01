@@ -2020,3 +2020,14 @@ pair is what an exposed rotating wheel does. The near-zero wheel lift in the PER
 (or of how its wheel forces were counted), not something a mesh change will give us. What remains true: drag on the wheels is
 under-read by about 14 % without layers (0.226 against 0.262 CdA for the front pair), so the car's drag is probably a little optimistic.
 Not changed in the car runs: layers on the whole car would move every baseline, for a correction of about +0.07 CdA on four wheels.
+
+## v135: diffuser roof starting 200 mm later (settled): no effect
+
+| Settled | Total | Floor | Floor load on front axle | Rear wing | Drag | Front |
+|---|---|---|---|---|---|---|
+| v131 | 1.815 | 1.437 | 0.676 | 0.669 | 1.036 | 50.7 % |
+| v135 (rise from XR-1000) | 1.799 | 1.428 | 0.666 | 0.668 | 1.036 | 50.5 % |
+
+-0.016 total, inside the repeat, and the balance does not move: the intended rearward shift of floor load is 0.2 points. The first-pass
+balance of 47.6 % was a first-pass artefact. Not adopted. v136 runs the opposite (rise from XR-1400) to see whether the floor responds to
+this at all.
