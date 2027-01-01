@@ -1949,6 +1949,11 @@ not as a gain but so both modes are read at the same ride height. Benchmark 10.0
 | v125 (16 / 45, no shoulders) | 1.766 | 1.420 | 0.649 | -0.177 | 1.026 |
 | v129 (16 / 45, shoulders) | 1.808 | 1.425 | 0.678 | -0.177 | 1.030 |
 
-v129 first pass 1.907, settled 1.808: +0.042 against v125, mostly at the rear wing, drag +0.004. Below the 0.07 caution for a single
-settled pair, so not adopted on this run alone. v130 (same car at 16 / 44, to be compared with v127 at 1.762) first pass 1.870; settled
-value to follow.
+| v127 (16 / 44, no shoulders) | 1.762 | 1.434 | 0.623 | -0.178 | 1.022 |
+| v130 (16 / 44, shoulders) | 1.786 | 1.460 | 0.617 | -0.176 | 1.027 |
+
+Two pairs 1 mm apart agree in sign: +0.042 and +0.024 total, drag +0.004 and +0.005. Adopted (body.deck in car.yaml, anchor v129).
+Where the gain sits does not repeat: rear wing in the first pair (+0.029), floor in the second (+0.026). Benchmark 9.84 % (was 10.08 %),
+but that reads v129 alone, the more favourable of the two; on the pair average (+0.033) the gain is about 0.1 %, so roughly 9.95 % is the
+fairer figure. The Straight Mode anchor (v128) is still the car without shoulders. 24 tests pass.
+Next: v131, lower engine cover widened to cover the cam covers and exhaust (tools/packaging_check.py: 390 cm3 outside -> 0).
