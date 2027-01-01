@@ -1957,3 +1957,15 @@ Where the gain sits does not repeat: rear wing in the first pair (+0.029), floor
 but that reads v129 alone, the more favourable of the two; on the pair average (+0.033) the gain is about 0.1 %, so roughly 9.95 % is the
 fairer figure. The Straight Mode anchor (v128) is still the car without shoulders. 24 tests pass.
 Next: v131, lower engine cover widened to cover the cam covers and exhaust (tools/packaging_check.py: 390 cm3 outside -> 0).
+
+## v131: lower engine cover widened to cover the engine (settled)
+
+| Settled (16 / 45) | Total | Floor | Rear wing | Drag | Front |
+|---|---|---|---|---|---|
+| v129 | 1.808 | 1.425 | 0.678 | 1.030 | 50 % |
+| v131 (cover +35 mm per side over the rear of the engine) | 1.815 | 1.437 | 0.669 | 1.036 | 51 % |
+
+Both differences (+0.007 downforce, +0.006 drag) are inside the repeat of a settled run: neutral. Adopted as a packaging fix, not a
+gain: heads, cam covers, exhaust manifolds and plenum are now inside the bodywork (was 390 cm3 outside per side), guarded by
+test_engine_inside_bodywork. Benchmark 9.91 % (the drag reading moves it from 9.84 %). 25 tests pass.
+Open: 8 cm3 of the sump's rear corner below the floor's top surface; Straight Mode reference (v128) predates shoulders and cover, v132 reruns it.

@@ -89,3 +89,7 @@ The manifold still overlaps the gearbox case by 19 cm3 near the turbine inlets.
 The cam cover sticking out is not new: the engine cover was slimmed for airflow without a check against the engine. So the bodywork the airflow
 runs use is tighter than the engine it has to cover, by up to about 20 mm over the rear of each bank. Fixing it means a local bulge in the cover
 (an aero cost that needs a run) or a lower, narrower engine installation. Not yet done; no automatic test guards this yet.
+
+**Resolved with v131:** the exhaust merge point was tucked in and the lower engine cover widened (body.lower_cover). Heads, cam covers,
+manifolds and plenum are inside the bodywork; manifold and gearbox case no longer overlap. tools/packaging_check.py measures it and
+test_engine_inside_bodywork guards it. Still open: 8 cm3 of the sump's rear corner below the floor's top surface.

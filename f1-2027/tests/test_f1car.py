@@ -305,3 +305,12 @@ def test_bodywork_is_inside_legal_volumes():
     from f1car.cad.parts import bodywork_legality
     out = bodywork_legality()
     assert len(out) >= 12 and max(out.values()) < 0.5, {k: round(v, 2) for k, v in out.items() if v >= 0.5}
+
+
+def test_engine_inside_bodywork():
+    """The bodywork the airflow runs use must cover the engine: heads, cam covers, exhaust and plenum (right-hand side)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "tools")) if "ROOT" in globals() else sys.path.insert(0, "tools")
+    import packaging_check as pc
+    out = pc.outside(parts=("cylinder_head", "cam_cover", "exhaust_manifold", "intake_plenum", "turbo"))
+    assert out and all(v < 1.0 for v, _ in out.values()), out
