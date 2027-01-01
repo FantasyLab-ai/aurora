@@ -2005,3 +2005,18 @@ Scale reminder from the benchmark table: the 2026 pole car is 5.35 ClA in the la
 matter. The car is rear-limited (front wing trimmed to 0.54 of a possible 1.45), and the wheels lift 0.45 where the PERRINN figure is 0.02.
 Next: the open check from the wheel-lift map, four wall layers on the isolated front wheels (wheel_45_r45_L4 against wheel_45_r45),
 new switch cfd.LAYERS.
+
+## Wall layers on the isolated front wheels (wheel_45_r45_L4): the tyre lift is not a mesh artefact
+
+| Two front wheels alone, 50 m/s | Cells | Lift coefficient | Drag coefficient |
+|---|---|---|---|
+| No wall layers (as every car run) | 1.03 M | 0.415 | 0.480 |
+| Four wall layers on the tyres | 1.08 M | 0.439 | 0.557 |
+| Wind tunnel, isolated rotating wheel (Fackrell, values from memory) | | 0.44 | 0.58 |
+
+With layers both numbers move towards the tunnel figure; lift goes up slightly, not down. So the suspicion from the wheel-lift map
+(late separation without wall layers inflating the suction over the tread) is withdrawn for the isolated wheel: about 0.2 of lift per
+pair is what an exposed rotating wheel does. The near-zero wheel lift in the PERRINN table is then a property of that car in its flow
+(or of how its wheel forces were counted), not something a mesh change will give us. What remains true: drag on the wheels is
+under-read by about 14 % without layers (0.226 against 0.262 CdA for the front pair), so the car's drag is probably a little optimistic.
+Not changed in the car runs: layers on the whole car would move every baseline, for a correction of about +0.07 CdA on four wheels.
