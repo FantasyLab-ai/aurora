@@ -1931,3 +1931,13 @@ Five millimetres further down loses 0.13: the rear wing drops below its 51 mm va
 Two runs 1 mm apart agree on the total (+0.025 and +0.029) at unchanged drag, so the anchor moves to v125. The split differs between them: v125 has it at the rear wing, v127 at the floor; the front-wheel gain (0.018) is in both. v127's first pass (1.848) sat well below v125's (1.899), so the first-pass ordering rule failed here by 0.05: first-pass differences below about 0.05 should not be used to reject. v120, v121, v123 and v124 were rejected on first-pass differences smaller than that and remain open, not closed.
 
 The Straight Mode anchor (v117) is still at 16 / 51.
+
+## v128: Straight Mode at 16 / 45 (settled, 1250 iterations)
+
+| | Total | Floor | Rear wing | Front wheels | Drag |
+|---|---|---|---|---|---|
+| v117 (16 / 51) | 1.301 | 1.387 | 0.263 | -0.198 | 0.899 |
+| v128 (16 / 45) | 1.283 | 1.363 | 0.258 | -0.182 | 0.887 |
+
+Both differences (-0.018 downforce, -0.012 drag) are close to the repeat of single settled runs. Adopted as the Straight Mode anchor
+not as a gain but so both modes are read at the same ride height. Benchmark 10.08 % (was 10.12 %). 24 tests pass.
