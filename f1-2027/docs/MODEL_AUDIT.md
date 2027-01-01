@@ -2045,3 +2045,17 @@ Underfloor load per strip, front to rear (v131): 0.04, 0.04, 0.22, 0.25, 0.19, 0
 The suction peaks just behind the mouth and decays all the way back; with 16 mm front and 45 mm rear ride height the ground gap itself
 opens rearwards, so the whole floor already acts as one diffuser and the roof shape at the back adds little. 16 / 40 lost 0.13 on its first pass (v126).
 Next: v137, the rear half of the engine deck kept higher, aimed at the 9 to 10 degree downward angle of the air reaching the rear wing.
+
+## v137: engine-deck tail 40 to 60 mm higher (settled): small gain at the rear wing, inside the repeat band
+
+Aim: air reaches the rear wing pointing 9 to 10 degrees down; a shallower deck behind the shoulders should reduce that.
+
+| Settled, 16 / 45 | Total | Floor | Rear wing | CdA | Front |
+|---|---|---|---|---|---|
+| v131 (anchor) | 1.815 | 1.437 | 0.669 | 1.036 | 50.7 % |
+| v137 (deck tail high) | 1.833 | 1.442 | 0.692 | 1.036 | 49.4 % |
+
+The change is in the intended place (rear wing +0.023, nothing else moves, drag identical) but +0.018 total is inside the
+0.01 to 0.02 repeat band. Not adopted on this run alone. v138 takes a larger step in the same direction (tail a further
+40 to 50 mm up) to see whether the rear wing responds in proportion; if it does, the better of the two gets a 16 / 44
+confirmation.
