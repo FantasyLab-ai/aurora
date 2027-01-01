@@ -308,7 +308,8 @@ def aero_parts(car, rv):
         pod = loft([(XC + a, b, c, d) for a, b, c, d in ap] if ap else [(XC + 20, 125, 600, 955), (XC + 300, 118, 600, 948), (XC + 650, 70, 560, 860), (XC + 1000, 12, 520, 770)], p=2.2)
         cover = deck.fuse(pod).clean()
     P["engine_cover"] = (cover, C["body"])
-    lower = loft([(XC + 20, 290, 69, 430), (XC + 700, 230, 69, 330), (XR - 500, 170, 69, 260), (XR - 60, 110, 150, 300)], p=4.0)      # bottom sunk 7 mm into the 10 mm floor skin so that body and floor meet in one curve (C3.12.2 b)
+    lc = car.get("body", {}).get("lower_cover")    # optional stations [x from XC or, if negative, from XR; half-width; z bottom; z top]: room for cam covers and exhaust
+    lower = loft([((XC if a >= 0 else XR) + a, b, c, d) for a, b, c, d in lc] if lc else [(XC + 20, 290, 69, 430), (XC + 700, 230, 69, 330), (XR - 500, 170, 69, 260), (XR - 60, 110, 150, 300)], p=4.0)      # bottom sunk 7 mm into the 10 mm floor skin so that body and floor meet in one curve (C3.12.2 b)
     gf = car.get("body", {}).get("groove_fill")    # height [mm] of a sill that fills the groove between engine cover and sidepod at floor level,
     if gf:                                         # so that the upper bodywork meets the floor in one curve per side (C3.12.2 b)
         xs = [1790, 2100, 2500, 2900, 3200]
@@ -615,7 +616,7 @@ def powertrain_parts(car, regs, with_block=True):
         cover = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
             [V(x0 - 8, *(top + axis * a + side * b)[1:]) for a, b in ((79, 50), (79, -50), (100, -50), (112, -34), (112, 34), (100, 50))], close=True)), V(xl - x0 + 16, 0, 0))
         # merge point behind the head and outboard of its exhaust face, so no primary passes back through the head
-        mpt = np.array([xl + 62, 0, zc]) + axis * (deck + 40) + outward * (hw + 32); tin = np.array([xl + 226, sgn * 78, zc + 255 - 62])
+        mpt = np.array([xl + 62, 0, zc]) + axis * (deck + 40) + outward * (hw + 14); tin = np.array([xl + 226, sgn * 78, zc + 255 - 62])
         man = cyl(mpt, tin, 24).fuse(cq.Solid.makeSphere(24, V(*mpt)))
         for k in range(3):
             xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
