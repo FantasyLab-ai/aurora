@@ -436,14 +436,54 @@ def corner_parts(car, regs, axle):
     P["pushrod" if axle == "front" else "pullrod"] = (strut(hp["pushrod_outer"], hp["pushrod_inner"], 10, asp, nd), C["carbon"])
     up = cyl(hp["lower_outer"], hp["upper_outer"], 26).fuse(cyl(wc - np.array([0, 150, 0]), wc - np.array([0, 60, 0]), 62))
     up = up.fuse(cyl(hp["tie_rod_outer"], 0.5 * (hp["lower_outer"] + hp["upper_outer"]), 12))
-    P["upright"] = (up, C["alu"])
-    P["axle_and_hub"] = (cyl(wc - np.array([0, 150, 0]), wc + np.array([0, 110, 0]), 38), C["steel"])
+    # upright: bearing housing bored for the hub, a clevis boss at each ball joint, two caliper lugs
+    up = up.cut(cyl(wc - np.array([0, 151, 0]), wc - np.array([0, 59, 0]), 44))
+    for key in ("lower_outer", "upper_outer"):
+        up = up.fuse(cyl(hp[key] - np.array([24, 0, 0]), hp[key] + np.array([24, 0, 0]), 22))
+    for dz in (-40, 40):
+        up = up.fuse(cyl(wc + np.array([-100, -135, dz]), wc + np.array([-55, -135, dz]), 13))
+    P["upright"] = (up.clean(), C["alu"])
     dd = br[f"{axle}_disc_dia"]
     din = car["brakes_thermal"][f"disc_inner_dia_{axle}"]
     yd = y_in + 70
+    Y = np.array([0, 1, 0])
+    # hub: hollow stub axle with two bearing seats, the disc bell with its lightening holes, the wheel drive flange with six pegs, the nut thread
+    hub = cyl(wc - Y * 150, wc + Y * 110, 30).fuse(cyl(wc - Y * 148, wc - Y * 120, 38)).fuse(cyl(wc - Y * 90, wc - Y * 62, 38))
+    ybell = yd + br["disc_thickness"] / 2 - wc[1]
+    hub = hub.fuse(cyl(wc + Y * (ybell - 3), wc + Y * (ybell + 3), din / 2 + 6)).fuse(cyl(wc + Y * (ybell - 3), wc + Y * 62, 44))
+    hub = hub.fuse(cyl(wc + Y * 62, wc + Y * 72, 70))
+    for i in range(6):
+        a_ = i * math.pi / 3
+        o = np.array([math.cos(a_), 0, math.sin(a_)])
+        hub = hub.fuse(cyl(wc + Y * 72 + o * 55, wc + Y * 84 + o * 55, 6))
+        hub = hub.cut(cyl(wc + Y * (ybell - 4) + o * (din / 4 + 25), wc + Y * (ybell + 4) + o * (din / 4 + 25), 13))
+    P["axle_and_hub"] = (hub.cut(cyl(wc - Y * 151, wc + Y * 111, 20)).clean(), C["steel"])
+    # disc: two rows of radial vent holes through the rim (a real disc has over a thousand smaller ones) and drive scallops on the bore
     disc = cyl((wc[0], yd, wc[2]), (wc[0], yd + br["disc_thickness"], wc[2]), dd / 2).cut(cyl((wc[0], yd - 1, wc[2]), (wc[0], yd + 40, wc[2]), din / 2))
+    cuts = []
+    for i in range(36):
+        a_ = (i + 0.5) * 2 * math.pi / 36
+        o = np.array([math.cos(a_), 0, math.sin(a_)])
+        for fy in (0.3, 0.7):
+            c0 = np.array([wc[0], yd + fy * br["disc_thickness"], wc[2]])
+            cuts.append(cyl(c0 + o * (din / 2 - 2), c0 + o * (dd / 2 + 2), 2.4))
+        if i % 3 == 0:
+            cuts.append(cyl(np.array([wc[0], yd - 1, wc[2]]) + o * (din / 2), np.array([wc[0], yd + 40, wc[2]]) + o * (din / 2), 8))
+    for c_ in cuts:
+        disc = disc.cut(c_)
     P["brake_disc"] = (disc, C["disc"])
-    P["brake_caliper"] = (box((wc[0] - 150, yd - 28, wc[2] - 60), (wc[0] - 95, yd + 62, wc[2] + 60)), C["alu"])
+    # caliper: two bodies either side of the disc joined by a bridge over its rim, three piston bosses a side, pads, bleed nipple
+    xo, xi_ = wc[0] - dd / 2 - 20, wc[0] - dd / 2 + 62
+    cal = box((xo, yd - 28, wc[2] - 75), (xi_, yd - 3, wc[2] + 75)).fuse(box((xo, yd + br["disc_thickness"] + 3, wc[2] - 75), (xi_, yd + 62, wc[2] + 75)))
+    cal = cal.fuse(box((xo, yd - 28, wc[2] - 75), (wc[0] - dd / 2 - 3, yd + 62, wc[2] + 75)))
+    cal = cal.cut(box((xo - 1, yd + 6, wc[2] - 30), (wc[0] - dd / 2 - 2, yd + 28, wc[2] + 30)))                       # window in the bridge
+    for dz in (-46, 0, 46):
+        for ya, yb in ((yd - 34, yd - 27), (yd + 61, yd + 68)):
+            cal = cal.fuse(cyl((wc[0] - dd / 2 + 26, ya, wc[2] + dz), (wc[0] - dd / 2 + 26, yb, wc[2] + dz), 21))
+    cal = cal.fuse(box((wc[0] - dd / 2 - 1, yd - 3.5, wc[2] - 62), (xi_ - 6, yd - 1, wc[2] + 62)))                    # pads
+    cal = cal.fuse(box((wc[0] - dd / 2 - 1, yd + br["disc_thickness"] + 1, wc[2] - 62), (xi_ - 6, yd + br["disc_thickness"] + 3.5, wc[2] + 62)))
+    cal = cal.fuse(cyl((xo + 10, yd + 50, wc[2] + 74), (xo + 10, yd + 50, wc[2] + 88), 4))                            # bleed nipple
+    P["brake_caliper"] = (cal.clean(), C["alu"])
     tyre = cyl((wc[0], y_in, wc[2]), (wc[0], y_in + width, wc[2]), od / 2).cut(cyl((wc[0], y_in - 1, wc[2]), (wc[0], y_in + width + 1, wc[2]), wr["rim_lip_external_dia"]["value"] / 2))
     rim_d = wr["rim_diameter"]["value"]
     # rim with its outer cover (C10.7: the rim disc must be enclosed) and the inboard brake drum closed:

@@ -38,6 +38,14 @@ floated inside the piston. Both are now single solids.
 Limits of this pass: more faces is not the same as a finished part. No part has casting draft, fillets on every edge, oil galleries or
 water jackets, and gear teeth are straight-flanked. The new exhaust routing has not been checked for clearance to the bodywork or rear suspension.
 
+## After the brakes, hubs and uprights
+
+Suspension, wheels, brakes: 34 of 50 still simple (was 46). All except fasteners: **77 of 223** (was 173 at the start).
+Redrawn on all four corners: brake discs (two rows of radial vent holes, drive scallops), calipers (two bodies, bridge with window, piston bosses,
+pads, bleed nipple), hubs (hollow stub axle, bearing seats, disc bell, drive flange with six pegs), uprights (bored bearing housing, ball-joint bosses,
+caliper lugs). Not touched: tyres, rims and the suspension links, because the airflow model uses those shapes and changing them would move the aero baseline.
+The caliper is still visibly a block with features on it, not a machined monobloc shape.
+
 ## Order of work
 
 1. Powertrain: energy store, crankcase (done); gear cluster with real teeth (done); then cylinder heads and cam covers, turbo housings, MGU-K casing, exhaust manifolds, clutch, differential, driveshafts with joints, valves, injectors, plugs.
