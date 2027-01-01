@@ -1941,3 +1941,14 @@ The Straight Mode anchor (v117) is still at 16 / 51.
 
 Both differences (-0.018 downforce, -0.012 drag) are close to the repeat of single settled runs. Adopted as the Straight Mode anchor
 not as a gain but so both modes are read at the same ride height. Benchmark 10.08 % (was 10.12 %). 24 tests pass.
+
+## v129 / v130: cockpit shoulders (body.deck) at 16 / 45 and 16 / 44
+
+| Settled | Total | Floor | Rear wing | Front wheels | Drag |
+|---|---|---|---|---|---|
+| v125 (16 / 45, no shoulders) | 1.766 | 1.420 | 0.649 | -0.177 | 1.026 |
+| v129 (16 / 45, shoulders) | 1.808 | 1.425 | 0.678 | -0.177 | 1.030 |
+
+v129 first pass 1.907, settled 1.808: +0.042 against v125, mostly at the rear wing, drag +0.004. Below the 0.07 caution for a single
+settled pair, so not adopted on this run alone. v130 (same car at 16 / 44, to be compared with v127 at 1.762) first pass 1.870; settled
+value to follow.

@@ -54,6 +54,14 @@ heave elements, anti-roll bars, side-impact tubes, ECU, power box, 12 V battery,
 Left: 34 suspension and wheel parts (links, tyres, rims: shared with the airflow model), 12 aero parts, 2 chassis parts, the tailpipe.
 The driver is two separate solids (helmet and body do not touch); left alone because the airflow model uses that shape.
 
+## After the radiators and link bearings
+
+Simple-shape parts: **47 of 223** (was 49). Radiators are now a finned core with end tanks, hose stubs and mounting lugs in the same
+600 x 38 x 340 envelope; all 40 suspension link joints carry a spherical bearing (ball and race). By group: aero 12 of 29, chassis 0 of 15,
+suspension 34 of 50, powertrain 1 of 98 (tailpipe), systems 0 of 31. Every one of the 47 left is a shape the airflow runs also use
+(links, tyres, rims, deflectors, rear wing endplates and pylons, floor edge pieces), so detailing them changes the aero baseline and each
+needs its own confirming run.
+
 ## Order of work
 
 1. Powertrain: energy store, crankcase (done); gear cluster with real teeth (done); then cylinder heads and cam covers, turbo housings, MGU-K casing, exhaust manifolds, clutch, differential, driveshafts with joints, valves, injectors, plugs.
