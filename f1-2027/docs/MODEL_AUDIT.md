@@ -1980,3 +1980,13 @@ Open: 8 cm3 of the sump's rear corner below the floor's top surface; Straight Mo
 +0.014 downforce and +0.011 drag, both near the repeat. Adopted as the Straight Mode anchor so both modes are the same car.
 Benchmark 9.94 % (9.91 % with the old straight anchor). 25 tests pass. The sump's rear corner is relieved over the rising floor:
 packaging check 0.1 cm3 outside across the power unit. Next: v133, diffuser side-wall opening at 16 / 45.
+
+## v133: diffuser side-wall opening at 16 / 45 (settled): no effect
+
+| Settled | Total | Floor | Rear wing | Rear wheels | Drag |
+|---|---|---|---|---|---|
+| v131 | 1.815 | 1.437 | 0.669 | -0.277 | 1.036 |
+| v133 (opening x XR-200..XR, z 40..120) | 1.822 | 1.437 | 0.671 | -0.275 | 1.032 |
+
++0.007 and -0.004: inside the repeat on every component. Closed as no effect at this size and position; not adopted.
+Next: v134, plate above the rear axle inboard of the wheel (v123 reopened).
