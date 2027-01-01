@@ -653,7 +653,9 @@ def powertrain_parts(car, regs, with_block=True):
             case = case.fuse(vsec(x0 + k * sp - 6, 12, 6))
         for x in (x0 - 12, xl + 4):                                         # front and rear covers
             case = case.fuse(vsec(x, 8, 6))
-        P["crankcase"] = (case.cut(cyl((x0 - 20, 0, zc), (xl + 20, 0, zc), 58)).clean(), C["alu"])
+        # the sump floor's rear corner is relieved where the floor panel starts to rise under it (tools/packaging_check.py)
+        relief = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(xl - 42, -120, zc - 63), V(xl + 16, -120, zc - 63), V(xl + 16, -120, zc - 55)], close=True)), V(0, 240, 0))
+        P["crankcase"] = (case.cut(cyl((x0 - 20, 0, zc), (xl + 20, 0, zc), 58)).cut(relief).clean(), C["alu"])
     # intake plenum: the chamber, a runner down to each cylinder's intake ports, and the charge-air inlet on the front face
     plen = cq.Solid.makeLoft([superellipse_x(x, 62, zc + 215, zc + 300) for x in (x0, xl)], True)
     for sgn in (1, -1):

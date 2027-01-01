@@ -308,9 +308,9 @@ def test_bodywork_is_inside_legal_volumes():
 
 
 def test_engine_inside_bodywork():
-    """The bodywork the airflow runs use must cover the engine: heads, cam covers, exhaust and plenum (right-hand side)."""
+    """The bodywork the airflow runs use must cover the engine: heads, cam covers, exhaust, plenum, crankcase, turbo (right-hand side)."""
     import sys
     sys.path.insert(0, str(ROOT / "tools")) if "ROOT" in globals() else sys.path.insert(0, "tools")
     import packaging_check as pc
-    out = pc.outside(parts=("cylinder_head", "cam_cover", "exhaust_manifold", "intake_plenum", "turbo"))
+    out = pc.outside()
     assert out and all(v < 1.0 for v, _ in out.values()), out
