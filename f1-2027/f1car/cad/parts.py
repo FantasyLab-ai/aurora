@@ -560,7 +560,18 @@ def powertrain_parts(car, regs, with_block=True):
         ex = np.array([0, 0, zc]) + axis * (deck + 45) + side * (-sgn) * (bore / 2 + 40)
         P[f"exhaust_manifold_{bank}"] = (cyl((x0 + 20, ex[1], ex[2]), (xl + 90, ex[1] * 0.45, ex[2] + 50), 26), C["hot"])
     if with_block:
-        P["crankcase"] = (box((x0 - 12, -92, zc - 62), (xl + 12, 92, zc + 48)).cut(cyl((x0 - 20, 0, zc), (xl + 20, 0, zc), 58)), C["alu"])
+        # crankcase: a 90 deg V section (flat sump floor, vertical skirts, 45 deg decks the banks bolt to) with a bulkhead rib at each of
+        # the four main bearings, the two end covers, and the crank tunnel bored through.  The valley between the banks closes 6 mm above the crank tunnel.
+        def vsec(x, length, grow):
+            pts = [(-66 - grow, zc - 62), (66 + grow, zc - 62), (86 + grow, zc - 38), (86 + grow, zc + 6), (28 + grow, zc + 64 + grow),
+                   (-28 - grow, zc + 64 + grow), (-86 - grow, zc + 6), (-86 - grow, zc - 38)]
+            return cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon([V(x, y, max(z, zc - 62)) for y, z in pts], close=True)), V(length, 0, 0))
+        case = vsec(x0 - 12, xl - x0 + 24, 0)
+        for k in range(4):                                                   # main bearing bulkheads, either side of each crank throw
+            case = case.fuse(vsec(x0 + k * sp - 6, 12, 6))
+        for x in (x0 - 12, xl + 4):                                         # front and rear covers
+            case = case.fuse(vsec(x, 8, 6))
+        P["crankcase"] = (case.cut(cyl((x0 - 20, 0, zc), (xl + 20, 0, zc), 58)).clean(), C["alu"])
     P["intake_plenum"] = (cq.Solid.makeLoft([superellipse_x(x, 62, zc + 215, zc + 300) for x in (x0, xl)], True), C["carbon"])
     zt = zc + 255
     P["turbo_compressor"] = (cyl((xl + 95, 0, zt), (xl + 150, 0, zt), 80), C["alu"])        # 105 mm exducer inside (C5.3.5)
@@ -575,7 +586,26 @@ def powertrain_parts(car, regs, with_block=True):
                      .cut(cyl(V(xl + 260, 0, zt), tk, 46).fuse(cq.Solid.makeSphere(46, tk)).fuse(cyl(tk, te + V(5, 0, 0.13), 46))), C["hot"])
     P["mgu_k"] = (cyl((XPU - 300, -170, 95), (XPU - 60, -170, 95), 68), C["copper"])
     P["mgu_k_geartrain"] = (box((XPU - 60, -200, 40), (XPU + 40, 30, 150)), C["alu"])
-    P["energy_store"] = (box((XPU - 760, -225, 12), (XPU - 330, 225, 150)), C["es"])
+    # energy store: a tray with rounded corners, a bolted lid with a raised panel over each of the 2 x 4 cell modules, a service
+    # disconnect, two HV connectors on the rear face and two coolant ports on the front face.  Envelope as before (430 x 450 x 138).
+    ex0, ex1 = XPU - 760, XPU - 330
+    es = cq.Workplane("XY").box(ex1 - ex0, 450, 118, centered=False).edges("|Z").fillet(30).val().translate(V(ex0, -225, 12))
+    es = es.fuse(cq.Workplane("XY").box(ex1 - ex0, 450, 6, centered=False).edges("|Z").fillet(30).val().translate(V(ex0, -225, 130)).cut(
+        cq.Workplane("XY").box(ex1 - ex0 - 36, 414, 8, centered=False).edges("|Z").fillet(14).val().translate(V(ex0 + 18, -207, 129))))      # lid flange
+    es = es.fuse(box((ex0 + 18, -207, 129), (ex1 - 18, 207, 132)))
+    for i in range(2):                                                       # raised panel over each module
+        for j in range(4):
+            mx, my = ex0 + 26 + i * 191, -199 + j * 100.5
+            es = es.fuse(cq.Workplane("XY").box(187, 96.5, 14, centered=False).edges("|Z").fillet(10).val().translate(V(mx, my, 132)))
+    for i in range(5):                                                       # lid bolts along each long side
+        for sy in (-216, 216):
+            es = es.fuse(cyl((ex0 + 35 + i * 90, sy, 136), (ex0 + 35 + i * 90, sy, 141), 6))
+    es = es.fuse(box((ex0 + 195, -30, 146), (ex0 + 235, 30, 150)))            # service disconnect
+    for y in (60, 130):
+        es = es.fuse(cyl((ex1 - 2, y, 90), (ex1 + 26, y, 90), 19))           # HV connectors towards the MGU-K inverter
+    for y in (-150, -105):
+        es = es.fuse(cyl((ex0 + 2, y, 60), (ex0 - 22, y, 60), 9))            # coolant in / out
+    P["energy_store"] = (es.clean(), C["es"])
     # gearbox: primary shaft on the crank axis, secondary 100 mm above (C9.5.1), final drive at XDIF, Z = 270
     gb = car["gearbox"]
     xg = d["XDIF"] - 430                                               # first pair 390..450 ahead of the final drive
