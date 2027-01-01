@@ -411,7 +411,15 @@ def chassis_parts(car, rv):
     P["fuel_cell"] = (loft([(XC + 30, 300, 90, 570), (XC + 200, 300, 90, 570), (XPU - 20, 290, 190, 570)], p=5.0), (0.3, 0.3, 0.1))
     # radiator cores: 10 deg to the car's axis at y = 420. As first drawn (24 deg at y = 330) each core stuck 0.95 litre out of
     # its sidepod and 0.6 litre into the survival cell; this position is clear of both, for the adopted and the slimmer pod
-    rad = box((0, 0, 0), (600, 38, 340)).rotate(V(0, 0, 0), V(0, 0, 1), 10).translate(V(1500, 420, 150))
+    # drawn as a finned core between two end tanks, a hose stub on each tank and four mounting lugs, inside the same 600 x 38 x 340 envelope
+    rad = box((30, 3, 0), (570, 35, 340)).fuse(box((0, 0, 0), (30, 38, 340))).fuse(box((570, 0, 0), (600, 38, 340)))
+    for i in range(26):
+        rad = rad.fuse(box((39 + i * 20.8, 0, 5), (41 + i * 20.8, 38, 335)))
+    rad = rad.fuse(cyl((15, 19, 300), (-22, 19, 300), 17)).fuse(cyl((585, 19, 40), (622, 19, 40), 17))
+    for x in (8, 592):
+        for z in (25, 315):
+            rad = rad.fuse(cyl((x, 37, z), (x, 46, z), 8))
+    rad = rad.clean().rotate(V(0, 0, 0), V(0, 0, 1), 10).translate(V(1500, 420, 150))
     P["radiator_R"], P["radiator_L"] = (rad, C["alu"]), (mirror(rad), C["alu"])
     return P
 
@@ -1045,6 +1053,10 @@ def fastener_parts(car, regs):
             for sgn, tag in ((1, "R"), (-1, "L")):
                 q = p * [1, sgn, 1]
                 P[f"{axle}_{key}_bolt_{tag}"] = (place(lb, q + [22, 0, 0], (1, 0, 0)), C["ti"])
+                # spherical bearing on the bolt: truncated ball, bored for the bolt, in its outer race
+                ball = cq.Solid.makeSphere(9, V(*q)).intersect(cyl(q - [6, 0, 0], q + [6, 0, 0], 10)).cut(cyl(q - [7, 0, 0], q + [7, 0, 0], 4))
+                race = cyl(q - [4.5, 0, 0], q + [4.5, 0, 0], 12.5).cut(cq.Solid.makeSphere(9.2, V(*q)))
+                P[f"{axle}_{key}_bearing_{tag}"] = (cq.Compound.makeCompound([ball, race]), C["steel"])
     # engine: head studs (four round each bore), main-cap bolts, flywheel bolts
     g = cranktrain(car, regs)[1]
     x0, sp, zc, deck, bore = g["x0"], g["spacing"], g["zc"], g["deck"], g["bore"]
