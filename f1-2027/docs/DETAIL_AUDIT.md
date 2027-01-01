@@ -1,7 +1,7 @@
 # Detail audit: how many parts are still simple shapes
 
 Measure: a part counts as "simple" when its solid has 8 faces or fewer, i.e. it is one box, cylinder or plain loft.
-Counted over the whole CAD model (f1car.cad.parts.all_parts), 1 January 2027, before this pass.
+Counted over the whole CAD model (f1car.cad.parts.all_parts). First table: 1 January 2027, before the detail passes.
 
 | System | Parts | Simple shapes |
 |---|---|---|
@@ -14,6 +14,29 @@ Counted over the whole CAD model (f1car.cad.parts.all_parts), 1 January 2027, be
 | **All except fasteners** | **223** | **173** |
 
 The fasteners are drawn properly (heads, shanks, washers, nuts). Most of what they hold together is not.
+
+## After the powertrain pass
+
+| System | Parts | Simple shapes |
+|---|---|---|
+| Aero | 29 | 12 |
+| Chassis | 15 | 2 |
+| Suspension, wheels, brakes | 50 | 46 |
+| Powertrain | 98 | 1 |
+| Systems | 31 | 28 |
+| **All except fasteners** | **223** | **89** |
+
+The one simple powertrain part left is the tailpipe, which is a plain tube by regulation (C3.9.2).
+Redrawn: energy store, crankcase, gear cluster, turbocharger, MGU-K and its geartrain, cylinder heads (chambers, ports, plug wells, exhaust flanges),
+cam covers, exhaust manifolds (now on the outboard side of the heads, running to the turbine inlets; they were drawn inside the V before, which
+contradicted the valve layout), intake plenum with runners, clutch, bevel pinion, final drive gear, differential, driveshafts with joints and boots,
+valves, spark plugs, injectors, camshafts with lobes, oil pump stack, water pump, cam drive cover, pistons (ring grooves, pin bosses), gearbox shafts.
+
+Two defects found while doing this: the crankshaft was 14 separate solids (0.5 mm gaps between pins, webs and journals) and each piston's pin
+floated inside the piston. Both are now single solids.
+
+Limits of this pass: more faces is not the same as a finished part. No part has casting draft, fillets on every edge, oil galleries or
+water jackets, and gear teeth are straight-flanked. The new exhaust routing has not been checked for clearance to the bodywork or rear suspension.
 
 ## Order of work
 

@@ -495,7 +495,7 @@ def cranktrain(car, regs, theta_deg=20.0):
     mj, mw = pu["min_main_journal_dia"]["value"] + 0.05, pu["min_main_journal_width"]["value"] + 0.05
     pj, pw = e["crankpin_dia"], e["crankpin_width"]
     P = {}
-    crank = cyl((x0 - 60, 0, zc), (x0 - 12, 0, zc), 30)                # nose / flywheel flange
+    crank = cyl((x0 - 60, 0, zc), (x0 - 12, 0, zc), 30).fuse(cyl((x0 - 13, 0, zc), (x0, 0, zc), mj / 2))   # nose / flywheel flange, joined to the first main
     for k in range(4):
         xm = x0 + k * spacing
         crank = crank.fuse(cyl((xm - mw / 2, 0, zc), (xm + mw / 2, 0, zc), mj / 2))
@@ -506,9 +506,10 @@ def cranktrain(car, regs, theta_deg=20.0):
         pc = np.array([xc, r * math.sin(a), zc + r * math.cos(a)])
         crank = crank.fuse(cyl(pc - [pw, 0, 0], pc + [pw, 0, 0], pj / 2))
         for sgn in (-1, 1):                                             # webs with counterweight
-            xw = xc + sgn * (pw + 7.5)
-            web = cyl((xw - 7, 0.5 * pc[1], zc + 0.5 * (pc[2] - zc)), (xw + 7, 0.5 * pc[1], zc + 0.5 * (pc[2] - zc)), r / 2 + pj / 2 + 3)
-            cw = cyl((xw - 7, -0.9 * (pc[1]), zc - 0.9 * (pc[2] - zc)), (xw + 7, -0.9 * pc[1], zc - 0.9 * (pc[2] - zc)), 34)
+            wa, wb = pw - 0.5, spacing / 2 - mw / 2 + 0.5                 # each web fills the gap from the pin end to the main journal
+            xw, hw_ = xc + sgn * (wa + wb) / 2, (wb - wa) / 2
+            web = cyl((xw - hw_, 0.5 * pc[1], zc + 0.5 * (pc[2] - zc)), (xw + hw_, 0.5 * pc[1], zc + 0.5 * (pc[2] - zc)), r / 2 + pj / 2 + 3)
+            cw = cyl((xw - hw_, -0.9 * (pc[1]), zc - 0.9 * (pc[2] - zc)), (xw + hw_, -0.9 * pc[1], zc - 0.9 * (pc[2] - zc)), 34)
             crank = crank.fuse(web).fuse(cw)
         pins.append((a, pc))
     crank = crank.fuse(cyl((x0 + 3 * spacing + mw / 2, 0, zc), (x0 + 3 * spacing + 70, 0, zc), 22))   # output shaft
@@ -531,7 +532,11 @@ def cranktrain(car, regs, theta_deg=20.0):
             crown = pin + axis * comp_h
             piston = cyl(crown - axis * 38, crown, bore / 2 - 0.05).cut(cyl(crown - axis * 39, crown - axis * 9, bore / 2 - 6))
             piston = piston.fuse(cyl(pin - [30, 0, 0], pin + [30, 0, 0], pu["piston_pin_dia"]["min"] / 2 + 0.25))
-            P[f"piston_{n}"] = (piston, C["alu"])
+            for sx in (-1, 1):                                                  # pin bosses tying the pin to the skirt
+                piston = piston.fuse(cyl(pin + [sx * 17, 0, 0], pin + [sx * (bore / 2 - 2), 0, 0], pu["piston_pin_dia"]["min"] / 2 + 5).intersect(cyl(crown - axis * 38, crown, bore / 2 - 0.05)))
+            for a0_, a1_ in ((4.0, 5.0), (7.5, 8.5), (11.5, 13.5)):             # two compression ring grooves and the oil control ring groove
+                piston = piston.cut(cyl(crown - axis * a1_, crown - axis * a0_, bore / 2 + 1).cut(cyl(crown - axis * (a1_ + 1), crown - axis * (a0_ - 1), bore / 2 - 3.2)))
+            P[f"piston_{n}"] = (piston.clean(), C["alu"])
     return P, dict(x0=x0, spacing=spacing, zc=zc, deck=pu["min_deck_height"]["value"] + 0.1, bore=bore, comp_h=comp_h, r=r)
 
 
@@ -554,11 +559,38 @@ def powertrain_parts(car, regs, with_block=True):
                 xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
                 blk = blk.cut(cyl(np.array([xc, 0, zc]) + axis * 40, np.array([xc, 0, zc]) + axis * (deck + 1), bore / 2))
             P[f"cylinder_bank_{bank}"] = (blk, C["alu"])
-        head = slab(top + axis * 1.0, top + axis * 78, bore / 2 + 14, x0 - 12, xl + 12)
-        P[f"cylinder_head_{bank}"] = (head, C["alu"])
-        P[f"cam_cover_{bank}"] = (slab(top + axis * 79, top + axis * 112, bore / 2 + 10, x0 - 8, xl + 8), C["carbon"])
-        ex = np.array([0, 0, zc]) + axis * (deck + 45) + side * (-sgn) * (bore / 2 + 40)
-        P[f"exhaust_manifold_{bank}"] = (cyl((x0 + 20, ex[1], ex[2]), (xl + 90, ex[1] * 0.45, ex[2] + 50), 26), C["hot"])
+        # cylinder head: combustion chambers, two intake ports per cylinder rising into the V, two exhaust ports to the outboard face,
+        # a plug well on each bore axis and an exhaust flange pad per cylinder.  Cam cover: chamfered section, coil wells, ribs, breather.
+        # Exhaust manifold: one primary per cylinder from its flange, merging into a collector that runs to this bank's turbine inlet.
+        inward = -side * sgn; outward = -inward; hw = bore / 2 + 14
+        head = slab(top + axis * 1.0, top + axis * 78, hw, x0 - 12, xl + 12)
+        cover = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+            [V(x0 - 8, *(top + axis * a + side * b)[1:]) for a, b in ((79, 50), (79, -50), (100, -50), (112, -34), (112, 34), (100, 50))], close=True)), V(xl - x0 + 16, 0, 0))
+        mpt = np.array([xl + 120, sgn * 150, zc + 150]); tin = np.array([xl + 226, sgn * 78, zc + 255 - 62])
+        man = cyl(mpt, tin, 24).fuse(cq.Solid.makeSphere(24, V(*mpt)))
+        for k in range(3):
+            xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
+            cc = np.array([xc, 0, zc]) + axis * (deck + 1)
+            head = head.cut(cyl(cc - axis * 1, cc + axis * 9, bore / 2 - 1))                                  # chamber
+            head = head.cut(cyl(cc + axis * 5, cc + axis * 80, 7))                                            # plug well
+            for dx in (-bore * 0.22, bore * 0.22):
+                o = np.array([dx, 0, 0])
+                head = head.cut(cyl(cc + o + inward * bore * 0.21 + axis * 6, cc + o * 0.8 + inward * (hw + 4) + axis * 62, 12.5))    # intake port
+                head = head.cut(cyl(cc + o + outward * bore * 0.21 + axis * 6, cc + o * 0.45 + outward * (hw + 4) + axis * 46, 11))   # exhaust port
+            fl = cc + outward * hw + axis * 46
+            pad = cyl(fl - outward * 2, fl + outward * 6, 24).cut(cyl(fl - outward * 3, fl + outward * 7, 17))
+            head = head.fuse(pad)
+            cover = cover.fuse(cyl(cc + axis * 110, cc + axis * 124, 15))                                     # ignition coil well
+            if k < 2:
+                xr = x0 + (k + 1) * sp
+                cover = cover.fuse(cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
+                    [V(xr - 3, *(top + axis * a + side * b)[1:]) for a, b in ((99, 52), (99, -52), (103, -52), (115, -35), (115, 35), (103, 52))], close=True)), V(6, 0, 0)))
+            s0 = fl + outward * 6; s1 = s0 + outward * 34
+            man = man.fuse(cyl(s0, s0 + outward * 5, 26)).fuse(cyl(s0, s1, 19)).fuse(cq.Solid.makeSphere(19, V(*s1))).fuse(cyl(s1, mpt, 19))
+        cover = cover.fuse(cyl(np.array([x0 + 6, 0, zc]) + axis * (deck + 110) + inward * 26, np.array([x0 + 6, 0, zc]) + axis * (deck + 128) + inward * 26, 11))   # breather
+        P[f"cylinder_head_{bank}"] = (head.clean(), C["alu"])
+        P[f"cam_cover_{bank}"] = (cover.clean(), C["carbon"])
+        P[f"exhaust_manifold_{bank}"] = (man.clean(), C["hot"])
     if with_block:
         # crankcase: a 90 deg V section (flat sump floor, vertical skirts, 45 deg decks the banks bolt to) with a bulkhead rib at each of
         # the four main bearings, the two end covers, and the crank tunnel bored through.  The valley between the banks closes 6 mm above the crank tunnel.
@@ -572,7 +604,16 @@ def powertrain_parts(car, regs, with_block=True):
         for x in (x0 - 12, xl + 4):                                         # front and rear covers
             case = case.fuse(vsec(x, 8, 6))
         P["crankcase"] = (case.cut(cyl((x0 - 20, 0, zc), (xl + 20, 0, zc), 58)).clean(), C["alu"])
-    P["intake_plenum"] = (cq.Solid.makeLoft([superellipse_x(x, 62, zc + 215, zc + 300) for x in (x0, xl)], True), C["carbon"])
+    # intake plenum: the chamber, a runner down to each cylinder's intake ports, and the charge-air inlet on the front face
+    plen = cq.Solid.makeLoft([superellipse_x(x, 62, zc + 215, zc + 300) for x in (x0, xl)], True)
+    for sgn in (1, -1):
+        ax_, inw = np.array([0, sgn * s45, s45]), np.array([0, -sgn * s45, s45])
+        for k in range(3):
+            xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
+            mouth = np.array([xc, 0, zc]) + ax_ * (deck + 63) + inw * (bore / 2 + 18)
+            plen = plen.fuse(cyl(mouth, (xc, sgn * 40, zc + 240), 20))
+    plen = plen.fuse(cyl((x0 - 45, 0, zc + 258), (x0 + 5, 0, zc + 258), 30))
+    P["intake_plenum"] = (plen.clean(), C["carbon"])
     zt = zc + 255
     # turbocharger: compressor (inlet snout, wheel housing, scroll and outlet stub), bearing housing with oil flanges, turbine (scroll,
     # wheel housing, twin inlets from the two manifolds).  Envelopes as before: compressor 160 dia (105 mm exducer inside, C5.3.5), turbine 144 dia.
@@ -607,7 +648,12 @@ def powertrain_parts(car, regs, with_block=True):
     for x in (XPU - 130, XPU - 100):
         mk = mk.fuse(cyl((x, -170, 150), (x, -170, 172), 7))                                                                    # coolant in / out
     P["mgu_k"] = (mk.clean(), C["copper"])
-    P["mgu_k_geartrain"] = (box((XPU - 60, -200, 40), (XPU + 40, 30, 150)), C["alu"])
+    # MGU-K geartrain: a cast case with rounded corners, a bearing boss on the motor axis and on the output, and stiffening ribs
+    gk = cq.Workplane("XY").box(100, 230, 110, centered=False).edges("|X").fillet(22).val().translate(V(XPU - 60, -200, 40))
+    gk = gk.fuse(cyl((XPU + 38, -170, 95), (XPU + 46, -170, 95), 40)).fuse(cyl((XPU + 38, -20, 95), (XPU + 46, -20, 95), 34))
+    for y in (-120, -70):
+        gk = gk.fuse(box((XPU - 55, y - 3, 148), (XPU + 35, y + 3, 154)))
+    P["mgu_k_geartrain"] = (gk.clean(), C["alu"])
     # energy store: a tray with rounded corners, a bolted lid with a raised panel over each of the 2 x 4 cell modules, a service
     # disconnect, two HV connectors on the rear face and two coolant ports on the front face.  Envelope as before (430 x 450 x 138).
     ex0, ex1 = XPU - 760, XPU - 330
@@ -632,21 +678,58 @@ def powertrain_parts(car, regs, with_block=True):
     gb = car["gearbox"]
     xg = d["XDIF"] - 430                                               # first pair 390..450 ahead of the final drive
     a, m = gb["centre_distance"], gb["module"]
-    P["gearbox_primary_shaft"] = (cyl((xl + 70, 0, zc), (xg + 190, 0, zc), 16), C["steel"])
-    P["gearbox_secondary_shaft"] = (cyl((xg - 25, 0, zc + a), (d["XDIF"] - 70, 0, zc + a), 18), C["steel"])
-    P["clutch"] = (cyl((xl + 75, 0, zc), (xl + 130, 0, zc), 52), C["carbon"])
+    # shafts: hollow, with a bearing journal collar at each end of the gear cluster and a reduced splined end
+    ps = cyl((xl + 70, 0, zc), (xg + 190, 0, zc), 16).fuse(cyl((xg - 22, 0, zc), (xg - 6, 0, zc), 21)).fuse(cyl((xg + 196, 0, zc), (xg + 212, 0, zc), 21))
+    ps = ps.fuse(cyl((xg + 190, 0, zc), (xg + 212, 0, zc), 16)).cut(cyl((xl + 69, 0, zc), (xg + 213, 0, zc), 7))
+    P["gearbox_primary_shaft"] = (ps.clean(), C["steel"])
+    ss = cyl((xg - 25, 0, zc + a), (d["XDIF"] - 70, 0, zc + a), 18).fuse(cyl((xg - 25, 0, zc + a), (xg - 9, 0, zc + a), 24)).fuse(cyl((xg + 196, 0, zc + a), (xg + 212, 0, zc + a), 24))
+    P["gearbox_secondary_shaft"] = (ss.cut(cyl((xg - 26, 0, zc + a), (d["XDIF"] - 69, 0, zc + a), 9)).clean(), C["steel"])
+    # clutch: slotted basket, four carbon plates on a splined hub, pressure plate
+    ck = cyl((xl + 75, 0, zc), (xl + 122, 0, zc), 52).cut(cyl((xl + 81, 0, zc), (xl + 123, 0, zc), 45))
+    for i in range(12):
+        a_ = i * math.pi / 6
+        ck = ck.cut(cyl((xl + 100, 0, zc), (xl + 123, 0, zc), 53).intersect(
+            cyl((xl + 111, 40 * math.cos(a_), zc + 40 * math.sin(a_)), (xl + 111, 56 * math.cos(a_), zc + 56 * math.sin(a_)), 5).fuse(
+            box((xl + 111, -60, zc - 60), (xl + 124, 60, zc + 60)).intersect(cyl((xl + 100, 48.5 * math.cos(a_), zc + 48.5 * math.sin(a_)), (xl + 125, 48.5 * math.cos(a_), zc + 48.5 * math.sin(a_)), 5)))))
+    ck = ck.fuse(cyl((xl + 75, 0, zc), (xl + 130, 0, zc), 20))
+    for i in range(4):
+        ck = ck.fuse(cyl((xl + 86 + i * 8, 0, zc), (xl + 91 + i * 8, 0, zc), 43))
+    ck = ck.fuse(cyl((xl + 118, 0, zc), (xl + 123, 0, zc), 38))
+    P["clutch"] = (ck.clean(), C["carbon"])
     for i, (z1, z2) in enumerate(gb["pairs"]):
         x = xg + i * gb["pair_pitch"]
         fw = car["structures"]["gear"]["face_width"]
         P[f"gear_{i + 1}_primary_{z1}T"] = (spur_gear(x, fw, z1, m, zc, 16), C["steel"])
         P[f"gear_{i + 1}_secondary_{z2}T"] = (spur_gear(x, fw, z2, m, zc + a, 18), C["ti"])
     zf = d["final_drive_z"]
-    P["bevel_pinion"] = (cyl((d["XDIF"] - 110, 0, zc + a), (d["XDIF"] - 70, 0, zc + a), 34), C["steel"])
-    P["final_drive_gear_46T"] = (cyl((d["XDIF"], -22, zf), (d["XDIF"], 22, zf), gb["final_drive_module"] * gb["bevel_and_final"][1][1] / 2), C["steel"])
-    P["differential"] = (cyl((d["XDIF"], -75, zf), (d["XDIF"], 75, zf), 62), C["alu"])
+    XD = d["XDIF"]
+    P["bevel_pinion"] = (cq.Solid.makeCone(34, 22, 30, V(XD - 100, 0, zc + a), V(1, 0, 0)).fuse(cyl((XD - 110, 0, zc + a), (XD - 100, 0, zc + a), 34))
+                         .fuse(cyl((XD - 112, 0, zc + a), (XD - 70, 0, zc + a), 14)), C["steel"])
+    nb = gb["bevel_and_final"][0][0]
+    for i in range(nb):                                                       # tooth spaces along the cone
+        a_ = i * 2 * math.pi / nb
+        P["bevel_pinion"] = (P["bevel_pinion"][0].cut(cyl((XD - 101, 35.5 * math.cos(a_), zc + a + 35.5 * math.sin(a_)), (XD - 69, 23 * math.cos(a_), zc + a + 23 * math.sin(a_)), 4.2)), C["steel"])
+    fdg = spur_gear(-22, 44, gb["bevel_and_final"][1][1], gb["final_drive_module"], 0, 34).rotate(V(0, 0, 0), V(0, 0, 1), 90).translate(V(XD, 0, zf))
+    P["final_drive_gear_46T"] = (fdg, C["steel"])
+    # differential: barrel housing tapering to the two output bearings, a bolted cover flange and the output stubs
+    df = cyl((XD, -40, zf), (XD, 40, zf), 62)
+    for sg in (1, -1):
+        df = df.fuse(cq.Solid.makeCone(62, 36, 30, V(XD, sg * 40, zf), V(0, sg, 0))).fuse(cyl((XD, sg * 68, zf), (XD, sg * 75, zf), 40))
+    df = df.fuse(cyl((XD, 30, zf), (XD, 38, zf), 70))
+    for i in range(12):
+        a_ = i * math.pi / 6
+        df = df.fuse(cyl((XD + 66 * math.cos(a_), 38, zf + 66 * math.sin(a_)), (XD + 66 * math.cos(a_), 43, zf + 66 * math.sin(a_)), 4))
+    P["differential"] = (df.clean(), C["alu"])
+    # driveshafts: tripod joint housing at the differential, the shaft, a boot at each end, the outboard joint and its splined stub
     for sgn, tag in ((1, "R"), (-1, "L")):
         wc = car["suspension"]["rear"]["wheel_centre"]
-        P[f"driveshaft_{tag}"] = (cyl((d["XDIF"], sgn * 75, zf), (wc[0], sgn * (wc[1] - 150), wc[2]), 17), C["steel"])
+        A, B = np.array([XD, sgn * 75, zf], float), np.array([wc[0], sgn * (wc[1] - 150), wc[2]], float)
+        L = float(np.linalg.norm(B - A)); u = (B - A) / L
+        ds = cyl(A, A + u * 52, 36).fuse(cq.Solid.makeCone(34, 16, 40, V(*(A + u * 52)), V(*u))).fuse(cyl(A + u * 50, B - u * 50, 14))
+        ds = ds.fuse(cq.Solid.makeCone(16, 32, 36, V(*(B - u * 84)), V(*u))).fuse(cyl(B - u * 50, B - u * 6, 34)).fuse(cyl(B - u * 8, B, 17))
+        for i in range(3):
+            ds = ds.fuse(cyl(A + u * (60 + i * 11), A + u * (64 + i * 11), 34 - i * 6.5))
+        P[f"driveshaft_{tag}"] = (ds.clean(), C["steel"])
     P["rear_impact_structure"] = (cq.Solid.makeLoft([superellipse(XR + 120, 95, 200, 400, p=4), superellipse(XR + 740, 50, 200, 370, p=4)], True), C["carbon"])
     return P
 
@@ -670,19 +753,53 @@ def valvetrain_parts(car, regs):
                     t = math.radians(tilt)
                     stem = axis * math.cos(t) + inward * math.sin(t)
                     head = base + inward * sd * bore * 0.21 + np.array([dx, 0, 0])
-                    valve = cyl(head, head + stem * 3.0, dia / 2).fuse(cyl(head + stem * 3.0, head + stem * 78, 2.5))
+                    valve = (cyl(head, head + stem * 2.0, dia / 2).fuse(cq.Solid.makeCone(dia / 2, 2.5, 12, V(*(head + stem * 2.0)), V(*stem)))   # tulip
+                             .fuse(cyl(head + stem * 2.0, head + stem * 78, 2.5)).fuse(cyl(head + stem * 70, head + stem * 74, 8))               # stem, retainer
+                             .cut(cyl(head + stem * 75.5, head + stem * 76.5, 3).cut(cyl(head + stem * 75, head + stem * 77, 2.0))).clean())      # collet groove
                     P[f"{kind}_valve_{n}{'ab'[j]}"] = (valve, C["ti"] if kind == "intake" else C["hot"])
             plug = base + axis * 6
-            P[f"spark_plug_{n}"] = (cyl(plug, plug + axis * 70, 5.0), C["steel"])
+            hexp = [V(*(plug + axis * 30 + np.array([1, 0, 0]) * 8.5 * math.cos(i * math.pi / 3) + side * 8.5 * math.sin(i * math.pi / 3))) for i in range(6)]
+            sp_ = (cyl(plug, plug + axis * 19, 5.0).fuse(cyl(plug + axis * 19, plug + axis * 31, 6.5))                    # thread, seat
+                   .fuse(cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(hexp, close=True)), V(*(axis * 10))))   # hexagon
+                   .fuse(cyl(plug + axis * 39, plug + axis * 64, 5.0)).fuse(cyl(plug + axis * 63, plug + axis * 70, 2.5))          # insulator, terminal
+                   .fuse(cyl(plug - axis * 2, plug + axis * 1, 1.2)))                                                            # electrode
+            P[f"spark_plug_{n}"] = (sp_.clean(), C["steel"])
             inj = base + inward * bore * 0.42 + axis * 8
-            P[f"injector_{n}"] = (cyl(inj, inj + (axis * 0.8 + inward * 0.6) * 55, 6.0), C["copper"])
+            iu = axis * 0.8 + inward * 0.6
+            ij = (cyl(inj, inj + iu * 14, 3.5).fuse(cyl(inj + iu * 13, inj + iu * 40, 6.0)).fuse(cyl(inj + iu * 24, inj + iu * 36, 8.5))   # nozzle, body, solenoid
+                  .fuse(cyl(inj + iu * 39, inj + iu * 55, 4.5)).fuse(cyl(inj + iu * 48, inj + iu * 51, 6.0)))                              # fuel inlet and its seal land
+            P[f"injector_{n}"] = (ij.clean(), C["copper"])
         for kind, sd in (("intake", 1), ("exhaust", -1)):
             c0 = np.array([0, 0, zc]) + axis * (deck + 92) + inward * sd * bore * 0.33
-            P[f"{kind}_camshaft_{bank}"] = (cyl((x0 - 5, c0[1], c0[2]), (x0 + 3 * sp + 5, c0[1], c0[2]), 11), C["steel"])
+            cam = cyl((x0 - 5, c0[1], c0[2]), (x0 + 3 * sp + 5, c0[1], c0[2]), 11)
+            for k in range(3):                                               # two lobes per cylinder, phased 120 deg apart along the bank; a journal between
+                xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
+                ph = math.radians(120 * k + (0 if sgn > 0 else 60) + (0 if kind == "intake" else 110))
+                e = (axis * math.cos(ph) + inward * math.sin(ph)) * 5.0
+                for dx in (-bore * 0.22, bore * 0.22):
+                    cam = cam.fuse(cyl((xc + dx - 6, c0[1] + e[1], c0[2] + e[2]), (xc + dx + 6, c0[1] + e[1], c0[2] + e[2]), 13.5))
+                cam = cam.fuse(cyl((xc - 5, c0[1], c0[2]), (xc + 5, c0[1], c0[2]), 14))
+            cam = cam.fuse(cyl((x0 - 12, c0[1], c0[2]), (x0 - 5, c0[1], c0[2]), 20))                                   # drive gear flange
+            P[f"{kind}_camshaft_{bank}"] = (cam.clean(), C["steel"])
     pump = np.array([x0 - 55, 75, zc - 30])
-    P["oil_pump_stack"] = (cyl(pump, pump + [0, 0, 0] + np.array([250, 0, 0]), 30), C["alu"])
-    P["water_pump"] = (cyl((x0 - 60, -80, zc - 20), (x0 + 20, -80, zc - 20), 34), C["alu"])
-    P["cam_drive_geartrain"] = (box((x0 - 40, -70, zc + 20), (x0 - 14, 70, zc + 260)), C["alu"])
+    # oil pumps: one pressure and five scavenge sections on a common shaft, a flange between sections, a pick-up port under each
+    op = cyl(pump, pump + np.array([250, 0, 0]), 25)
+    for i in range(7):
+        op = op.fuse(cyl(pump + [i * 40.7, 0, 0], pump + [i * 40.7 + 6, 0, 0], 30))
+    for i in range(6):
+        op = op.fuse(cyl(pump + [i * 40.7 + 23, 0, -18], pump + [i * 40.7 + 23, 0, -30], 8))
+    op = op.fuse(cyl(pump + [-10, 0, 0], pump, 12))
+    P["oil_pump_stack"] = (op.clean(), C["alu"])
+    # water pump: impeller housing with its scroll, bearing body, axial inlet and tangential outlet
+    wp0 = np.array([x0 - 60, -80, zc - 20])
+    wp = cyl(wp0 + [8, 0, 0], wp0 + [30, 0, 0], 30).fuse(cq.Solid.makeTorus(25, 8, V(*(wp0 + [19, 0, 0])), V(1, 0, 0))).fuse(cyl(wp0 + [30, 0, 0], wp0 + [80, 0, 0], 22))
+    wp = wp.fuse(cyl(wp0, wp0 + [10, 0, 0], 15)).fuse(cyl(wp0 + [19, -25, 0], wp0 + [19, -25, 34], 8)).fuse(cyl(wp0 + [72, 0, 0], wp0 + [80, 0, 0], 27))
+    P["water_pump"] = (wp.clean(), C["alu"])
+    # cam drive cover: rounded plate with a boss over each gear of the train from the crank up to the four camshafts
+    cd = cq.Workplane("XY").box(26, 140, 240, centered=False).edges("|X").fillet(30).val().translate(V(x0 - 40, -70, zc + 20))
+    for y, z in ((0, 45), (0, 105), (-38, 160), (38, 160), (-45, 215), (45, 215)):
+        cd = cd.fuse(cyl((x0 - 45, y, zc + z), (x0 - 39, y, zc + z), 22))
+    P["cam_drive_geartrain"] = (cd.clean(), C["alu"])
     return P
 
 
