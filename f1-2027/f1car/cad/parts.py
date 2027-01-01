@@ -876,40 +876,141 @@ def systems_parts(car, regs):
     outer = cq.Solid.makeLoft([superellipse(x0 + 60, 165, 20, 350, p=3.5), superellipse(XR - 250, 135, 25, 330, p=3.5), superellipse(XR + 115, 105, 160, 390, p=3.5)], True)
     inner = cq.Solid.makeLoft([superellipse(x0 + 55, 160, 25, 345, p=3.5), superellipse(XR - 250, 130, 30, 325, p=3.5), superellipse(XR + 120, 100, 165, 385, p=3.5)], True)
     P["gearbox_case"] = (outer.cut(inner), C["carbon"])
-    P["bellhousing_oil_tank"] = (cyl((x0 + 62, 0, 250), (x0 + 150, 0, 250), 70), C["alu"])
-    P["hydraulic_manifold"] = (box((XR - 300, -60, 335), (XR - 180, 60, 385)), C["alu"])
+    # oil tank in the bellhousing: domed vessel with a de-aerator neck, filler and two hose bosses
+    ot = cyl((x0 + 62, 0, 250), (x0 + 150, 0, 250), 70).fuse(cyl((x0 + 90, 0, 310), (x0 + 90, 0, 338), 22)).fuse(cyl((x0 + 90, 0, 336), (x0 + 90, 0, 342), 27))
+    for y in (-40, 40):
+        ot = ot.fuse(cyl((x0 + 120, y, 190), (x0 + 120, y, 176), 11))
+    P["bellhousing_oil_tank"] = (ot.fuse(cyl((x0 + 150, 0, 250), (x0 + 156, 0, 250), 50)).clean(), C["alu"])
+    # hydraulic manifold: block with six servo valves on top and a row of ports along each side
+    hm = box((XR - 300, -60, 335), (XR - 180, 60, 375))
+    for i in range(3):
+        for y in (-30, 30):
+            hm = hm.fuse(cyl((XR - 280 + i * 40, y, 375), (XR - 280 + i * 40, y, 385), 14))
+        for y0_, y1_ in ((-60, -68), (60, 68)):
+            hm = hm.fuse(cyl((XR - 280 + i * 40, y0_, 352), (XR - 280 + i * 40, y1_, 352), 7))
+    P["hydraulic_manifold"] = (hm.clean(), C["alu"])
     # driver: torso, legs, helmet (82 kg with driver ballast, C4.5.2)
     torso = cq.Solid.makeLoft([superellipse(XC - 620, 190, 130, 330, p=2.5), superellipse(XC - 250, 215, 150, 560, p=2.5), superellipse(XC - 120, 200, 380, 640, p=2.5)], True)
     legs = cq.Solid.makeLoft([superellipse(XA + 220, 120, 250, 390, p=2.5), superellipse(XC - 900, 150, 210, 400, p=2.5), superellipse(XC - 600, 190, 130, 330, p=2.5)], True)
     P["driver"] = (torso.fuse(legs).fuse(cq.Solid.makeSphere(135, V(XC - 215, 0, 745))), (0.85, 0.85, 0.82))
     P["seat"] = (cq.Solid.makeLoft([superellipse(XC - 640, 205, 118, 300, p=3), superellipse(XC - 100, 225, 118, 600, p=3)], True).cut(torso), C["carbon"])
-    P["pedal_box"] = (box((XA + 140, -150, 215), (XA + 210, 150, 400)), C["alu"])
-    P["fire_extinguisher"] = (cyl((XA + 420, -90, 245), (XA + 640, -90, 245), 45), (0.8, 0.1, 0.1))
+    # pedals: base plate, brake and throttle pedals with pads, two brake master cylinders
+    pb = box((XA + 140, -150, 215), (XA + 210, 150, 223))
+    for y, w in ((-55, 70), (70, 50)):
+        pb = pb.fuse(box((XA + 168, y - 6, 223), (XA + 180, y + 6, 385))).fuse(box((XA + 160, y - w / 2, 340), (XA + 168, y + w / 2, 400)))
+        pb = pb.fuse(cyl((XA + 160, y - 14, 232), (XA + 190, y - 14, 232), 9)).fuse(cyl((XA + 160, y + 14, 232), (XA + 190, y + 14, 232), 9))
+    for y in (-75, -35):
+        pb = pb.fuse(cyl((XA + 140, y, 300), (XA + 168, y, 300), 12)).fuse(cyl((XA + 142, y, 300), (XA + 142, y, 326), 6)).fuse(box((XA + 140, y - 10, 220), (XA + 150, y + 10, 300)))
+    P["pedal_box"] = (pb.clean(), C["alu"])
+    # extinguisher: bottle with domed ends, valve head and two mounting bands
+    fe = cyl((XA + 465, -90, 245), (XA + 595, -90, 245), 45).fuse(cq.Solid.makeSphere(45, V(XA + 465, -90, 245))).fuse(cq.Solid.makeSphere(45, V(XA + 595, -90, 245)))
+    fe = fe.fuse(cyl((XA + 595, -90, 245), (XA + 640, -90, 245), 14)).fuse(cyl((XA + 622, -90, 245), (XA + 622, -90, 275), 7))
+    for x in (XA + 490, XA + 570):
+        fe = fe.fuse(cyl((x - 7, -90, 245), (x + 7, -90, 245), 47.5))
+    P["fire_extinguisher"] = (fe.clean(), (0.8, 0.1, 0.1))
     vol = mb["ballast_kg"] / 17500 * 1e9
-    P["ballast_tungsten"] = (box((mb["ballast_x_used"] - 100, -90, 205), (mb["ballast_x_used"] + 100, 90, 205 + vol / (200 * 180))), C["steel"])
+    bx, bh = mb["ballast_x_used"], vol / (200 * 180)
+    bal = box((bx - 100, -90, 205), (bx + 100, 90, 205 + bh))               # tungsten ballast: bolted plates with four counterbored fixings
+    for x in (bx - 75, bx + 75):
+        for y in (-65, 65):
+            bal = bal.cut(cyl((x, y, 205 + bh - min(4, bh / 3)), (x, y, 206 + bh), 9))
+    P["ballast_tungsten"] = (bal, C["steel"])
     fr = car["suspension"]["front"]
     ti = np.array(fr["tie_rod_inner"], float)
-    P["steering_rack"] = (cyl(ti * [1, -1, 1], ti, 22), C["alu"])
-    P["steering_column"] = (cyl((ti[0], 0, ti[2]), (XC - 780, 0, 560), 14), C["steel"])
-    P["steering_wheel"] = (cyl((XC - 780, 0, 560), (XC - 760, 0, 566), 135).cut(cyl((XC - 790, 0, 557), (XC - 750, 0, 569), 95)), C["carbon"])
+    # steering rack: housing with the pinion tower, a clamp at each end, the rack bar and a clevis for each tie rod
+    rk = cyl(ti * [1, -1, 1] * [1, 0.72, 1], ti * [1, 0.72, 1], 22).fuse(cyl(ti * [1, -1, 1], ti, 11))
+    rk = rk.fuse(cyl((ti[0], 0, ti[2] - 10), (ti[0], 0, ti[2] + 52), 24)).fuse(cyl((ti[0] - 30, 0, ti[2] + 30), (ti[0] + 34, 0, ti[2] + 30), 16))
+    for sg in (-1, 1):
+        rk = rk.fuse(cyl((ti[0], sg * 0.72 * ti[1], ti[2]), (ti[0], sg * (0.72 * ti[1] - 16), ti[2]), 27))
+        rk = rk.fuse(box((ti[0] - 14, sg * ti[1] - 12, ti[2] - 14), (ti[0] + 14, sg * ti[1] + 12, ti[2] + 14)).cut(box((ti[0] - 15, sg * ti[1] - 13, ti[2] - 5), (ti[0] + 15, sg * ti[1] + 13, ti[2] + 5))))
+    P["steering_rack"] = (rk.clean(), C["alu"])
+    c0_, c1_ = np.array([ti[0], 0, ti[2] + 30.0]), np.array([XC - 780.0, 0, 560])
+    cu = (c1_ - c0_) / np.linalg.norm(c1_ - c0_)
+    col = cyl(c0_, c1_, 11).fuse(cyl(c0_, c0_ + cu * 40, 17)).fuse(cyl(c1_ - cu * 45, c1_, 19)).fuse(cyl(c0_ + cu * 300, c0_ + cu * 330, 18))   # lower joint, quick release, bearing
+    P["steering_column"] = (col.clean(), C["steel"])
+    # steering wheel: central body with the display, two grips joined by upper and lower bars, shift and clutch paddles, rotary switches
+    sx = XC - 780
+    sw = box((sx, -95, 505), (sx + 22, 95, 610)).fuse(box((sx - 2, -45, 545), (sx + 1, 45, 600)))
+    for sg in (-1, 1):
+        sw = sw.fuse(cyl((sx + 11, sg * 120, 505), (sx + 11, sg * 120, 615), 15)).fuse(box((sx + 4, sg * 95, 590), (sx + 18, sg * 122, 608))).fuse(box((sx + 4, sg * 95, 508), (sx + 18, sg * 122, 524)))
+        sw = sw.fuse(box((sx + 20, sg * 40, 545), (sx + 30, sg * 135, 585))).fuse(box((sx + 20, sg * 40, 506), (sx + 30, sg * 110, 530)))
+        for z in (520, 535):
+            sw = sw.fuse(cyl((sx - 6, sg * 70, z + 0.0), (sx, sg * 70, z + 0.0), 6))
+    P["steering_wheel"] = (sw.clean(), C["carbon"])
     for axle in ("front", "rear"):
         hp = car["suspension"][axle]
         r = np.array(hp["pushrod_inner"], float)
         for sgn, tag in ((1, "R"), (-1, "L")):
             q = r * [1, sgn, 1]
-            P[f"{axle}_rocker_{tag}"] = (cyl(q - [14, 0, 0], q + [14, 0, 0], 38), C["ti"])
+            # rocker: pivot hub with three arms (push/pull rod, damper, anti-roll bar link), a clevis eye on each
+            rk_ = cyl(q - [14, 0, 0], q + [14, 0, 0], 16).cut(cyl(q - [15, 0, 0], q + [15, 0, 0], 8))
+            for ang in (80, 200, 320):
+                o = np.array([0, math.cos(math.radians(ang)), math.sin(math.radians(ang))]) * 30
+                rk_ = rk_.fuse(cyl(q + o * 0.4 - [5, 0, 0], q + o * 0.4 + [5, 0, 0], 13)).fuse(cyl(q + o - [7, 0, 0], q + o + [7, 0, 0], 8)).fuse(cyl(q + o * 0.7 - [5, 0, 0], q + o * 0.7 + [5, 0, 0], 10))
+            P[f"{axle}_rocker_{tag}"] = (rk_.clean(), C["ti"])
+            # damper: body, reservoir, rod, eye at each end, adjuster
             end = q + [230 if axle == "front" else -230, -sgn * (abs(q[1]) - 45), 0]
-            P[f"{axle}_damper_{tag}"] = (cyl(q, end, 21), C["alu"])
+            L_ = float(np.linalg.norm(end - q)); u = (end - q) / L_
+            dm = cyl(q + u * 18, q + u * (L_ * 0.58), 21).fuse(cyl(q + u * (L_ * 0.5), end - u * 18, 7)).fuse(cyl(q + u * (L_ * 0.58), q + u * (L_ * 0.58 + 10), 24))
+            dm = dm.fuse(cyl(q + u * 40 + [0, 0, 20], q + u * 110 + [0, 0, 20], 12))
+            for p_ in (q + u * 9, end - u * 9):
+                dm = dm.fuse(cyl(p_ - [0, 0, 8], p_ + [0, 0, 8], 13))
+            dm = dm.fuse(cyl(q + u * 10, q + u * 20, 8)).fuse(cyl(end - u * 20, end - u * 10, 6))
+            for p_ in (q + u * 9, end - u * 9):
+                dm = dm.cut(cyl(p_ - [0, 0, 9], p_ + [0, 0, 9], 5))
+            P[f"{axle}_damper_{tag}"] = (dm.clean(), C["alu"])
         c = r * [1, 0, 1] + [120 if axle == "front" else -120, 0, 30]
-        P[f"{axle}_heave_spring"] = (cyl(c - [0, 95, 0], c + [0, 95, 0], 26), C["steel"])
-        P[f"{axle}_anti_roll_bar"] = (cyl(c - [40, 150, 40], c + [-40, 150, -40], 11), C["steel"])
+        # heave element: damper body with a stack of Belleville washers on the rod and an eye at each end
+        hs = cyl(c - [0, 95, 0], c + [0, 10, 0], 20).fuse(cyl(c + [0, 10, 0], c + [0, 95, 0], 9))
+        for i in range(8):
+            hs = hs.fuse(cyl(c + [0, 14 + i * 9, 0], c + [0, 19 + i * 9, 0], 26 if i % 2 == 0 else 22))
+        for sg in (-1, 1):
+            hs = hs.fuse(cyl(c + [-8, sg * 95, 0], c + [8, sg * 95, 0], 12))
+        P[f"{axle}_heave_spring"] = (hs.clean(), C["steel"])
+        # anti-roll bar: torsion bar with a splined lever arm and a drop-link eye at each end
+        ab0, ab1 = c - [40, 150, 40], c + [-40, 150, -40]
+        arb = cyl(ab0, ab1, 11)
+        for e_, sg in ((ab0, 1), (ab1, -1)):
+            arb = arb.fuse(cyl(e_, e_ + [0, sg * 14, 0], 16)).fuse(box(tuple(e_ + [-7, 0 if sg > 0 else -14, 0]), tuple(e_ + [7, 14 if sg > 0 else 0, 60])))
+            arb = arb.fuse(cyl(e_ + [0, 0 if sg > 0 else -14, 60], e_ + [0, 14 if sg > 0 else 0, 60], 10))
+        P[f"{axle}_anti_roll_bar"] = (arb.clean(), C["steel"])
     for sgn, tag in ((1, "R"), (-1, "L")):
-        P[f"side_impact_structure_upper_{tag}"] = (cyl((XC - 700, sgn * 370, 420), (XC - 560, sgn * 690, 420), 38), C["carbon"])
-        P[f"side_impact_structure_lower_{tag}"] = (cyl((XC - 700, sgn * 370, 190), (XC - 560, sgn * 690, 190), 38), C["carbon"])
-    P["ecu"] = (box((XC + 60, 250, 300), (XC + 260, 330, 430)), (0.2, 0.2, 0.25))
-    P["power_box"] = (box((XC + 60, -330, 300), (XC + 260, -250, 430)), (0.2, 0.2, 0.25))
-    P["battery_12v"] = (box((XC - 300, -300, 100), (XC - 180, -230, 190)), (0.2, 0.2, 0.25))
-    P["charge_air_cooler"] = (box((0, 0, 0), (420, 60, 260)).rotate(V(0, 0, 0), V(0, 0, 1), -24).translate(V(XC + 60, -330, 170)).translate(V(0, -120, 0)), C["alu"])
+        for nm, z in (("upper", 420), ("lower", 190)):
+            # side-impact structure: tapered hollow carbon tube with a bonded root flange on the survival cell and a closed tip
+            a_, b_ = np.array([XC - 700.0, sgn * 370, z]), np.array([XC - 560.0, sgn * 690, z])
+            L_ = float(np.linalg.norm(b_ - a_)); u = (b_ - a_) / L_
+            si = cq.Solid.makeCone(38, 30, L_ - 24, V(*a_), V(*u)).fuse(cq.Solid.makeSphere(30, V(*(b_ - u * 24)))).fuse(cyl(a_, a_ + u * 6, 52))
+            si = si.cut(cq.Solid.makeCone(34, 26, L_ - 40, V(*(a_ - u * 1)), V(*u)))
+            P[f"side_impact_structure_{nm}_{tag}"] = (si.clean(), C["carbon"])
+    def ebox(lo, hi, conns, fins):
+        """Electronics enclosure: rounded case, cooling fins on the outboard face, circular connectors on the front face, four mounting feet."""
+        e_ = cq.Workplane("XY").box(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], centered=False).edges("|X").fillet(8).val().translate(V(*lo))
+        ym = 0.5 * (lo[1] + hi[1]); out = hi[1] if ym > 0 else lo[1]; sg = 1 if ym > 0 else -1
+        for i in range(fins):
+            x = lo[0] + 14 + i * (hi[0] - lo[0] - 28) / max(fins - 1, 1)
+            e_ = e_.fuse(box((x - 2, out - sg * 1, lo[2] + 12), (x + 2, out + sg * 8, hi[2] - 12)))
+        for i in range(conns):
+            z = lo[2] + 22 + i * (hi[2] - lo[2] - 44) / max(conns - 1, 1)
+            e_ = e_.fuse(cyl((lo[0] + 1, ym, z), (lo[0] - 14, ym, z), 11)).fuse(cyl((lo[0] - 8, ym, z), (lo[0] - 11, ym, z), 13))
+        for x in (lo[0] + 10, hi[0] - 10):
+            for y in (lo[1] + 10, hi[1] - 10):
+                e_ = e_.fuse(cyl((x, y, lo[2] - 5), (x, y, lo[2] + 1), 7))
+        return e_.clean()
+    P["ecu"] = (ebox((XC + 60, 250, 300), (XC + 260, 330, 430), 4, 8), (0.2, 0.2, 0.25))
+    P["power_box"] = (ebox((XC + 60, -330, 300), (XC + 260, -250, 430), 3, 8), (0.2, 0.2, 0.25))
+    bt = box((XC - 300, -300, 100), (XC - 180, -230, 182)).fuse(box((XC - 302, -302, 182), (XC - 178, -228, 186)))
+    for x in (XC - 275, XC - 205):
+        bt = bt.fuse(cyl((x, -265, 186), (x, -265, 196), 7))
+    P["battery_12v"] = (bt.clean(), (0.2, 0.2, 0.25))
+    # charge-air cooler: finned core between an inlet and an outlet tank, each with its hose stub, and four mounting lugs
+    cac = box((40, 6, 0), (380, 54, 260)).fuse(box((0, 0, 0), (40, 60, 260))).fuse(box((380, 0, 0), (420, 60, 260)))
+    cac = cac.fuse(cyl((20, 30, 260), (20, 30, 300), 26)).fuse(cyl((400, 30, 0), (400, 30, -40), 26))
+    for i in range(16):
+        cac = cac.fuse(box((48 + i * 21.6, 0, 6), (52 + i * 21.6, 60, 254)))
+    for x in (8, 412):
+        for z in (30, 230):
+            cac = cac.fuse(cyl((x, -8, z), (x, 2, z), 8))
+    P["charge_air_cooler"] = (cac.clean().rotate(V(0, 0, 0), V(0, 0, 1), -24).translate(V(XC + 60, -330, 170)).translate(V(0, -120, 0)), C["alu"])
     return P
 
 

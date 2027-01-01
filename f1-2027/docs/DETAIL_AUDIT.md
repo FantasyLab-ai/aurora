@@ -46,6 +46,14 @@ pads, bleed nipple), hubs (hollow stub axle, bearing seats, disc bell, drive fla
 caliper lugs). Not touched: tyres, rims and the suspension links, because the airflow model uses those shapes and changing them would move the aero baseline.
 The caliper is still visibly a block with features on it, not a machined monobloc shape.
 
+## After the systems pass
+
+Systems: 0 of 31 still simple (was 28). All except fasteners: **49 of 223** (was 173 at the start).
+Redrawn: oil tank, hydraulic manifold, pedals with master cylinders, extinguisher, ballast, steering rack, column and wheel, rockers, dampers,
+heave elements, anti-roll bars, side-impact tubes, ECU, power box, 12 V battery, charge-air cooler.
+Left: 34 suspension and wheel parts (links, tyres, rims: shared with the airflow model), 12 aero parts, 2 chassis parts, the tailpipe.
+The driver is two separate solids (helmet and body do not touch); left alone because the airflow model uses that shape.
+
 ## Order of work
 
 1. Powertrain: energy store, crankcase (done); gear cluster with real teeth (done); then cylinder heads and cam covers, turbo housings, MGU-K casing, exhaust manifolds, clutch, differential, driveshafts with joints, valves, injectors, plugs.

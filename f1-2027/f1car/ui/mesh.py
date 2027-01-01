@@ -11,7 +11,7 @@ def build():
     for group, items in G.items():
         for name, (shape, colour) in items.items():
             # linear tolerance in mm and angular tolerance in rad: fine enough that tyres, fillets and wing sections read as curves
-            tol, ang = (0.3, 0.08) if "wing_element" in name else ((2.0, 0.3) if group == "fasteners" else (0.6, 0.1))
+            tol, ang = (0.3, 0.08) if "wing_element" in name else ((2.0, 0.3) if group == "fasteners" else ((1.0, 0.22) if group in ("powertrain", "systems") or any(t in name for t in ("brake", "axle", "upright")) else (0.6, 0.1)))
             verts, faces = shape.tessellate(tol, ang)
             if not faces:
                 continue
