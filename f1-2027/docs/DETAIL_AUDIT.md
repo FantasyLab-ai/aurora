@@ -64,3 +64,20 @@ The driver is two separate solids (helmet and body do not touch); left alone bec
 
 Each part keeps its engineered dimensions, position and mass; what changes is that it is drawn as the part, not as its bounding shape.
 This table is re-counted after each pass.
+
+## Packaging check after the powertrain pass (open defect)
+
+Checked the redrawn engine against the bodywork solids (engine cover, lower engine cover, sidepod, survival cell), right-hand side:
+
+| Part | Volume outside the bodywork | Where |
+|---|---|---|
+| Exhaust manifold | 218 cm3 | X 2362-2856, Y up to 238, Z 155-298 |
+| Cam cover | 168 cm3 | X 2455-2621, Y up to 228, Z 229-318 |
+| Intake plenum | 17 cm3 | top, Z 303-326 |
+| Cylinder head | 2 cm3 | rear corner |
+
+The first manifold routing also cut back through the cylinder heads (114 cm3); the merge point is now behind and outboard of the head and that clash is zero.
+The manifold still overlaps the gearbox case by 19 cm3 near the turbine inlets.
+The cam cover sticking out is not new: the engine cover was slimmed for airflow without a check against the engine. So the bodywork the airflow
+runs use is tighter than the engine it has to cover, by up to about 20 mm over the rear of each bank. Fixing it means a local bulge in the cover
+(an aero cost that needs a run) or a lower, narrower engine installation. Not yet done; no automatic test guards this yet.

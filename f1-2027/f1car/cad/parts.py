@@ -614,7 +614,8 @@ def powertrain_parts(car, regs, with_block=True):
         head = slab(top + axis * 1.0, top + axis * 78, hw, x0 - 12, xl + 12)
         cover = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(
             [V(x0 - 8, *(top + axis * a + side * b)[1:]) for a, b in ((79, 50), (79, -50), (100, -50), (112, -34), (112, 34), (100, 50))], close=True)), V(xl - x0 + 16, 0, 0))
-        mpt = np.array([xl + 120, sgn * 150, zc + 150]); tin = np.array([xl + 226, sgn * 78, zc + 255 - 62])
+        # merge point behind the head and outboard of its exhaust face, so no primary passes back through the head
+        mpt = np.array([xl + 62, 0, zc]) + axis * (deck + 40) + outward * (hw + 32); tin = np.array([xl + 226, sgn * 78, zc + 255 - 62])
         man = cyl(mpt, tin, 24).fuse(cq.Solid.makeSphere(24, V(*mpt)))
         for k in range(3):
             xc = x0 + (k + 0.5) * sp + sgn * car["engine"]["crankpin_width"] / 2
