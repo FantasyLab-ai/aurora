@@ -2031,3 +2031,17 @@ Not changed in the car runs: layers on the whole car would move every baseline, 
 -0.016 total, inside the repeat, and the balance does not move: the intended rearward shift of floor load is 0.2 points. The first-pass
 balance of 47.6 % was a first-pass artefact. Not adopted. v136 runs the opposite (rise from XR-1400) to see whether the floor responds to
 this at all.
+
+## v136: diffuser roof starting 200 mm earlier (settled): no effect. Diffuser start closed in both directions
+
+| Settled | Total | Floor | Rear wing | Drag | Front |
+|---|---|---|---|---|---|
+| v131 | 1.815 | 1.437 | 0.669 | 1.036 | 50.7 % |
+| v135 (rise from XR-1000) | 1.799 | 1.428 | 0.668 | 1.036 | 50.5 % |
+| v136 (rise from XR-1400) | 1.796 | 1.419 | 0.674 | 1.036 | 50.8 % |
+
+Both directions sit 0.016 to 0.019 below v131 with identical drag and balance: the floor does not respond to where the roof starts to rise.
+Underfloor load per strip, front to rear (v131): 0.04, 0.04, 0.22, 0.25, 0.19, 0.14, 0.11, 0.10, 0.09, 0.08, 0.06, 0.05, 0.07, 0.05, 0.05, 0.02.
+The suction peaks just behind the mouth and decays all the way back; with 16 mm front and 45 mm rear ride height the ground gap itself
+opens rearwards, so the whole floor already acts as one diffuser and the roof shape at the back adds little. 16 / 40 lost 0.13 on its first pass (v126).
+Next: v137, the rear half of the engine deck kept higher, aimed at the 9 to 10 degree downward angle of the air reaching the rear wing.
