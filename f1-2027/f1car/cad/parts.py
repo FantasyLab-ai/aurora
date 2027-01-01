@@ -616,8 +616,8 @@ def powertrain_parts(car, regs, with_block=True):
     for i, (z1, z2) in enumerate(gb["pairs"]):
         x = xg + i * gb["pair_pitch"]
         fw = car["structures"]["gear"]["face_width"]
-        P[f"gear_{i + 1}_primary_{z1}T"] = (cyl((x, 0, zc), (x + fw, 0, zc), m * z1 / 2), C["steel"])
-        P[f"gear_{i + 1}_secondary_{z2}T"] = (cyl((x, 0, zc + a), (x + fw, 0, zc + a), m * z2 / 2), C["ti"])
+        P[f"gear_{i + 1}_primary_{z1}T"] = (spur_gear(x, fw, z1, m, zc, 16), C["steel"])
+        P[f"gear_{i + 1}_secondary_{z2}T"] = (spur_gear(x, fw, z2, m, zc + a, 18), C["ti"])
     zf = d["final_drive_z"]
     P["bevel_pinion"] = (cyl((d["XDIF"] - 110, 0, zc + a), (d["XDIF"] - 70, 0, zc + a), 34), C["steel"])
     P["final_drive_gear_46T"] = (cyl((d["XDIF"], -22, zf), (d["XDIF"], 22, zf), gb["final_drive_module"] * gb["bevel_and_final"][1][1] / 2), C["steel"])
@@ -662,6 +662,24 @@ def valvetrain_parts(car, regs):
     P["water_pump"] = (cyl((x0 - 60, -80, zc - 20), (x0 + 20, -80, zc - 20), 34), C["alu"])
     P["cam_drive_geartrain"] = (box((x0 - 40, -70, zc + 20), (x0 - 14, 70, zc + 260)), C["alu"])
     return P
+
+
+def spur_gear(x, face_width, teeth, module, zc, bore, y=0.0):
+    """A spur gear on an axis along X: real tooth count and module, teeth as straight-flanked approximations of the involute
+    (tip 0.25 p wide, root 0.5 p), addendum 1 m, dedendum 1.25 m, bored for its shaft, with a lightening recess in each face of the larger gears."""
+    rp, ra, rf = module * teeth / 2, module * teeth / 2 + module, module * teeth / 2 - 1.25 * module
+    pts, pitch = [], 2 * math.pi / teeth
+    for i in range(teeth):
+        a0 = i * pitch
+        for frac, r in ((-0.30, rf), (-0.14, ra), (0.14, ra), (0.30, rf)):
+            a_ = a0 + frac * pitch
+            pts.append(V(x, y + r * math.cos(a_), zc + r * math.sin(a_)))
+    g = cq.Solid.extrudeLinear(cq.Face.makeFromWires(cq.Wire.makePolygon(pts, close=True)), V(face_width, 0, 0))
+    g = g.cut(cyl((x - 1, y, zc), (x + face_width + 1, y, zc), bore))
+    if rf - bore > 14:                                                    # web recess between hub and rim
+        for xa, xb in ((x - 1, x + face_width * 0.22), (x + face_width * 0.78, x + face_width + 1)):
+            g = g.cut(cyl((xa, y, zc), (xb, y, zc), rf - 5).cut(cyl((xa - 1, y, zc), (xb + 1, y, zc), bore + 6)))
+    return g
 
 
 def superellipse_x(x, half_w, z0, z1):
