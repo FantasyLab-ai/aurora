@@ -2104,3 +2104,37 @@ The machine restarted twice during this run (once in the first pass, once at ste
 was resumed from the intact step 975, and the 650 to 1250 average is over the full window.
 
 v140: the v137 deck at 16 / 44 as the confirmation pair for its +0.02 at the rear wing (compare v130: 1.786, rear wing 0.617).
+
+## v140: the v137 deck at 16 / 44 (settled): not confirmed. Higher deck tail closed
+
+| Settled, 16 / 44 | Total | Floor | Rear wing | CdA | Front |
+|---|---|---|---|---|---|
+| v130 (shoulders) | 1.786 | 1.460 | 0.617 | 1.027 | 52.2 % |
+| v140 (shoulders + deck tail high) | 1.757 | 1.442 | 0.612 | 1.025 | 52.1 % |
+
+The +0.02 at the rear wing seen at 16 / 45 (v137, v138) does not repeat 1 mm lower. Not adopted; the anchor stays v131.
+
+## Flow down the floor and diffuser (v140 field, tools/diffuser_stations.py, tools/field_stations.py)
+
+Question from v139: what sets the floor's rear-axle load, which four floor changes have not moved?
+
+- Static pressure in the diffuser channel (y 0.15 to 0.49) is only -0.2 to -0.35 from the diffuser start (x = 2.2) to the exit
+  (x = 3.7), and -0.23 at the exit plane itself. Behind the rear tyre the air is half reversed at -0.22. So the diffuser
+  exhausts into about -0.2 and adds almost no suction of its own: it is not pumping.
+- Under the floor the pressure coefficient reaches -1.1 to -1.4 at the front of the throat (x = 1.2), is back to -0.7 by 1.5,
+  -0.4 by 1.9 and -0.3 by 2.4. Core speed under the tunnel falls from 1.5 of car speed at x = 1.2 to 1.1 at 2.4.
+- Total-pressure profiles through the gap: under the tunnel (y = 0.25) the air nearest the ground keeps 0.9 of free-stream
+  energy to x = 2.4, but the layer against the floor is down to 0.5 to 0.8 and is a third of the gap. Under the plank
+  (y = 0.08) the whole gap is down to 0.2 to 0.4 by x = 1.9. The gap is 2 to 4 cells deep, as recorded for v94; v95/v96
+  showed the floor load changes by only 0.045 with twice the cells, so this is not taken as a mesh artefact.
+- Geometry: throat gap 26 to 35 mm against a diffuser exit of 240 mm + ride height: an expansion of about 8 to 1. A
+  boundary layer grown over 1.4 m of floor is of the order of 25 mm, most of the gap.
+
+Reading: the floor works as a front-loaded suction peak at the throat entry followed by a long, thin, friction-dominated
+channel; too little air passes through it to feed a 240 mm diffuser, so the rear of the floor sits near the base pressure
+whatever its shape. That explains why v133, v135, v136 and v139 did not move the rear-axle floor load.
+
+The throat height was last screened on the v39-era car (0 to 20 mm: floor +0.09, cancelled by rear wing and body) and
+at 15 mm front on the quick mesh (+5 mm lost 0.03). It has not been tried on the current car at 16 / 45, where the rear
+is the limit. v141: throat roof at Z = 20 from XF + 1150 to the diffuser (gap 46 to 55 mm, expansion about 5 to 1),
+mouth and diffuser blended to it. Judged on rear-axle floor load and total.
