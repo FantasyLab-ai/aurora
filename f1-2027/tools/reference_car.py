@@ -12,7 +12,7 @@ position: wheels (inside a cylinder round each axle, outboard of the tyre's inne
 tyres), rear wing (behind the rear axle line and high), body (the rest, floor included). The ground is the plane through
 the lowest point of each tyre; only the tyres' contact flats are pushed 8 mm into it, the car keeps its height.
 """
-import json, shutil, subprocess, sys
+import json, os, shutil, subprocess, sys
 from pathlib import Path
 import numpy as np
 
@@ -107,8 +107,14 @@ def main(name, stl, scale, what="run", wheels=None):
 
     cfd.write_stl, cfd.load_regs = write_stl, regs_ref
     car = load_car(); car["datums"]["XR"] = L
-    cfd.setup(name, car=car, iters=650)
+    opts = json.loads(os.environ.get("REF_SETUP", "{}"))         # mesh options for cfd.setup, e.g. '{"gap_level": 6}'
+    cfd.setup(name, car=car, iters=650, **opts)
     case = ROOT / "cfd_runs" / name
+    info["setup_options"] = opts
+    # plates thinner than a cell (strakes, vanes) leave a few bad cells that blow up the solve; cap the local speed at 3.5 U
+    (case / "system" / "fvOptions").write_text(
+        "FoamFile { version 2.0; format ascii; class dictionary; object fvOptions; }\n"
+        "limitU { type limitVelocity; active yes; selectionMode all; max 175; }\n")
     (case / "reference.json").write_text(json.dumps(info, indent=1))
     if what == "setup":
         return
