@@ -2059,3 +2059,28 @@ The change is in the intended place (rear wing +0.023, nothing else moves, drag 
 0.01 to 0.02 repeat band. Not adopted on this run alone. v138 takes a larger step in the same direction (tail a further
 40 to 50 mm up) to see whether the rear wing responds in proportion; if it does, the better of the two gets a 16 / 44
 confirmation.
+
+## v138: engine-deck tail a further 40 to 50 mm up (settled): no further gain. Deck height closed as a small lever
+
+| Settled, 16 / 45 | Total | Floor | Rear wing | CdA | Front |
+|---|---|---|---|---|---|
+| v131 (anchor) | 1.815 | 1.437 | 0.669 | 1.036 | 50.7 % |
+| v137 (tail +40 to 60) | 1.833 | 1.442 | 0.692 | 1.036 | 49.4 % |
+| v138 (tail +80 to 110) | 1.821 | 1.444 | 0.685 | 1.025 | 49.4 % |
+
+Both raised decks give the rear wing about +0.02 and the second step adds nothing, so the effect is real but saturated at
+roughly 0.02 (0.06 % of lap time). Not worth a confirmation run on its own; the v137 deck is kept as an option to fold
+into the next adopted change.
+
+## Where the floor's load sits (v131), and v139: throat moved aft
+
+The car is rear-limited: the front wing is trimmed to 0.54 of a possible 1.45 to hold the balance. Split of v131 by axle:
+floor 1.437 = 0.676 front + 0.761 rear (47 % front); rear wing 0.762 rear; rear wheels -0.251 rear. The floor's suction
+peaks in strips 3 to 5 of 16, directly behind the mouth, because the underside is flat at Z = 0 from XF + 1150 and the
+rake opens the gap from there rearwards: the smallest gap is at the front of the throat. The outer underside makes
+nothing at all over the last third of the floor.
+
+v139 tilts the throat so the smallest gap sits at XF + 2000 (tunnel_front [[900, 45], [1150, 25], [2000, 0]]: gap 46 mm
+at 1150 falling to 33 mm at 2000, against 26 mm rising to 33 mm today). Expectation: the suction peak moves about 800 mm
+aft. The floor total may fall; what matters is the rear-axle share, since every 0.1 moved to the rear can be matched by
+front flap that is currently unused. Judged on rear-axle floor load and balance, then re-trimmed with front flap.
