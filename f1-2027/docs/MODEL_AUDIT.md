@@ -2155,3 +2155,38 @@ Seven floor runs in a row (v133, v135, v136, v139, v141 and the two deck pairs) 
 shape is tried the method itself gets a check it has never had: the PERRINN car, whose component loads are published
 in the same convention (total 2.77, drag 1.20), run through this pipeline unchanged. If the pipeline returns about 2.8,
 the deficit is our shapes; if it returns much less, part of the benchmark gap is the method.
+
+## Method check: the PERRINN car through this pipeline (first pass): 1.91 against a published 2.77
+
+`tools/reference_car.py` runs a reference car's surface through the same mesh settings, solver, ground, wheel rotation and
+scoring as our own car. The PERRINN geometry is used privately and is not in the repository. Attempts 1 and 2 diverged
+(iterations 69 and 97) in a few cells behind the rear axle where the model has plates 4 and 10 mm thick against 8 mm
+cells; attempt 3 ran to 650 iterations with a cap on local air speed (175 m/s). At the end 122 of 4.42 million cells sit
+at the cap, so the cap is not shaping the result.
+
+| Part | Published (luke.cfd) | This pipeline, 650 its | Difference |
+|---|---|---|---|
+| Front wing | 0.79 | 0.73 | -0.06 |
+| Rear wing | 0.99 | 0.99 | 0.00 |
+| Floor + diffuser + body | 1.34 - 0.33 = 1.01 | 0.52 | -0.49 |
+| Front wheels | -0.01 | -0.16 | -0.15 |
+| Rear wheels | -0.01 | -0.16 | -0.15 |
+| Total downforce (ClA) | 2.77 | 1.91 | -0.86 |
+| Drag (CdA) | 1.20 | 1.35 | +0.15 |
+
+Reading:
+- The wings agree, so the scoring convention, reference speed and density are right.
+- The pipeline reads 0.86 less downforce and 0.15 more drag on a car whose answer is known. In lap time that is about
+  3.8 %, a large part of our 9.9 % gap to the benchmark.
+- Two places carry it: the floor (half the published load) and the wheels (lift of 0.16 per axle where the published
+  figure is about zero; our own car reads 0.17 and 0.28).
+
+Caveats, so the number is not over-read:
+- The run is unsteady (total 1.76 to 2.09 over the last ten samples); a settling extension to 1250 is running.
+- The ride height was set by putting both tyres on the ground as the model was exported (front floor gap about 11 mm).
+  The published run's ride height is not known to be the same, and floor load is steep in ride height.
+- One surface split by position: the nose tip counts as front wing, the floor as body.
+- Published figures may include friction forces; ours are pressure only (this cannot explain the sign of the gap).
+
+Consequence: shapes are no longer judged until the floor and wheel readings are understood. Next: where on the tyre the
+lift comes from (contact wedge, shoulder, top), and the floor's sensitivity to cell size and ride height on this car.
