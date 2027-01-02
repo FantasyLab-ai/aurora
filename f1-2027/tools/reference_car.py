@@ -10,7 +10,7 @@ faceted tyre: {"front": {"x", "z", "r", "z_low", "y_in"}, "rear": {...}}.
 The STL is read only (never copied into the repository). The right half is kept. Triangles are sorted into regions by
 position: wheels (inside a cylinder round each axle, outboard of the tyre's inner face), front wing (ahead of the front
 tyres), rear wing (behind the rear axle line and high), body (the rest, floor included). The ground is the plane through
-the lowest point of each tyre; nothing is sunk further.
+the lowest point of each tyre; only the tyres' contact flats are pushed 8 mm into it, the car keeps its height.
 """
 import json, shutil, subprocess, sys
 from pathlib import Path
@@ -69,6 +69,9 @@ def main(name, stl, scale, what="run", wheels=None):
     L = r["x"] - f["x"]
     rise = lambda x: -f["z_low"] + (f["z_low"] - r["z_low"]) * (x - f["x"]) / L       # lifts each tyre's lowest point to the ground
     g = t.copy(); g[:, :, 0] -= f["x"]; g[:, :, 2] += rise(t[:, :, 0]); g /= 1e3
+    wh = (reg == "frontWheel") | (reg == "rearWheel")               # press each tyre's contact flat 8 mm into the ground (as on our cars):
+    low = wh[:, None] & (g[:, :, 2] < 0.012)                        # a flat lying 1 mm above the ground plane leaves sliver cells and the solve diverges
+    g[:, :, 2] = np.where(low, g[:, :, 2] - cfd.SINK, g[:, :, 2])
     zc_f, zc_r = (f["z"] + rise(f["x"])) / 1e3, (r["z"] + rise(r["x"])) / 1e3
     info = dict(wheelbase_m=L / 1e3, front=f, rear=r, wheel_centre_z_m=[zc_f, zc_r], triangles={k: int((reg == k).sum()) for k in set(reg)},
                 bounds_m=[g.reshape(-1, 3).min(0).round(3).tolist(), g.reshape(-1, 3).max(0).round(3).tolist()])
