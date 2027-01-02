@@ -2138,3 +2138,20 @@ The throat height was last screened on the v39-era car (0 to 20 mm: floor +0.09,
 at 15 mm front on the quick mesh (+5 mm lost 0.03). It has not been tried on the current car at 16 / 45, where the rear
 is the limit. v141: throat roof at Z = 20 from XF + 1150 to the diffuser (gap 46 to 55 mm, expansion about 5 to 1),
 mouth and diffuser blended to it. Judged on rear-axle floor load and total.
+
+## v141: throat roof raised 20 mm (first pass): floor -0.20. Rejected; the thin gap is not what starves the diffuser
+
+| First pass (650) | Total | Floor | Floor rear axle | Rear wing | CdA |
+|---|---|---|---|---|---|
+| v137 (same floor as the anchor) | 1.928 | 1.452 | | 0.748 | 1.046 |
+| v141 (throat roof at Z = 20) | 1.700 | 1.249 | 0.676 | 0.769 | 1.037 |
+
+The floor loses 0.20, four times the first-pass threshold, and loses along its whole length (rear strips 0.03 to 0.06
+against 0.05 to 0.07). More air through a taller gap does not wake the diffuser; the floor simply runs at less suction.
+Not settled. The reading after v140 (a friction-dominated channel starving the diffuser) is therefore wrong, or at
+least not curable this way: on this car the floor wants the smallest gap it can have. Throat height is closed again.
+
+Seven floor runs in a row (v133, v135, v136, v139, v141 and the two deck pairs) have found nothing. Before another
+shape is tried the method itself gets a check it has never had: the PERRINN car, whose component loads are published
+in the same convention (total 2.77, drag 1.20), run through this pipeline unchanged. If the pipeline returns about 2.8,
+the deficit is our shapes; if it returns much less, part of the benchmark gap is the method.
