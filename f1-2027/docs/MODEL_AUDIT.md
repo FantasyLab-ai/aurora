@@ -2183,10 +2183,21 @@ Reading:
 
 Caveats, so the number is not over-read:
 - The run is unsteady (total 1.76 to 2.09 over the last ten samples); a settling extension to 1250 is running.
-- The ride height was set by putting both tyres on the ground as the model was exported (front floor gap about 11 mm).
-  The published run's ride height is not known to be the same, and floor load is steep in ride height.
+- Attitude is the same as the published run (model as downloaded, rotated so both contact patches sit on the ground,
+  50 m/s, k-omega SST, moving ground, rotating tyre walls), so ride height does not explain the gap.
+- The published run differs in: 40 million cells for the half car (ours 4.4 million), two wall layers on most surfaces
+  and four on the wings, 10 mm plinths under the tyres (ours: tyre pressed 8 mm into the ground), radiator, intake and
+  exhaust flows modelled (ours: none on this model), 1000 + 500 iterations.
+- A sealed pocket of cells inside the rear bodywork (x 3.46 to 3.84 m) carries meaningless pressure; it acts on all its
+  own walls and cancels to within 0.07.
 - One surface split by position: the nose tip counts as front wing, the floor as body.
 - Published figures may include friction forces; ours are pressure only (this cannot explain the sign of the gap).
 
-Consequence: shapes are no longer judged until the floor and wheel readings are understood. Next: where on the tyre the
-lift comes from (contact wedge, shoulder, top), and the floor's sensitivity to cell size and ride height on this car.
+Where the difference sits (650 field): the floor underside averages a pressure coefficient of only -0.1 to -0.55 along
+its length under a 15 to 33 mm gap that is 2 to 4 cells deep; tyre lift is spread round the tread (lower front quarter
+and the top), not concentrated at the contact wedge.
+
+Consequence: the earlier conclusion from v94 to v96 (floor moves only 0.045 with twice the cells) understated the mesh
+dependence; nine times the cells reads 0.5 more floor on this car. Shapes are not judged further until the floor and
+wheel readings are re-tested with the cells spent where they matter: next, this same car with the under-floor gap and
+the tyre surroundings one level finer and wall layers on the floor.
