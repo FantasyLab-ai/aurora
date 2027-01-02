@@ -2084,3 +2084,23 @@ v139 tilts the throat so the smallest gap sits at XF + 2000 (tunnel_front [[900,
 at 1150 falling to 33 mm at 2000, against 26 mm rising to 33 mm today). Expectation: the suction peak moves about 800 mm
 aft. The floor total may fall; what matters is the rear-axle share, since every 0.1 moved to the rear can be matched by
 front flap that is currently unused. Judged on rear-axle floor load and balance, then re-trimmed with front flap.
+
+## v139: floor throat moved 800 mm aft (settled): the front of the floor loses 0.08, the rear gains nothing. Not adopted
+
+| Settled, 16 / 45 | Total | Floor | Floor on front axle | Floor on rear axle | Rear wing | CdA | Front |
+|---|---|---|---|---|---|---|---|
+| v131 (anchor) | 1.815 | 1.437 | 0.676 | 0.761 | 0.669 | 1.036 | 50.7 % |
+| v139 (throat aft) | 1.743 | 1.364 | 0.599 | 0.765 | 0.674 | 1.027 | 47.9 % |
+
+The balance moves rearwards only because the front of the floor gives up load; the rear-axle floor load is unchanged
+to 0.004. Re-trimming with front flap would at best return to v131's total. Not adopted.
+
+Pattern across v133, v135, v136 and v139: the floor's rear-axle load (0.76) has not moved for a side-wall opening, a
+later or earlier diffuser start, or a different throat. It is set by something none of these touch, most likely the
+pressure the diffuser exhausts into behind the car and between the rear tyres. That, not the floor's own shape, is the
+next thing to measure (base pressure at the diffuser exit plane against the isolated-floor tests).
+
+The machine restarted twice during this run (once in the first pass, once at step 975 of the extension); the extension
+was resumed from the intact step 975, and the 650 to 1250 average is over the full window.
+
+v140: the v137 deck at 16 / 44 as the confirmation pair for its +0.02 at the rear wing (compare v130: 1.786, rear wing 0.617).
